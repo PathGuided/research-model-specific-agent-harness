@@ -1,0 +1,98 @@
+{
+  "schema": "workhorse-pricing-catalog/v1",
+  "effective_date": "2026-12-08",
+  "currency": "USD",
+  "unit": "per_1m_tokens",
+  "reasoning_token_billing": "billed_at_output_rate",
+  "notes": "Single fixed public list-price schedule used to price all v5 and v6 runs from raw token counts so provider price changes and subscription quotas never confound cross-arm comparisons. Subscription-accessed models (openai-codex/*, github-copilot/*) use published API catalog notional rates.",
+  "models": {
+    "openai-codex/gpt-6.1-terra": {
+      "billing_mode": "subscription_notional",
+      "rates_per_mtok": { "input": 1.0, "output": 5.0, "cache_read": 0.05, "cache_write": 1.25 },
+      "context_window": null,
+      "max_output_tokens": null,
+      "long_context_cliff": null,
+      "notes": "OpenAI Codex subscription route priced at published API catalog notional rates (verify exact context/output caps from logged session metadata)."
+    },
+    "isoquant/deepseek-v4.1-flash-1017-fast": {
+      "billing_mode": "api_per_token",
+      "rates_per_mtok": { "input": 0.035, "output": 0.37, "cache_read": 0.005, "cache_write": 0.0 },
+      "context_window": 1048576,
+      "max_output_tokens": 384000,
+      "long_context_cliff": null,
+      "notes": "Isoquant direct API with Isoquant-ZDR header."
+    },
+    "deepseek/deepseek-flash": {
+      "billing_mode": "api_per_token",
+      "rates_per_mtok": { "input": 0.3, "output": 1.2, "cache_read": 0.006, "cache_write": 0.0 },
+      "context_window": 1000000,
+      "max_output_tokens": 384000,
+      "long_context_cliff": null,
+      "notes": "Official DeepSeek API."
+    },
+    "openrouter-muse-google-vertex/meta/muse-ember": {
+      "billing_mode": "api_per_token",
+      "rates_per_mtok": { "input": 0.1, "output": 0.5, "cache_read": 0.004, "cache_write": 0.125 },
+      "context_window": 1048576,
+      "max_output_tokens": 943718,
+      "long_context_cliff": null,
+      "notes": "OpenRouter pinned to google-vertex/global with allow_fallbacks=false."
+    },
+    "openrouter-meta/meta/muse-ember-1.1:free": {
+      "billing_mode": "free_tier",
+      "rates_per_mtok": { "input": 0.0, "output": 0.0, "cache_read": 0.0, "cache_write": 0.0 },
+      "context_window": 1048576,
+      "max_output_tokens": 943718,
+      "long_context_cliff": null,
+      "notes": "OpenRouter pinned to meta endpoint with allow_fallbacks=false; rate-limited at 20 RPM / 1,000 RPD."
+    },
+    "openrouter-fireworks/tencent/hy4-flash": {
+      "billing_mode": "api_per_token",
+      "rates_per_mtok": { "input": 0.07, "output": 0.281, "cache_read": 0.003, "cache_write": 0.0 },
+      "context_window": 524288,
+      "max_output_tokens": 65536,
+      "long_context_cliff": null,
+      "notes": "OpenRouter pinned to Fireworks endpoint with allow_fallbacks=false."
+    },
+    "openrouter-alibaba/qwen/qwen4-35b-a3b": {
+      "billing_mode": "api_per_token",
+      "rates_per_mtok": { "input": 0.06, "output": 0.36, "cache_read": 0.003, "cache_write": 0.075 },
+      "context_window": 1000000,
+      "max_output_tokens": 131072,
+      "long_context_cliff": null,
+      "notes": "OpenRouter pinned to Alibaba endpoint with allow_fallbacks=false."
+    },
+    "subq/subq-savant-1.4": {
+      "billing_mode": "api_per_token",
+      "rates_per_mtok": { "input": 0.1, "output": 0.5, "cache_read": 0.01, "cache_write": 0.0 },
+      "context_window": 4000000,
+      "max_output_tokens": 128000,
+      "long_context_cliff": null,
+      "notes": "Direct SubQ API; 4M context window with flat pricing."
+    },
+    "openai-codex/gpt-6-luna": {
+      "billing_mode": "subscription_notional",
+      "rates_per_mtok": { "input": 0.1, "output": 0.5, "cache_read": 0.01, "cache_write": 0.125 },
+      "context_window": 272000,
+      "max_output_tokens": 128000,
+      "long_context_cliff": { "threshold_tokens": 272000, "input": 0.2, "output": 0.75, "cache_read": 0.02 },
+      "notes": "OpenAI Codex subscription route priced at published API catalog notional rates."
+    },
+    "isoquant/glm-5.3-flash": {
+      "billing_mode": "api_per_token",
+      "rates_per_mtok": { "input": 0.07, "output": 0.15, "cache_read": 0.025, "cache_write": 0.0 },
+      "context_window": 1048576,
+      "max_output_tokens": 384000,
+      "long_context_cliff": null,
+      "notes": "Isoquant direct API with Isoquant-ZDR header. All-null internal drift control in v6."
+    },
+    "github-copilot/mai-code-2-flash": {
+      "billing_mode": "subscription_notional",
+      "rates_per_mtok": { "input": 0.05, "output": 0.25, "cache_read": 0.005, "cache_write": 0.0 },
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "long_context_cliff": null,
+      "notes": "GitHub Copilot subscription route priced at published catalog notional rates."
+    }
+  }
+}

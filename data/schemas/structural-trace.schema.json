@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PathGuided/research-model-specific-agent-harness/data/schemas/structural-trace.schema.json",
+  "title": "Redacted Structural Event Trace (v1)",
+  "description": "Per-turn structural telemetry for one cell with zero proprietary source code, diffs, file paths, or prompts. Enables independent verification of turn counts, tool histograms, prefix-cache hit rates, compaction bursts, and L4/L5/L6 triggers.",
+  "type": "object",
+  "required": ["cell_id", "arm", "model_key", "role", "events"],
+  "properties": {
+    "cell_id": { "type": "string" },
+    "arm": { "type": "string", "enum": ["v5", "v6"] },
+    "model_key": { "type": "string" },
+    "role": { "type": "string", "enum": ["build", "review"] },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["turn", "pass_kind", "latency_ms", "input_tokens", "output_tokens", "cache_read_tokens", "tools"],
+        "properties": {
+          "turn": { "type": "integer", "minimum": 1 },
+          "pass_kind": { "type": "string", "enum": ["primary", "l6_second_opinion", "l6_self_review", "l6_repair"] },
+          "observed_thinking": { "type": ["string", "null"] },
+          "latency_ms": { "type": "number", "minimum": 0 },
+          "input_tokens": { "type": "integer", "minimum": 0 },
+          "output_tokens": { "type": "integer", "minimum": 0 },
+          "reasoning_tokens": { "type": ["integer", "null"], "minimum": 0 },
+          "cache_read_tokens": { "type": "integer", "minimum": 0 },
+          "cache_write_tokens": { "type": "integer", "minimum": 0 },
+          "stop_reason": { "type": ["string", "null"] },
+          "compacted_before_turn": { "type": "boolean" },
+          "l4_widened_count": { "type": "integer", "minimum": 0 },
+          "l5_challenge_triggered": { "type": "boolean" },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name"],
+              "properties": {
+                "name": { "type": "string" },
+                "result_bytes": { "type": "integer", "minimum": 0 },
+                "is_error": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.env.*
+*.key
+*.pem
+auth.json
+node_modules/
+__pycache__/
+*.pyc
+# Guard against accidentally committing unredacted private transcripts or raw benchmark fixtures
+private/
+raw-transcripts/
+unredacted/
+scenarios/
+graders/
