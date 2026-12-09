@@ -1,8 +1,11 @@
 # Neither Cage Nor Bare Shell: Layered, Model-Specific Agent Harnesses for Workhorse Software Engineering
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24994648.svg)](https://doi.org/10.5281/zenodo.24994648)
+
 **Companion Artifact Repository — PathGuided Research**  
 **Author:** Ryan Mahoney (`rmahoney@pathguided.com`)  
 **Repository:** `https://github.com/PathGuided/research-model-specific-agent-harness`  
+**Pre-Registration Archive (`v0.1-preregistration`):** `https://doi.org/10.5281/zenodo.24994648`  
 **Status:** `v0.1-preregistration` Locked (Confirmatory `v5` Uniform vs. `v6` Layered Adaptive datasets pending completion — see [PREREGISTRATION.md](./PREREGISTRATION.md))
 
 ---
@@ -85,4 +88,20 @@ See [LICENSE](./LICENSE) for full terms.
 
 ## Citation
 
-A BibTeX citation and Zenodo DOI will be added here upon preprint publication and confirmatory dataset release. For inquiries or peer-reviewer inspection requests, contact **Ryan Mahoney** at `rmahoney@pathguided.com`.
+If you use the six-layer model-profile reference harness, pre-registered protocol, or statistical pipeline, please cite the Zenodo archive:
+
+```bibtex
+@misc{mahoney2026workhorse_harness_prereg,
+  author       = {Mahoney, Ryan},
+  title        = {Neither Cage Nor Bare Shell: Pre-Registration Protocol and Six-Layer Reference Harness for Workhorse Software Engineering (v0.1-preregistration)},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v0.1-preregistration},
+  doi          = {10.5281/zenodo.24994648},
+  url          = {https://doi.org/10.5281/zenodo.24994648},
+  note         = {PathGuided Research}
+}
+```
+
+For inquiries or peer-reviewer inspection requests, contact **Ryan Mahoney** at `rmahoney@pathguided.com`.
