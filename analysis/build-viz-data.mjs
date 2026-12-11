@@ -1,10 +1,15 @@
 #!/usr/bin/env node
-// Builds clean, structured JSON chart datasets (`viz-data.json`) for all 7
-// publication figures from `cells.jsonl` + `report.json`.
+// Shapes `report.json` (+ `cells.jsonl`) into the figure dataset `viz-data.json`.
 // Zero third-party dependencies (Node.js >= 20 ESM).
 //
 // Usage:
-//   node analysis/build-viz-data.mjs --cells <cells.jsonl> --report <report.json> --out <viz-data.json>
+//   node analysis/build-viz-data.mjs --cells <cells.jsonl> --report <report.json> \
+//     [--fleet-report <report-10-workhorses.json>] --out <viz-data.json>
+//
+// `--fleet-report` names the report computed over the workhorse fleet only. Models
+// in `--report` that are absent from it are drawn as reference models, apart from
+// the fleet. Pooled views then show two rows: all models (from `--report`) first,
+// then the fleet (from `--fleet-report`). Without it, all models form one pool.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
@@ -22,11 +27,26 @@ export const MODEL_SHORT_LABELS = Object.freeze({
   'github-copilot/mai-code-2-flash': 'MAI-Code-2 Flash',
 });
 
+// Two models served under identical arms; `short` names label the lines.
+const NATURAL_EXPERIMENTS = Object.freeze({
+  ember_versions: [
+    { key: 'openrouter-muse-google-vertex/meta/muse-ember', short: 'Ember 1.0' },
+    { key: 'openrouter-meta/meta/muse-ember-1.1:free', short: 'Ember 1.1' },
+  ],
+  deepseek_providers: [
+    { key: 'deepseek/deepseek-flash', short: 'DeepSeek Official' },
+    { key: 'isoquant/deepseek-v4.1-flash-1017-fast', short: 'Isoquant' },
+  ],
+});
+
+const ARMS = ['vanilla', 'v7', 'v8'];
+const F4_ARMS = ['v7', 'v8', 'v8-mismatched'];
+
 export function shortModelLabel(modelKey) {
   return MODEL_SHORT_LABELS[modelKey] || modelKey.split('/').slice(-1)[0];
 }
 
-function roundOrNull(val, digits = 2) {
+function num(val, digits = 2) {
   return typeof val === 'number' && Number.isFinite(val) ? Number(val.toFixed(digits)) : null;
 }
 
@@ -34,19 +54,26 @@ function isTier0(cell) {
   return cell?.tier0_excluded === true || cell?.exposure_stratum === 'review_tier0_qa_suites';
 }
 
-function meanNum(arr) {
-  return arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null;
+// Paired cluster-bootstrap contrast -> { mean, lo, hi } (95% CI, unadjusted) + Holm p.
+function estimate(contrast) {
+  const b = contrast?.boot;
+  if (!b) return null;
+  return {
+    mean: num(b.meanDiff),
+    lo: num(b.ciLow),
+    hi: num(b.ciHigh),
+    clusters: contrast.clusters_n ?? b.clustersN ?? null,
+    p: num(contrast.perm?.pValue, 4),
+    holm_p: num(contrast.holm_p, 4),
+  };
 }
 
-function medianNum(arr) {
-  if (!arr.length) return null;
-  const s = [...arr].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 === 1 ? s[m] : (s[m - 1] + s[m]) / 2;
+function ladderSteps(getContrast) {
+  return { v7_vs_vanilla: estimate(getContrast('v7_vs_vanilla')), v8_vs_v7: estimate(getContrast('v8_vs_v7')) };
 }
 
 function computeParetoFrontier(points) {
-  // Lower x (cost) and higher y (workhorse) is better.
+  // Lower x (cost) and higher y (score) is better.
   const valid = points
     .filter(p => typeof p.x === 'number' && p.x > 0 && typeof p.y === 'number')
     .sort((a, b) => a.x - b.x || b.y - a.y);
@@ -61,452 +88,272 @@ function computeParetoFrontier(points) {
   return frontier;
 }
 
-function summarizeRawSubset(cells) {
-  if (!cells.length) return null;
-  const passed = cells.filter(c => c.passed).length;
-  const totalCost = cells.reduce((s, c) => s + (Number(c.cost_usd) || 0), 0);
-  return {
-    n: cells.length,
-    passed,
-    raw_pct: roundOrNull((passed / cells.length) * 100, 2),
-    median_wall_sec: roundOrNull(medianNum(cells.map(c => (Number(c.wall_ms) || 0) / 1000)), 2),
-    mean_cost_usd: roundOrNull(totalCost / cells.length, 5),
-  };
+// Pass rates on the (scenario, repeat) cells every F4 arm completed, so the plotted
+// rates and the paired contrast describe the same observations.
+function matchedF4Rates(cells, modelKey, role) {
+  const pairKey = c => `${c.scenario_id}::${c.repeat}`;
+  const own = cells.filter(c => c.model_key === modelKey && c.role === role);
+  const keySets = F4_ARMS.map(a => new Set(own.filter(c => c.arm === a).map(pairKey)));
+  const matched = own.filter(c => keySets.every(ks => ks.has(pairKey(c))));
+  const rates = {};
+  for (const arm of F4_ARMS) {
+    const sub = matched.filter(c => c.arm === arm);
+    rates[arm] = sub.length ? num((sub.filter(c => c.passed).length / sub.length) * 100) : null;
+  }
+  return { n: matched.filter(c => c.arm === 'v8').length, rates };
 }
 
-export function buildVizData(cells, report) {
+export function buildVizData(cells, report, fleetReport = report) {
   const scored = cells.filter(c => !isTier0(c));
-  const arms = report.arms || ['vanilla', 'v7', 'v8'];
   const perModel = report.per_model || [];
+  const fleetKeys = new Set((fleetReport.per_model || []).map(m => m.model_key));
+  const hasReference = fleetReport !== report;
+  const isReference = m => hasReference && !fleetKeys.has(m.model_key);
+  const fleetCount = hasReference ? fleetKeys.size : perModel.length;
+  const allLabel = `All ${perModel.length} models`;
+  const fleetLabel = `Workhorse fleet (${fleetCount} models)`;
+  // Pooled rows: all models first, then the fleet when it differs.
+  const pools = [{ label: allLabel, source: report }, ...(hasReference ? [{ label: fleetLabel, source: fleetReport }] : [])];
 
-  // Sort models by v8 workhorse descending (fallback v7, then alphabetical)
-  const sortedModels = [...perModel].sort((a, b) => {
-    const av = a.workhorse_by_arm?.v8 ?? a.workhorse_by_arm?.v7 ?? -1;
-    const bv = b.workhorse_by_arm?.v8 ?? b.workhorse_by_arm?.v7 ?? -1;
-    if (bv !== av) return bv - av;
-    return a.model_key.localeCompare(b.model_key);
+  // One model order for every figure: fleet models by Vanilla Workhorse Score
+  // (highest first), then reference models.
+  const byVanilla = (a, b) =>
+    (b.workhorse_by_arm?.vanilla ?? -1) - (a.workhorse_by_arm?.vanilla ?? -1) || a.model_key.localeCompare(b.model_key);
+  const ordered = [
+    ...perModel.filter(m => !isReference(m)).sort(byVanilla),
+    ...perModel.filter(m => isReference(m)).sort(byVanilla),
+  ];
+  const identity = m => ({
+    model_key: m.model_key,
+    label: shortModelLabel(m.model_key),
+    reference: isReference(m),
+    build_near_control: Boolean(m.is_build_near_control),
   });
 
-  // Fig 1: 3-Arm Ladder (Vanilla -> v7 -> v8 across Build, Review, Workhorse)
-  const fig1Rows = sortedModels.map(m => ({
-    model_key: m.model_key,
-    label: shortModelLabel(m.model_key),
-    is_build_near_control: Boolean(m.is_build_near_control),
-    build: {
-      vanilla: roundOrNull(m.build?.by_arm?.vanilla?.rawPct),
-      v7: roundOrNull(m.build?.by_arm?.v7?.rawPct),
-      v8: roundOrNull(m.build?.by_arm?.v8?.rawPct),
-      delta_v7_van: roundOrNull(m.build?.contrasts?.v7_vs_vanilla?.boot?.meanDiff),
-      delta_v8_v7: roundOrNull(m.build?.contrasts?.v8_vs_v7?.boot?.meanDiff),
-      delta_v8_van: roundOrNull(m.build?.contrasts?.v8_vs_vanilla?.boot?.meanDiff),
-    },
-    review: {
-      vanilla: roundOrNull(m.review?.by_arm?.vanilla?.rawPct),
-      v7: roundOrNull(m.review?.by_arm?.v7?.rawPct),
-      v8: roundOrNull(m.review?.by_arm?.v8?.rawPct),
-      delta_v7_van: roundOrNull(m.review?.contrasts?.v7_vs_vanilla?.boot?.meanDiff),
-      delta_v8_v7: roundOrNull(m.review?.contrasts?.v8_vs_v7?.boot?.meanDiff),
-      delta_v8_van: roundOrNull(m.review?.contrasts?.v8_vs_vanilla?.boot?.meanDiff),
-    },
-    workhorse: {
-      vanilla: roundOrNull(m.workhorse_by_arm?.vanilla),
-      v7: roundOrNull(m.workhorse_by_arm?.v7),
-      v8: roundOrNull(m.workhorse_by_arm?.v8),
-      delta_v7_van: roundOrNull(m.workhorse_deltas_pp?.v7_vs_vanilla),
-      delta_v8_v7: roundOrNull(m.workhorse_deltas_pp?.v8_vs_v7),
-      delta_v8_van: roundOrNull(m.workhorse_deltas_pp?.v8_vs_vanilla),
-    },
-  }));
-
-  const fleetRow = {
-    model_key: 'FLEET_POOLED',
-    label: 'Fleet Pooled',
-    build: {
-      vanilla: roundOrNull(report.fleet_by_arm?.vanilla?.build?.rawPct),
-      v7: roundOrNull(report.fleet_by_arm?.v7?.build?.rawPct),
-      v8: roundOrNull(report.fleet_by_arm?.v8?.build?.rawPct),
-      delta_v7_van: roundOrNull(report.fleet_pooled?.v7_vs_vanilla?.build?.boot?.meanDiff),
-      delta_v8_v7: roundOrNull(report.fleet_pooled?.v8_vs_v7?.build?.boot?.meanDiff),
-      delta_v8_van: roundOrNull(report.fleet_pooled?.v8_vs_vanilla?.build?.boot?.meanDiff),
-    },
-    review: {
-      vanilla: roundOrNull(report.fleet_by_arm?.vanilla?.review?.rawPct),
-      v7: roundOrNull(report.fleet_by_arm?.v7?.review?.rawPct),
-      v8: roundOrNull(report.fleet_by_arm?.v8?.review?.rawPct),
-      delta_v7_van: roundOrNull(report.fleet_pooled?.v7_vs_vanilla?.review?.boot?.meanDiff),
-      delta_v8_v7: roundOrNull(report.fleet_pooled?.v8_vs_v7?.review?.boot?.meanDiff),
-      delta_v8_van: roundOrNull(report.fleet_pooled?.v8_vs_vanilla?.review?.boot?.meanDiff),
-    },
-    workhorse: {
-      vanilla: roundOrNull(report.fleet_by_arm?.vanilla?.workhorsePct),
-      v7: roundOrNull(report.fleet_by_arm?.v7?.workhorsePct),
-      v8: roundOrNull(report.fleet_by_arm?.v8?.workhorsePct),
-      delta_v7_van: roundOrNull(report.fleet_pooled?.v7_vs_vanilla?.workhorse?.boot?.meanDiff),
-      delta_v8_v7: roundOrNull(report.fleet_pooled?.v8_vs_v7?.workhorse?.boot?.meanDiff),
-      delta_v8_van: roundOrNull(report.fleet_pooled?.v8_vs_vanilla?.workhorse?.boot?.meanDiff),
-    },
+  // Harness effects: paired Vanilla -> v7 and v7 -> v8 steps with 95% CIs.
+  const harnessEffects = {
+    pooled: pools.map(({ label, source }) => ({
+      label,
+      build: ladderSteps(k => source.fleet_pooled?.[k]?.build),
+      review: ladderSteps(k => source.fleet_pooled?.[k]?.review),
+    })),
+    models: ordered.map(m => ({
+      ...identity(m),
+      build: ladderSteps(k => m.build?.contrasts?.[k]),
+      review: ladderSteps(k => m.review?.contrasts?.[k]),
+    })),
   };
 
-  // Fig 2: Family F4 Causal Negative Control (v8-matched vs v7 vs v8-mismatched)
-  const nc = report.negative_control || null;
-  const fig2 = {
-    available: Boolean(nc),
-    ordering: nc?.ordering_v8_gt_v7_gt_mismatched ?? null,
-    matched_subset: nc?.matched_subset_by_arm
-      ? Object.fromEntries(
-          Object.entries(nc.matched_subset_by_arm).map(([arm, v]) => [
-            arm,
-            {
-              build_pct: roundOrNull(v?.build?.rawPct),
-              build_n: v?.build?.n ?? 0,
-              review_pct: roundOrNull(v?.review?.rawPct),
-              review_n: v?.review?.n ?? 0,
-              clean_spec_pct: roundOrNull(v?.review_clean?.rawPct),
-              buggy_recall_pct: roundOrNull(v?.review_buggy?.rawPct),
-              workhorse_pct: roundOrNull(v?.workhorsePct),
-            },
-          ]),
-        )
-      : null,
-    contrasts: nc
-      ? {
-          v8_vs_mismatched: {
-            build_pp: roundOrNull(nc.contrasts?.v8_vs_mismatched?.build?.boot?.meanDiff),
-            build_ci: nc.contrasts?.v8_vs_mismatched?.build?.boot
-              ? [roundOrNull(nc.contrasts.v8_vs_mismatched.build.boot.ciLow), roundOrNull(nc.contrasts.v8_vs_mismatched.build.boot.ciHigh)]
-              : null,
-            review_pp: roundOrNull(nc.contrasts?.v8_vs_mismatched?.review?.boot?.meanDiff),
-            review_ci: nc.contrasts?.v8_vs_mismatched?.review?.boot
-              ? [roundOrNull(nc.contrasts.v8_vs_mismatched.review.boot.ciLow), roundOrNull(nc.contrasts.v8_vs_mismatched.review.boot.ciHigh)]
-              : null,
-            review_p: roundOrNull(nc.contrasts?.v8_vs_mismatched?.review?.holm_p ?? nc.contrasts?.v8_vs_mismatched?.review?.perm?.pValue, 4),
-          },
-          mismatched_vs_v7: {
-            build_pp: roundOrNull(nc.contrasts?.mismatched_vs_v7?.build?.boot?.meanDiff),
-            review_pp: roundOrNull(nc.contrasts?.mismatched_vs_v7?.review?.boot?.meanDiff),
-          },
-        }
-      : null,
-    per_model: (nc?.per_model || []).map(pm => {
-      // Compute exact common (scenario_id, repeat) matched-subset Review rates directly
-      // from `cells` across the available F4 arms so plotted slopes strictly match
-      // paired observations even when `report.json` comes from a partial snapshot.
-      const f4Arms = ['v7', 'v8', 'v8-mismatched'].filter(a => arms.includes(a));
-      const mkRev = scored.filter(c => c.model_key === pm.model_key && c.role === 'review');
-      const pairKey = c => `${c.scenario_id}::${c.repeat}`;
-      const keySets = f4Arms.map(a => new Set(mkRev.filter(c => c.arm === a).map(pairKey)));
-      const matchedRev = keySets.length
-        ? mkRev.filter(c => keySets.every(ks => ks.has(pairKey(c))))
-        : [];
-      const matchedArmPct = arm => {
-        const sub = matchedRev.filter(c => c.arm === arm);
-        return sub.length ? roundOrNull((sub.filter(c => c.passed).length / sub.length) * 100) : null;
-      };
-      const matchedN = matchedRev.filter(c => c.arm === 'v8-mismatched').length;
-      const mV8 = matchedArmPct('v8');
-      const mMis = matchedArmPct('v8-mismatched');
-      return {
-        model_key: pm.model_key,
-        label: shortModelLabel(pm.model_key),
-        build: {
-          vanilla: roundOrNull(pm.build?.vanilla?.rawPct),
-          v7: roundOrNull(pm.build?.v7?.rawPct),
-          v8: roundOrNull(pm.build?.v8?.rawPct),
-          'v8-mismatched': roundOrNull(pm.build?.['v8-mismatched']?.rawPct),
+  // Cost and quality per arm.
+  const costQualityModels = ordered.map(m => ({
+    ...identity(m),
+    by_arm: Object.fromEntries(
+      ARMS.map(arm => [
+        arm,
+        {
+          workhorse_pct: num(m.workhorse_by_arm?.[arm]),
+          cost_per_accepted_build_usd: num(m.build?.by_arm?.[arm]?.costPerAcceptedUsd, 5),
+          accepted_builds: m.build?.by_arm?.[arm]?.acceptedCount ?? null,
         },
-        review: {
-          vanilla: roundOrNull(pm.review?.vanilla?.rawPct),
-          v7: roundOrNull(pm.review?.v7?.rawPct),
-          v8: roundOrNull(pm.review?.v8?.rawPct),
-          'v8-mismatched': roundOrNull(pm.review?.['v8-mismatched']?.rawPct),
-          mismatched_n: pm.review?.['v8-mismatched']?.n ?? 0,
-          delta_v8_minus_mis: roundOrNull(pm.review?.v8_vs_mismatched?.boot?.meanDiff),
-          matched: matchedN > 0
-            ? {
-                n: matchedN,
-                vanilla: matchedArmPct('vanilla'),
-                v7: matchedArmPct('v7'),
-                v8: mV8,
-                'v8-mismatched': mMis,
-                delta_v8_minus_mis_raw: (mV8 != null && mMis != null) ? roundOrNull(mV8 - mMis) : null,
-              }
-            : null,
-        },
-      };
-    }),
-  };
-
-  // Fig 3: Cost-Quality & Latency Pareto Frontier
-  const fig3Points = sortedModels.map(m => ({
-    model_key: m.model_key,
-    label: shortModelLabel(m.model_key),
-    v7: {
-      workhorse_pct: roundOrNull(m.workhorse_by_arm?.v7),
-      cost_per_accepted_build_usd: roundOrNull(m.build?.by_arm?.v7?.costPerAcceptedUsd, 5),
-      mean_cost_usd: roundOrNull(m.all_scored_by_arm?.v7?.meanCostUsd, 5),
-      median_wall_sec: roundOrNull(m.all_scored_by_arm?.v7?.medianWallSec, 2),
-    },
-    v8: {
-      workhorse_pct: roundOrNull(m.workhorse_by_arm?.v8),
-      cost_per_accepted_build_usd: roundOrNull(m.build?.by_arm?.v8?.costPerAcceptedUsd, 5),
-      mean_cost_usd: roundOrNull(m.all_scored_by_arm?.v8?.meanCostUsd, 5),
-      median_wall_sec: roundOrNull(m.all_scored_by_arm?.v8?.medianWallSec, 2),
-    },
-    vanilla: {
-      workhorse_pct: roundOrNull(m.workhorse_by_arm?.vanilla),
-      cost_per_accepted_build_usd: roundOrNull(m.build?.by_arm?.vanilla?.costPerAcceptedUsd, 5),
-      median_wall_sec: roundOrNull(m.all_scored_by_arm?.vanilla?.medianWallSec, 2),
-    },
+      ]),
+    ),
   }));
-
   const costFrontierV8 = computeParetoFrontier(
-    fig3Points.map(p => ({
+    costQualityModels.map(p => ({
       model_key: p.model_key,
-      label: p.label,
-      x: p.v8.cost_per_accepted_build_usd,
-      y: p.v8.workhorse_pct,
-    })),
-  );
-  const latencyFrontierV8 = computeParetoFrontier(
-    fig3Points.map(p => ({
-      model_key: p.model_key,
-      label: p.label,
-      x: p.v8.median_wall_sec,
-      y: p.v8.workhorse_pct,
+      x: p.by_arm.v8.cost_per_accepted_build_usd,
+      y: p.by_arm.v8.workhorse_pct,
     })),
   );
 
-  // Fig 4: Natural Experiments (Ember 1.0 vs 1.1; DeepSeek Official vs Isoquant)
-  function extractModelCard(modelKey) {
-    const m = perModel.find(x => x.model_key === modelKey);
-    if (!m) return null;
-    const byArm = {};
-    for (const arm of ['vanilla', 'v7', 'v8']) {
-      byArm[arm] = {
-        build_pct: roundOrNull(m.build?.by_arm?.[arm]?.rawPct),
-        review_pct: roundOrNull(m.review?.by_arm?.[arm]?.rawPct),
-        clean_spec_pct: roundOrNull(m.review?.clean_specificity_by_arm?.[arm]?.rawPct),
-        buggy_recall_pct: roundOrNull(m.review?.buggy_recall_by_arm?.[arm]?.rawPct),
-        workhorse_pct: roundOrNull(m.workhorse_by_arm?.[arm]),
-        median_wall_sec: roundOrNull(m.all_scored_by_arm?.[arm]?.medianWallSec, 1),
-        cost_per_accepted_build_usd: roundOrNull(m.build?.by_arm?.[arm]?.costPerAcceptedUsd, 4),
-      };
-    }
-    return { model_key: modelKey, label: shortModelLabel(modelKey), by_arm: byArm };
-  }
-
-  const fig4 = {
-    generational_ember: {
-      title: 'Muse Ember 1.0 (Vertex) vs. 1.1 (Meta)',
-      baseline: extractModelCard('openrouter-muse-google-vertex/meta/muse-ember'),
-      successor: extractModelCard('openrouter-meta/meta/muse-ember-1.1:free'),
-    },
-    provider_twins_deepseek: {
-      title: 'DeepSeek Official vs. Isoquant',
-      official: extractModelCard('deepseek/deepseek-flash'),
-      isoquant: extractModelCard('isoquant/deepseek-v4.1-flash-1017-fast'),
-    },
+  // Family F4 negative control.
+  const pooledNc = (source, label) => {
+    const nc = source?.negative_control;
+    if (!nc) return null;
+    const rates = role =>
+      Object.fromEntries(F4_ARMS.map(arm => [arm, num(nc.matched_subset_by_arm?.[arm]?.[role]?.rawPct)]));
+    return {
+      label,
+      pooled: true,
+      n: { build: nc.matched_subset_by_arm?.v8?.build?.n ?? 0, review: nc.matched_subset_by_arm?.v8?.review?.n ?? 0 },
+      build: { rates: rates('build'), v8_vs_mismatched: estimate(nc.contrasts?.v8_vs_mismatched?.build) },
+      review: { rates: rates('review'), v8_vs_mismatched: estimate(nc.contrasts?.v8_vs_mismatched?.review) },
+    };
+  };
+  const ncModels = (report.negative_control?.per_model || []).map(pm => {
+    const m = perModel.find(x => x.model_key === pm.model_key) || { model_key: pm.model_key };
+    const build = matchedF4Rates(scored, pm.model_key, 'build');
+    const review = matchedF4Rates(scored, pm.model_key, 'review');
+    return {
+      ...identity(m),
+      n: { build: build.n, review: review.n },
+      build: { rates: build.rates, v8_vs_mismatched: estimate(pm.build?.v8_vs_mismatched) },
+      review: { rates: review.rates, v8_vs_mismatched: estimate(pm.review?.v8_vs_mismatched) },
+    };
+  });
+  const orderIndex = new Map(ordered.map((m, i) => [m.model_key, i]));
+  ncModels.sort((a, b) => (orderIndex.get(a.model_key) ?? 99) - (orderIndex.get(b.model_key) ?? 99));
+  const ncFleetCount = ncModels.filter(m => !m.reference).length;
+  const negativeControl = {
+    available: ncModels.length > 0,
+    models: ncModels,
+    pooled: [
+      pooledNc(report, `All tested models (${ncModels.length})`),
+      hasReference ? pooledNc(fleetReport, `Tested workhorses (${ncFleetCount})`) : null,
+    ].filter(Boolean),
   };
 
-  // Fig 5: Review Clean Specificity vs Buggy Recall Shift Arrows (vanilla -> v7 -> v8)
-  const fig5Models = sortedModels.map(m => {
-    const v7Clean = m.review?.clean_specificity_by_arm?.v7?.rawPct ?? null;
-    const v7Buggy = m.review?.buggy_recall_by_arm?.v7?.rawPct ?? null;
-    let profileBias = 'balanced';
-    if (v7Clean != null && v7Buggy != null) {
-      if (v7Clean - v7Buggy >= 15) profileBias = 'over-pass';
-      else if (v7Buggy - v7Clean >= 15) profileBias = 'over-reject';
+  // Review calibration: clean-PR specificity vs. defective-PR recall per arm.
+  const calibrationPoint = (clean, buggy) => ({
+    clean_pct: num(clean?.rawPct),
+    clean_n: clean?.n ?? 0,
+    buggy_pct: num(buggy?.rawPct),
+    buggy_n: buggy?.n ?? 0,
+  });
+  const reviewCalibration = {
+    models: ordered.map(m => ({
+      ...identity(m),
+      by_arm: Object.fromEntries(
+        ARMS.map(arm => [
+          arm,
+          calibrationPoint(m.review?.clean_specificity_by_arm?.[arm], m.review?.buggy_recall_by_arm?.[arm]),
+        ]),
+      ),
+    })),
+  };
+
+  // Generalization: exposure strata over all models (the paper's Family F3 table)
+  // and step difficulty over the fleet (the paper's difficulty table).
+  const strataLabels = {
+    build_dev: 'Build · dev',
+    build_holdout_js_hist_v41: 'Build · holdout JS, earlier exposure',
+    build_holdout_js_zero_exp: 'Build · holdout JS, zero exposure',
+    build_holdout_non_js: 'Build · holdout non-JS',
+    review_dev: 'Review · dev',
+    review_holdout: 'Review · holdout',
+  };
+  const genRow = (group, id, label, src) => ({
+    group,
+    id,
+    label,
+    rates: Object.fromEntries(ARMS.map(arm => [arm, num(src.by_arm?.[arm]?.rawPct)])),
+    n: Object.fromEntries(ARMS.map(arm => [arm, src.by_arm?.[arm]?.n ?? 0])),
+    ...ladderSteps(k => src.contrasts?.[k]),
+  });
+  const genRows = [];
+  for (const id of Object.keys(strataLabels)) {
+    const s = (report.strata || []).find(x => x.stratum === id);
+    if (s) genRows.push(genRow('exposure', id, strataLabels[id], s));
+  }
+  for (const role of ['build', 'review']) {
+    for (const diff of ['easy', 'medium', 'hard']) {
+      const d = (fleetReport.by_difficulty || []).find(x => x.role === role && x.difficulty === diff);
+      if (d) genRows.push(genRow('difficulty', `${role}_${diff}`, `${role === 'build' ? 'Build' : 'Review'} · ${diff}`, d));
     }
+  }
+  // Per-domain pass counts inside the non-JS Build holdout, all models.
+  const nonJs = scored.filter(c => c.exposure_stratum === 'build_holdout_non_js');
+  const domains = [...new Set(nonJs.map(c => c.domain))].sort();
+  const nonJsDomains = domains.map(domain => ({
+    domain,
+    by_arm: Object.fromEntries(
+      ARMS.map(arm => {
+        const sub = nonJs.filter(c => c.domain === domain && c.arm === arm);
+        return [arm, { n: sub.length, passed: sub.filter(c => c.passed).length }];
+      }),
+    ),
+  }));
+
+  // Fleet cells per role that carry no difficulty tier, so the difficulty rows omit them.
+  const fleetCell = c => !hasReference || fleetKeys.has(c.model_key);
+  const difficultyUnassigned = Object.fromEntries(
+    ['build', 'review'].map(role => [
+      role,
+      scored.filter(c => fleetCell(c) && c.arm === 'v8' && c.role === role && !c.step_difficulty).length,
+    ]),
+  );
+
+  // Natural experiments: two models under identical arms.
+  const card = ({ key, short }) => {
+    const m = perModel.find(x => x.model_key === key);
+    if (!m) return null;
     return {
-      model_key: m.model_key,
-      label: shortModelLabel(m.model_key),
-      bias_class: profileBias,
-      points: Object.fromEntries(
-        ['vanilla', 'v7', 'v8'].map(arm => [
+      ...identity(m),
+      short,
+      by_arm: Object.fromEntries(
+        ARMS.map(arm => [
           arm,
           {
-            clean_spec_pct: roundOrNull(m.review?.clean_specificity_by_arm?.[arm]?.rawPct),
-            clean_n: m.review?.clean_specificity_by_arm?.[arm]?.n ?? 0,
-            buggy_recall_pct: roundOrNull(m.review?.buggy_recall_by_arm?.[arm]?.rawPct),
-            buggy_n: m.review?.buggy_recall_by_arm?.[arm]?.n ?? 0,
+            build_pct: num(m.build?.by_arm?.[arm]?.rawPct),
+            build_n: m.build?.by_arm?.[arm]?.n ?? 0,
+            review_pct: num(m.review?.by_arm?.[arm]?.rawPct),
+            review_n: m.review?.by_arm?.[arm]?.n ?? 0,
+            median_wall_sec: num(m.all_scored_by_arm?.[arm]?.medianWallSec, 1),
+            cost_per_accepted_build_usd: num(m.build?.by_arm?.[arm]?.costPerAcceptedUsd, 4),
           },
         ]),
       ),
     };
-  });
-
-  // Fig 6: Split x Domain x Difficulty Generalization Heatmap
-  const stratumLabels = {
-    build_dev: 'Build: Dev (JS + Rust)',
-    build_holdout_js_hist_v41: 'Build: Holdout JS (Hist. v4.1)',
-    build_holdout_js_zero_exp: 'Build: Holdout JS (Zero-Exp.)',
-    build_holdout_non_js: 'Build: Holdout Non-JS (All)',
-    review_dev: 'Review: Dev',
-    review_holdout: 'Review: Holdout',
   };
-  const orderedStrataKeys = [
-    'build_dev',
-    'build_holdout_js_hist_v41',
-    'build_holdout_js_zero_exp',
-    'build_holdout_non_js',
-    'review_dev',
-    'review_holdout',
-  ];
+  const naturalExperiments = Object.fromEntries(
+    Object.entries(NATURAL_EXPERIMENTS).map(([id, [a, b]]) => [id, { a: card(a), b: card(b) }]),
+  );
 
-  const fig6Rows = [];
-  for (const sk of orderedStrataKeys) {
-    const s = (report.strata || []).find(x => x.stratum === sk);
-    if (!s) continue;
-    fig6Rows.push({
-      group: 'exposure_stratum',
-      id: sk,
-      label: stratumLabels[sk] || sk,
-      vanilla_pct: roundOrNull(s.by_arm?.vanilla?.rawPct),
-      v7_pct: roundOrNull(s.by_arm?.v7?.rawPct),
-      v8_pct: roundOrNull(s.by_arm?.v8?.rawPct),
-      n_vanilla: s.by_arm?.vanilla?.n ?? 0,
-      n_v7: s.by_arm?.v7?.n ?? 0,
-      n_v8: s.by_arm?.v8?.n ?? 0,
-      delta_v7_van: roundOrNull(s.contrasts?.v7_vs_vanilla?.boot?.meanDiff),
-      delta_v8_v7: roundOrNull(s.contrasts?.v8_vs_v7?.boot?.meanDiff),
-      delta_v8_van: roundOrNull(s.contrasts?.v8_vs_vanilla?.boot?.meanDiff),
-      delta_source: 'paired_bootstrap',
-    });
-  }
-
-  // Add non-JS cross-domain breakdown (Rust holdout, Elixir, Tailwind v4)
-  for (const [dom, domLabel] of [
-    ['rust', 'Holdout Domain: Rust Async'],
-    ['elixir', 'Holdout Domain: Elixir/OTP'],
-    ['tailwind_v4', 'Holdout Domain: Tailwind v4'],
-  ]) {
-    const domCells = scored.filter(c => c.role === 'build' && c.split === 'holdout' && c.domain === dom);
-    if (!domCells.length) continue;
-    const van = summarizeRawSubset(domCells.filter(c => c.arm === 'vanilla'));
-    const v7 = summarizeRawSubset(domCells.filter(c => c.arm === 'v7'));
-    const v8 = summarizeRawSubset(domCells.filter(c => c.arm === 'v8'));
-    fig6Rows.push({
-      group: 'holdout_domain',
-      id: `holdout_domain_${dom}`,
-      label: domLabel,
-      vanilla_pct: van?.raw_pct ?? null,
-      v7_pct: v7?.raw_pct ?? null,
-      v8_pct: v8?.raw_pct ?? null,
-      n_vanilla: van?.n ?? 0,
-      n_v7: v7?.n ?? 0,
-      n_v8: v8?.n ?? 0,
-      delta_v7_van: (van && v7) ? roundOrNull(v7.raw_pct - van.raw_pct) : null,
-      delta_v8_v7: (v7 && v8) ? roundOrNull(v8.raw_pct - v7.raw_pct) : null,
-      delta_v8_van: (van && v8) ? roundOrNull(v8.raw_pct - van.raw_pct) : null,
-      delta_source: 'raw_diff',
-    });
-  }
-
-  // Add difficulty rows (Build easy/medium/hard, Review easy/medium/hard)
-  for (const [role, diff, label] of [
-    ['build', 'easy', 'Build Difficulty: Easy'],
-    ['build', 'medium', 'Build Difficulty: Medium'],
-    ['build', 'hard', 'Build Difficulty: Hard'],
-    ['review', 'easy', 'Review Difficulty: Easy'],
-    ['review', 'medium', 'Review Difficulty: Medium'],
-    ['review', 'hard', 'Review Difficulty: Hard'],
-  ]) {
-    const dRow = (report.by_difficulty || []).find(x => x.role === role && x.difficulty === diff);
-    if (!dRow) continue;
-    fig6Rows.push({
-      group: 'difficulty',
-      id: `${role}_${diff}`,
-      label,
-      vanilla_pct: roundOrNull(dRow.by_arm?.vanilla?.rawPct),
-      v7_pct: roundOrNull(dRow.by_arm?.v7?.rawPct),
-      v8_pct: roundOrNull(dRow.by_arm?.v8?.rawPct),
-      n_vanilla: dRow.by_arm?.vanilla?.n ?? 0,
-      n_v7: dRow.by_arm?.v7?.n ?? 0,
-      n_v8: dRow.by_arm?.v8?.n ?? 0,
-      delta_v7_van: roundOrNull(dRow.contrasts?.v7_vs_vanilla?.boot?.meanDiff),
-      delta_v8_v7: roundOrNull(dRow.contrasts?.v8_vs_v7?.boot?.meanDiff),
-      delta_v8_van: roundOrNull(dRow.contrasts?.v8_vs_vanilla?.boot?.meanDiff),
-      delta_source: 'paired_bootstrap',
-    });
-  }
-
-  // Fig 7: Efficiency & Serving-Layer Mechanics (Wall Time, Model Calls, Cache Hit Rate, KV-Break Rate)
-  const fig7Models = sortedModels.map(m => {
-    const metricsByArm = {};
-    for (const arm of ['vanilla', 'v7', 'v8']) {
-      const s = m.all_scored_by_arm?.[arm];
-      metricsByArm[arm] = s
-        ? {
-            median_wall_sec: roundOrNull(s.medianWallSec, 1),
-            mean_wall_sec: roundOrNull(s.meanWallSec, 1),
-            mean_model_calls: roundOrNull(s.meanModelCalls, 2),
-            mean_tool_calls: roundOrNull(s.meanToolCalls, 2),
-            cache_hit_pct: s.meanCacheHitRate != null ? roundOrNull(s.meanCacheHitRate * 100, 1) : null,
-            kv_break_cell_rate_pct: roundOrNull(s.kvBreakCellRatePct, 1),
-            mean_kv_breaks: roundOrNull(s.meanKvBreaks, 2),
-          }
-        : null;
-    }
-    return {
-      model_key: m.model_key,
-      label: shortModelLabel(m.model_key),
-      by_arm: metricsByArm,
-    };
-  });
-
-  const fig7Fleet = {};
-  for (const arm of ['vanilla', 'v7', 'v8']) {
-    const s = report.fleet_by_arm?.[arm]?.all_scored;
-    fig7Fleet[arm] = s
+  // Efficiency and cache behaviour per arm.
+  const effMetrics = s =>
+    s
       ? {
-          median_wall_sec: roundOrNull(s.medianWallSec, 1),
-          mean_model_calls: roundOrNull(s.meanModelCalls, 2),
-          cache_hit_pct: s.meanCacheHitRate != null ? roundOrNull(s.meanCacheHitRate * 100, 1) : null,
-          kv_break_cell_rate_pct: roundOrNull(s.kvBreakCellRatePct, 1),
+          median_wall_sec: num(s.medianWallSec, 1),
+          mean_model_calls: num(s.meanModelCalls, 2),
+          cache_hit_pct: s.meanCacheHitRate != null ? num(s.meanCacheHitRate * 100, 1) : null,
+          kv_break_cell_rate_pct: num(s.kvBreakCellRatePct, 1),
+          n: s.n ?? 0,
         }
       : null;
-  }
+  const efficiency = {
+    pooled: pools.map(({ label, source }) => ({
+      label,
+      by_arm: Object.fromEntries(ARMS.map(arm => [arm, effMetrics(source.fleet_by_arm?.[arm]?.all_scored)])),
+    })),
+    models: ordered.map(m => ({
+      ...identity(m),
+      by_arm: Object.fromEntries(ARMS.map(arm => [arm, effMetrics(m.all_scored_by_arm?.[arm])])),
+    })),
+  };
 
   return {
-    schema: 'workhorse-viz-data/v1',
+    schema: 'workhorse-viz-data/v2',
     protocol: report.protocol,
-    arms,
+    arms: report.arms || ARMS,
     totals: {
       total_cells: report.total_cells,
       scored_cells: report.scored_cells,
       tier0_cells: report.tier0_cells,
       models_count: perModel.length,
+      fleet_models_count: fleetCount,
     },
-    fig1_three_arm_ladder: {
-      models: fig1Rows,
-      fleet: fleetRow,
+    harness_effects: harnessEffects,
+    cost_quality: { models: costQualityModels, frontier_v8: costFrontierV8 },
+    negative_control: negativeControl,
+    review_calibration: reviewCalibration,
+    generalization: {
+      populations: { exposure: allLabel, difficulty: hasReference ? fleetLabel : allLabel },
+      rows: genRows,
+      non_js_domains: nonJsDomains,
+      difficulty_unassigned_v8: difficultyUnassigned,
     },
-    fig2_causal_mismatched: fig2,
-    fig3_cost_quality_pareto: {
-      models: fig3Points,
-      cost_frontier_v8: costFrontierV8,
-      latency_frontier_v8: latencyFrontierV8,
-    },
-    fig4_natural_experiments: fig4,
-    fig5_review_specificity_recall: {
-      models: fig5Models,
-    },
-    fig6_generalization_difficulty: {
-      rows: fig6Rows,
-    },
-    fig7_efficiency_mechanics: {
-      models: fig7Models,
-      fleet: fig7Fleet,
-    },
+    natural_experiments: naturalExperiments,
+    efficiency,
   };
 }
 
 function parseArgs(argv) {
-  const opts = { cells: null, report: null, out: null };
+  const opts = { cells: null, report: null, fleetReport: null, out: null };
   for (let i = 2; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--cells') opts.cells = argv[++i];
     else if (arg === '--report') opts.report = argv[++i];
+    else if (arg === '--fleet-report') opts.fleetReport = argv[++i];
     else if (arg === '--out') opts.out = argv[++i];
     else throw new Error(`Unknown CLI option: ${arg}`);
   }
@@ -516,7 +363,9 @@ function parseArgs(argv) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const opts = parseArgs(process.argv);
   if (!opts.cells || !opts.report || !opts.out) {
-    console.error('Usage: node analysis/build-viz-data.mjs --cells <cells.jsonl> --report <report.json> --out <viz-data.json>');
+    console.error(
+      'Usage: node analysis/build-viz-data.mjs --cells <cells.jsonl> --report <report.json> [--fleet-report <report.json>] --out <viz-data.json>',
+    );
     process.exit(2);
   }
   const cells = readFileSync(opts.cells, 'utf8')
@@ -525,8 +374,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     .filter(Boolean)
     .map(l => JSON.parse(l));
   const report = JSON.parse(readFileSync(opts.report, 'utf8'));
-  const vizData = buildVizData(cells, report);
+  const fleetReport = opts.fleetReport ? JSON.parse(readFileSync(opts.fleetReport, 'utf8')) : report;
+  const vizData = buildVizData(cells, report, fleetReport);
   mkdirSync(dirname(resolve(opts.out)), { recursive: true });
   writeFileSync(opts.out, `${JSON.stringify(vizData, null, 2)}\n`, 'utf8');
-  console.log(`Wrote viz dataset (${vizData.totals.scored_cells} scored cells, ${vizData.totals.models_count} models) -> ${opts.out}`);
+  console.log(
+    `Wrote viz dataset (${vizData.totals.scored_cells} scored cells, ${vizData.totals.models_count} models, fleet ${vizData.totals.fleet_models_count}) -> ${opts.out}`,
+  );
 }
