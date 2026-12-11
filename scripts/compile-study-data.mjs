@@ -76,6 +76,17 @@ function canonicalDestination(path) {
  * review expected_verdict, requires_llm) from a Spec Gym scenarios directory.
  * NEVER reads or exports scenario source code, tests, prompts, diffs, or regexes.
  */
+export const PUBLIC_SCENARIO_ID_MAP = Object.freeze({
+  'tw-convert-transitops-otp-dashboard': 'tw-convert-ops-dashboard',
+  'tw-convert-warm-studio-role-models': 'tw-convert-editorial-gallery',
+  'elixir-gtfs-blocking-generator': 'elixir-schedule-grouping',
+  'elixir-warbler-reader-gate': 'elixir-reader-execution-gate',
+});
+
+export function publicScenarioId(rawId) {
+  return PUBLIC_SCENARIO_ID_MAP[rawId] ?? rawId;
+}
+
 export function loadScenarioMetadata(scenariosDir) {
   const meta = {
     build: new Map(),
@@ -141,8 +152,9 @@ export function loadScenarioMetadata(scenariosDir) {
         }
       }
 
-      meta[role].set(scName, {
-        scenario_id: scName,
+      const pubId = publicScenarioId(scName);
+      meta[role].set(pubId, {
+        scenario_id: pubId,
         role,
         split,
         category,
@@ -342,7 +354,7 @@ export function scanRawCohortDir(cohortDir, { forcedArm = null, sourceCohort = '
       const modelKey = normalizeModelKey(cell.model);
       const role = inferRoleFromRaw(relPath, cell);
       const arm = inferArmFromRaw(relPath, runJson, cell, forcedArm);
-      const scenarioId = String(cell.scenario || '').trim();
+      const scenarioId = publicScenarioId(String(cell.scenario || '').trim());
       const repeat = Number(cell.repeat);
       if (!scenarioId || !Number.isInteger(repeat) || repeat < 1 || !modelKey) {
         throw new Error(`Invalid finished cell identity in ${sourceCohort} cohort`);

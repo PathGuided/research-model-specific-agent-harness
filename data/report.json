@@ -14,7 +14,7 @@
         "rawPct": 74.0909090909091,
         "nonBlockedPct": 75.346687211094,
         "medianWallSec": 345.03099999999995,
-        "meanWallSec": 510.50712727272685,
+        "meanWallSec": 510.50712727272696,
         "meanCostUsd": 0.07224884211515153,
         "medianCostUsd": 0.0490014,
         "totalCostUsd": 47.68423579600002,
@@ -23,7 +23,7 @@
         "meanModelCalls": 38.82424242424243,
         "medianModelCalls": 32,
         "meanToolCalls": 51.46818181818182,
-        "meanCacheHitRate": 0.9237200843558284,
+        "meanCacheHitRate": 0.9237200843558282,
         "kvBreakCellRatePct": 52.27272727272727,
         "kvBreakPerComparablePct": 6.68636418828672,
         "meanKvBreaks": 2.503030303030303
@@ -119,7 +119,7 @@
         "rawPct": 73.63636363636363,
         "nonBlockedPct": 74.19847328244275,
         "medianWallSec": 347.5915,
-        "meanWallSec": 537.1844075757581,
+        "meanWallSec": 537.184407575758,
         "meanCostUsd": 0.07418335905454551,
         "medianCostUsd": 0.046901708,
         "totalCostUsd": 48.96101697600004,
@@ -304,7 +304,7 @@
         "rawPct": 74.28833792470157,
         "nonBlockedPct": 74.56221198156682,
         "medianWallSec": 243.965,
-        "meanWallSec": 397.2700413223143,
+        "meanWallSec": 397.2700413223142,
         "meanCostUsd": 0.054399824526170745,
         "medianCostUsd": 0.03272396,
         "totalCostUsd": 59.241408908999944,
@@ -418,7 +418,7 @@
         "meanModelCalls": 22.214141414141412,
         "medianModelCalls": 18,
         "meanToolCalls": 31.884848484848487,
-        "meanCacheHitRate": 0.8203877954070982,
+        "meanCacheHitRate": 0.8203877954070983,
         "kvBreakCellRatePct": 40.4040404040404,
         "kvBreakPerComparablePct": 12.92972315181016,
         "meanKvBreaks": 2.5757575757575757
@@ -437,15 +437,15 @@
         "boot": {
           "meanDiff": -0.45454545454545436,
           "ciLow": -3.93939393939394,
-          "ciHigh": 3.03030303030303,
-          "halfWidth": 3.484848484848485,
+          "ciHigh": 2.87878787878788,
+          "halfWidth": 3.40909090909091,
           "clustersN": 220,
           "replicates": 20000,
           "alpha": 0.05
         },
         "perm": {
           "meanDiff": -0.45454545454545436,
-          "pValue": 0.8356432871342573,
+          "pValue": 0.8356632867342653,
           "exact": false,
           "assignments": 50000,
           "n": 220
@@ -502,16 +502,16 @@
         "clusters_n": 363,
         "boot": {
           "meanDiff": 0.46515702479338145,
-          "ciLow": -25.69808243801654,
-          "ciHigh": 28.153613911845742,
-          "halfWidth": 26.92584817493114,
+          "ciLow": -25.962675596877794,
+          "ciHigh": 28.100541804407698,
+          "halfWidth": 27.031608700642746,
           "clustersN": 363,
           "replicates": 20000,
           "alpha": 0.05
         },
         "perm": {
           "meanDiff": 0.46515702479338145,
-          "pValue": 0.9709005819883603,
+          "pValue": 0.9715805683886323,
           "exact": false,
           "assignments": 50000,
           "n": 363
@@ -532,16 +532,16 @@
         "clusters_n": 363,
         "boot": {
           "meanDiff": -0.0021971672369146002,
-          "ciLow": -0.007638892255647382,
-          "ciHigh": 0.0034861646079889725,
-          "halfWidth": 0.005562528431818177,
+          "ciLow": -0.007642952453925618,
+          "ciHigh": 0.0033495458821625208,
+          "halfWidth": 0.00549624916804407,
           "clustersN": 363,
           "replicates": 20000,
           "alpha": 0.05
         },
         "perm": {
           "meanDiff": -0.0021971672369146002,
-          "pValue": 0.4097718045639087,
+          "pValue": 0.40975180496390073,
           "exact": false,
           "assignments": 50000,
           "n": 363
@@ -565,15 +565,15 @@
         "boot": {
           "meanDiff": 0.7575757575757575,
           "ciLow": -2.727272727272727,
-          "ciHigh": 4.24242424242424,
-          "halfWidth": 3.4848484848484835,
+          "ciHigh": 4.090909090909092,
+          "halfWidth": 3.409090909090909,
           "clustersN": 220,
           "replicates": 20000,
           "alpha": 0.05
         },
         "perm": {
           "meanDiff": 0.7575757575757575,
-          "pValue": 0.6693666126677467,
+          "pValue": 0.6600867982640347,
           "exact": false,
           "assignments": 50000,
           "n": 220
@@ -629,17 +629,17 @@
         "arm_b": "v8",
         "clusters_n": 363,
         "boot": {
-          "meanDiff": -6.18745821854913,
-          "ciLow": -38.07412516069788,
-          "ciHigh": 24.401636363636293,
-          "halfWidth": 31.237880762167087,
+          "meanDiff": -6.187458218549133,
+          "ciLow": -38.02464035812673,
+          "ciHigh": 24.2092994949495,
+          "halfWidth": 31.11696992653812,
           "clustersN": 363,
           "replicates": 20000,
           "alpha": 0.05
         },
         "perm": {
-          "meanDiff": -6.18745821854913,
-          "pValue": 0.6747465050698986,
+          "meanDiff": -6.187458218549133,
+          "pValue": 0.6751664966700666,
           "exact": false,
           "assignments": 50000,
           "n": 363
@@ -659,17 +659,17 @@
         "arm_b": "v8",
         "clusters_n": 363,
         "boot": {
-          "meanDiff": -0.00043725379338843,
-          "ciLow": -0.00397835002203857,
-          "ciHigh": 0.0029779622904729124,
-          "halfWidth": 0.0034781561562557415,
+          "meanDiff": -0.00043725379338843033,
+          "ciLow": -0.004023605786088156,
+          "ciHigh": 0.002964928465955004,
+          "halfWidth": 0.00349426712602158,
           "clustersN": 363,
           "replicates": 20000,
           "alpha": 0.05
         },
         "perm": {
-          "meanDiff": -0.00043725379338843,
-          "pValue": 0.7713245735085298,
+          "meanDiff": -0.00043725379338843033,
+          "pValue": 0.7715645687086258,
           "exact": false,
           "assignments": 50000,
           "n": 363
@@ -692,16 +692,16 @@
         "clusters_n": 220,
         "boot": {
           "meanDiff": 0.3030303030303025,
-          "ciLow": -3.333333333333334,
-          "ciHigh": 4.09090909090909,
-          "halfWidth": 3.712121212121212,
+          "ciLow": -3.484848484848484,
+          "ciHigh": 4.090909090909089,
+          "halfWidth": 3.7878787878787863,
           "clustersN": 220,
           "replicates": 20000,
           "alpha": 0.05
         },
         "perm": {
           "meanDiff": 0.3030303030303025,
-          "pValue": 0.9240015199696006,
+          "pValue": 0.9248815023699526,
           "exact": false,
           "assignments": 50000,
           "n": 220
@@ -757,17 +757,17 @@
         "arm_b": "v8",
         "clusters_n": 363,
         "boot": {
-          "meanDiff": -5.722301193755751,
-          "ciLow": -38.25611976584023,
-          "ciHigh": 26.618121051423298,
-          "halfWidth": 32.43712040863176,
+          "meanDiff": -5.7223011937557615,
+          "ciLow": -38.23250459136828,
+          "ciHigh": 26.84902017906331,
+          "halfWidth": 32.5407623852158,
           "clustersN": 363,
           "replicates": 20000,
           "alpha": 0.05
         },
         "perm": {
-          "meanDiff": -5.722301193755751,
-          "pValue": 0.7102857942841143,
+          "meanDiff": -5.7223011937557615,
+          "pValue": 0.7113457730845383,
           "exact": false,
           "assignments": 50000,
           "n": 363
@@ -787,17 +787,17 @@
         "arm_b": "v8",
         "clusters_n": 363,
         "boot": {
-          "meanDiff": -0.002634421030303027,
-          "ciLow": -0.009026218859595963,
-          "ciHigh": 0.003493899496625339,
-          "halfWidth": 0.006260059178110651,
+          "meanDiff": -0.0026344210303030245,
+          "ciLow": -0.008889062239164375,
+          "ciHigh": 0.0034491263224288317,
+          "halfWidth": 0.006169094280796604,
           "clustersN": 363,
           "replicates": 20000,
           "alpha": 0.05
         },
         "perm": {
-          "meanDiff": -0.002634421030303027,
-          "pValue": 0.3876922461550769,
+          "meanDiff": -0.0026344210303030245,
+          "pValue": 0.39049219015619685,
           "exact": false,
           "assignments": 50000,
           "n": 363
@@ -865,7 +865,7 @@
             "rawPct": 78.33333333333333,
             "nonBlockedPct": 78.33333333333333,
             "medianWallSec": 287.556,
-            "meanWallSec": 344.28515,
+            "meanWallSec": 344.28514999999993,
             "meanCostUsd": 0.12386560439999997,
             "medianCostUsd": 0.091044354,
             "totalCostUsd": 7.431936263999998,
@@ -930,16 +930,16 @@
             "clusters_n": 20,
             "boot": {
               "meanDiff": -3.333333333333333,
-              "ciLow": -13.333333333333337,
+              "ciLow": -13.333333333333334,
               "ciHigh": 6.666666666666667,
-              "halfWidth": 10.000000000000002,
+              "halfWidth": 10,
               "clustersN": 20,
               "replicates": 20000,
               "alpha": 0.05
             },
             "perm": {
               "meanDiff": -3.333333333333333,
-              "pValue": 0.624887502249955,
+              "pValue": 0.624127517449651,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -952,16 +952,16 @@
             "clusters_n": 20,
             "boot": {
               "meanDiff": -5,
-              "ciLow": -18.333333333333332,
+              "ciLow": -18.333333333333336,
               "ciHigh": 6.666666666666667,
-              "halfWidth": 12.5,
+              "halfWidth": 12.500000000000002,
               "clustersN": 20,
               "replicates": 20000,
               "alpha": 0.05
             },
             "perm": {
               "meanDiff": -5,
-              "pValue": 0.5332493350132997,
+              "pValue": 0.5327693446131078,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -1260,7 +1260,7 @@
           "rawPct": 76.76767676767676,
           "nonBlockedPct": 76.76767676767676,
           "medianWallSec": 201.209,
-          "meanWallSec": 269.9585959595959,
+          "meanWallSec": 269.95859595959587,
           "meanCostUsd": 0.09868498327272725,
           "medianCostUsd": 0.06848526,
           "totalCostUsd": 9.769813343999997,
@@ -1303,16 +1303,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.025203678424242437,
-            "ciLow": -0.037044617833333335,
-            "ciHigh": -0.013355751733333341,
-            "halfWidth": 0.011844433049999997,
+            "ciLow": -0.03717158511212121,
+            "ciHigh": -0.01336658182424243,
+            "halfWidth": 0.011902501643939389,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.025203678424242437,
-            "pValue": 0.00001999960000799984,
+            "pValue": 0.00003999920001599968,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -1332,16 +1332,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.008847852121212115,
-            "ciLow": -0.021318147945454537,
-            "ciHigh": 0.0012365257424242432,
-            "halfWidth": 0.01127733684393939,
+            "ciLow": -0.02126077563333333,
+            "ciHigh": 0.0011840043030302962,
+            "halfWidth": 0.011222389968181814,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.008847852121212115,
-            "pValue": 0.08775824483510329,
+            "pValue": 0.0877182456350873,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -1361,9 +1361,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.03405153054545455,
-            "ciLow": -0.04911196854848485,
-            "ciHigh": -0.02244662051212122,
-            "halfWidth": 0.013332674018181813,
+            "ciLow": -0.0487783386030303,
+            "ciHigh": -0.022206484636363648,
+            "halfWidth": 0.013285926983333324,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -1523,8 +1523,8 @@
             "boot": {
               "meanDiff": 3.333333333333333,
               "ciLow": -6.666666666666667,
-              "ciHigh": 14.999999999999996,
-              "halfWidth": 10.833333333333332,
+              "ciHigh": 15,
+              "halfWidth": 10.833333333333334,
               "clustersN": 20,
               "replicates": 20000,
               "alpha": 0.05
@@ -2051,16 +2051,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.006943311414141414,
-            "ciLow": -0.015358680871212126,
-            "ciHigh": 0.00017400472979797754,
-            "halfWidth": 0.007766342800505052,
+            "ciLow": -0.015434826454545452,
+            "ciHigh": 0.0002455132247474651,
+            "halfWidth": 0.00784016983964646,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.006943311414141414,
-            "pValue": 0.02217955640887182,
+            "pValue": 0.02271954560908782,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -2080,16 +2080,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.002654041313131314,
-            "ciLow": -0.0025927510404040407,
-            "ciHigh": 0.008486934787878759,
-            "halfWidth": 0.005539842914141399,
+            "ciLow": -0.002576862780303032,
+            "ciHigh": 0.008434998845959588,
+            "halfWidth": 0.00550593081313131,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.002654041313131314,
-            "pValue": 0.2129557408851823,
+            "pValue": 0.21379572408551828,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -2109,16 +2109,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.004289270101010101,
-            "ciLow": -0.01274427156060606,
-            "ciHigh": 0.0030499713333333174,
-            "halfWidth": 0.007897121446969689,
+            "ciLow": -0.012789009070707073,
+            "ciHigh": 0.0030795234015151486,
+            "halfWidth": 0.00793426623611111,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.004289270101010101,
-            "pValue": 0.23971520569588609,
+            "pValue": 0.2388552228955421,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -2137,17 +2137,17 @@
           "arm_b": "v8",
           "clusters_n": 33,
           "boot": {
-            "meanDiff": 0.0002542856565656567,
-            "ciLow": -0.0076557843434343475,
-            "ciHigh": 0.00782009743434343,
-            "halfWidth": 0.007737940888888889,
+            "meanDiff": 0.00025428565656565626,
+            "ciLow": -0.0075692704570707045,
+            "ciHigh": 0.007877379505050498,
+            "halfWidth": 0.007723324981060601,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
-            "meanDiff": 0.0002542856565656567,
-            "pValue": 0.9444611107777845,
+            "meanDiff": 0.00025428565656565626,
+            "pValue": 0.9445811083778325,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -2167,16 +2167,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.0023997556565656564,
-            "ciLow": -0.004516990494949493,
-            "ciHigh": 0.009966130007575723,
-            "halfWidth": 0.007241560251262608,
+            "ciLow": -0.004561425303030303,
+            "ciHigh": 0.010025934176767674,
+            "halfWidth": 0.007293679739898988,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.0023997556565656564,
-            "pValue": 0.49597008059838804,
+            "pValue": 0.49475010499790006,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -2222,7 +2222,7 @@
             "rawPct": 78.33333333333333,
             "nonBlockedPct": 78.33333333333333,
             "medianWallSec": 417.01300000000003,
-            "meanWallSec": 549.4840999999999,
+            "meanWallSec": 549.4841,
             "meanCostUsd": 0.06545265516666667,
             "medianCostUsd": 0.04673914,
             "totalCostUsd": 3.9271593099999995,
@@ -2282,12 +2282,12 @@
             "rawPct": 78.33333333333333,
             "nonBlockedPct": 78.33333333333333,
             "medianWallSec": 275.706,
-            "meanWallSec": 325.6906833333333,
-            "meanCostUsd": 0.03900869991666665,
+            "meanWallSec": 325.69068333333337,
+            "meanCostUsd": 0.03900869991666666,
             "medianCostUsd": 0.028405544999999997,
-            "totalCostUsd": 2.340521994999999,
+            "totalCostUsd": 2.3405219949999996,
             "acceptedCount": 47,
-            "costPerAcceptedUsd": 0.04979834031914892,
+            "costPerAcceptedUsd": 0.049798340319148926,
             "meanModelCalls": 25.75,
             "medianModelCalls": 21,
             "meanToolCalls": 28.7,
@@ -2773,7 +2773,7 @@
           "rawPct": 76.76767676767676,
           "nonBlockedPct": 76.76767676767676,
           "medianWallSec": 395.78,
-          "meanWallSec": 478.35173737373736,
+          "meanWallSec": 478.35173737373754,
           "meanCostUsd": 0.05545457151515152,
           "medianCostUsd": 0.04487928,
           "totalCostUsd": 5.4900025800000005,
@@ -2833,12 +2833,12 @@
           "rawPct": 76.76767676767676,
           "nonBlockedPct": 76.76767676767676,
           "medianWallSec": 281.869,
-          "meanWallSec": 318.6947373737373,
-          "meanCostUsd": 0.033061733181818174,
+          "meanWallSec": 318.6947373737374,
+          "meanCostUsd": 0.03306173318181818,
           "medianCostUsd": 0.026786085,
-          "totalCostUsd": 3.273111584999999,
+          "totalCostUsd": 3.2731115849999997,
           "acceptedCount": 76,
-          "costPerAcceptedUsd": 0.04306725769736841,
+          "costPerAcceptedUsd": 0.04306725769736842,
           "meanModelCalls": 22.78787878787879,
           "medianModelCalls": 19,
           "meanToolCalls": 29.343434343434343,
@@ -2855,16 +2855,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.012839090404040401,
-            "ciLow": -0.018996685811868693,
-            "ciHigh": -0.006600756108585861,
-            "halfWidth": 0.006197964851641416,
+            "ciLow": -0.01901653791792929,
+            "ciHigh": -0.006693934411616164,
+            "halfWidth": 0.006161301753156564,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.012839090404040401,
-            "pValue": 0.00001999960000799984,
+            "pValue": 0.00003999920001599968,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -2884,9 +2884,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.0063533123232323244,
-            "ciLow": -0.013380162565656563,
-            "ciHigh": -0.0008178564040404056,
-            "halfWidth": 0.006281153080808078,
+            "ciLow": -0.013475635244949491,
+            "ciHigh": -0.0007745348257575761,
+            "halfWidth": 0.006350550209595958,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -2913,9 +2913,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.019192402727272722,
-            "ciLow": -0.02605129789267677,
-            "ciHigh": -0.013308796435606066,
-            "halfWidth": 0.006371250728535352,
+            "ciLow": -0.026017334320707068,
+            "ciHigh": -0.013202789208333331,
+            "halfWidth": 0.006407272556186869,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -2942,16 +2942,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.0032004356060606073,
-            "ciLow": -0.0007346315277777767,
-            "ciHigh": 0.008025306571969697,
-            "halfWidth": 0.004379969049873736,
+            "ciLow": -0.0007145619659090897,
+            "ciHigh": 0.007849755650252522,
+            "halfWidth": 0.004282158808080806,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.0032004356060606073,
-            "pValue": 0.09893802123957521,
+            "pValue": 0.09707805843883123,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -2971,9 +2971,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.009553747929292932,
-            "ciLow": -0.01665934584469696,
-            "ciHigh": -0.0036349552626262697,
-            "halfWidth": 0.006512195291035345,
+            "ciLow": -0.016631967965909097,
+            "ciHigh": -0.0036600912803030367,
+            "halfWidth": 0.00648593834280303,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -3027,11 +3027,11 @@
             "nonBlockedPct": 65,
             "medianWallSec": 351.3565,
             "meanWallSec": 508.75655,
-            "meanCostUsd": 0.152026638,
+            "meanCostUsd": 0.15202663800000002,
             "medianCostUsd": 0.081157325,
-            "totalCostUsd": 9.121598279999999,
+            "totalCostUsd": 9.12159828,
             "acceptedCount": 39,
-            "costPerAcceptedUsd": 0.23388713538461536,
+            "costPerAcceptedUsd": 0.2338871353846154,
             "meanModelCalls": 48.833333333333336,
             "medianModelCalls": 38,
             "meanToolCalls": 54.93333333333333,
@@ -3098,7 +3098,7 @@
             },
             "perm": {
               "meanDiff": 4.999999999999999,
-              "pValue": 0.6388072238555229,
+              "pValue": 0.6395472090558189,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -3120,7 +3120,7 @@
             },
             "perm": {
               "meanDiff": 4.999999999999999,
-              "pValue": 0.250814983700326,
+              "pValue": 0.250994980100398,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -3142,7 +3142,7 @@
             },
             "perm": {
               "meanDiff": 10,
-              "pValue": 0.1870562588748225,
+              "pValue": 0.1875562488750225,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -3484,16 +3484,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.02391536858585859,
-            "ciLow": -0.059929730386363636,
-            "ciHigh": 0.0003514516212120937,
-            "halfWidth": 0.030140591003787864,
+            "ciLow": -0.059684774941919205,
+            "ciHigh": 0.00030941539898980447,
+            "halfWidth": 0.029997095170454506,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.02391536858585859,
-            "pValue": 0.0503589928201436,
+            "pValue": 0.0499590008199836,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -3513,16 +3513,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.004790565353535353,
-            "ciLow": -0.024957178348484845,
-            "ciHigh": 0.009531808805555552,
-            "halfWidth": 0.0172444935770202,
+            "ciLow": -0.024966847797979794,
+            "ciHigh": 0.00935296635606059,
+            "halfWidth": 0.01715990707702019,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.004790565353535353,
-            "pValue": 0.7608647827043459,
+            "pValue": 0.7599048019039619,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -3542,16 +3542,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.028705933939393944,
-            "ciLow": -0.0770564183611111,
-            "ciHigh": 0.001997683292929287,
-            "halfWidth": 0.039527050827020196,
+            "ciLow": -0.07544290556818183,
+            "ciHigh": 0.0020372541868686877,
+            "halfWidth": 0.03874007987752526,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.028705933939393944,
-            "pValue": 0.10903781924361512,
+            "pValue": 0.10925781484370313,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -3600,11 +3600,11 @@
             "nonBlockedPct": 68.33333333333333,
             "medianWallSec": 714.6790000000001,
             "meanWallSec": 871.9393000000001,
-            "meanCostUsd": 0.06017938266666666,
+            "meanCostUsd": 0.06017938266666667,
             "medianCostUsd": 0.04676172,
-            "totalCostUsd": 3.6107629599999997,
+            "totalCostUsd": 3.61076296,
             "acceptedCount": 41,
-            "costPerAcceptedUsd": 0.08806738926829268,
+            "costPerAcceptedUsd": 0.08806738926829269,
             "meanModelCalls": 35.78333333333333,
             "medianModelCalls": 32.5,
             "meanToolCalls": 58.21666666666667,
@@ -3620,15 +3620,15 @@
             "nonBlockedPct": 65,
             "medianWallSec": 1031.159,
             "meanWallSec": 1107.2986499999997,
-            "meanCostUsd": 0.08143690366666666,
+            "meanCostUsd": 0.08143690366666667,
             "medianCostUsd": 0.07247445,
-            "totalCostUsd": 4.886214219999999,
+            "totalCostUsd": 4.88621422,
             "acceptedCount": 39,
             "costPerAcceptedUsd": 0.1252875441025641,
             "meanModelCalls": 46.28333333333333,
             "medianModelCalls": 42,
             "meanToolCalls": 91.43333333333334,
-            "meanCacheHitRate": 0.9088719166666667,
+            "meanCacheHitRate": 0.9088719166666669,
             "kvBreakCellRatePct": 73.33333333333333,
             "kvBreakPerComparablePct": 11.395348837209303,
             "meanKvBreaks": 4.9
@@ -3640,11 +3640,11 @@
             "nonBlockedPct": 63.33333333333333,
             "medianWallSec": 314.9495,
             "meanWallSec": 343.04583333333346,
-            "meanCostUsd": 0.034083404,
+            "meanCostUsd": 0.03408340399999999,
             "medianCostUsd": 0.026959450000000003,
-            "totalCostUsd": 2.04500424,
+            "totalCostUsd": 2.0450042399999995,
             "acceptedCount": 38,
-            "costPerAcceptedUsd": 0.05381590105263158,
+            "costPerAcceptedUsd": 0.053815901052631565,
             "meanModelCalls": 37.13333333333333,
             "medianModelCalls": 33,
             "meanToolCalls": 57.25,
@@ -3715,7 +3715,7 @@
             },
             "perm": {
               "meanDiff": -5,
-              "pValue": 0.7016059678806423,
+              "pValue": 0.7035659286814264,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -4015,15 +4015,15 @@
           "nonBlockedPct": 61.61616161616161,
           "medianWallSec": 654.614,
           "meanWallSec": 803.4334949494944,
-          "meanCostUsd": 0.05701048606060605,
+          "meanCostUsd": 0.057010486060606054,
           "medianCostUsd": 0.04821346,
-          "totalCostUsd": 5.6440381199999985,
+          "totalCostUsd": 5.644038119999999,
           "acceptedCount": 61,
-          "costPerAcceptedUsd": 0.09252521508196719,
+          "costPerAcceptedUsd": 0.0925252150819672,
           "meanModelCalls": 31.31313131313131,
           "medianModelCalls": 32,
           "meanToolCalls": 66.12121212121212,
-          "meanCacheHitRate": 0.8498670505050503,
+          "meanCacheHitRate": 0.8498670505050506,
           "kvBreakCellRatePct": 48.484848484848484,
           "kvBreakPerComparablePct": 10.528156698146205,
           "meanKvBreaks": 3.04040404040404
@@ -4035,11 +4035,11 @@
           "nonBlockedPct": 59.59595959595959,
           "medianWallSec": 311.128,
           "meanWallSec": 357.96512121212135,
-          "meanCostUsd": 0.029106496363636367,
+          "meanCostUsd": 0.029106496363636363,
           "medianCostUsd": 0.02090522,
-          "totalCostUsd": 2.8815431400000002,
+          "totalCostUsd": 2.88154314,
           "acceptedCount": 59,
-          "costPerAcceptedUsd": 0.04883971423728814,
+          "costPerAcceptedUsd": 0.04883971423728813,
           "meanModelCalls": 26.171717171717173,
           "medianModelCalls": 20,
           "meanToolCalls": 45.61616161616162,
@@ -4057,9 +4057,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.01437688363636364,
-            "ciLow": 0.006006149378787877,
-            "ciHigh": 0.023310975984848478,
-            "halfWidth": 0.0086524133030303,
+            "ciLow": 0.005994991126262628,
+            "ciHigh": 0.02324009715151515,
+            "halfWidth": 0.008622553012626261,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -4086,9 +4086,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.027903989696969708,
-            "ciLow": -0.03988353032323232,
-            "ciHigh": -0.01697314261111112,
-            "halfWidth": 0.011455193856060602,
+            "ciLow": -0.03985671546464647,
+            "ciHigh": -0.016924822666666676,
+            "halfWidth": 0.011465946398989896,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -4115,16 +4115,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.013527106060606059,
-            "ciLow": -0.02478750811111111,
-            "ciHigh": -0.0035182071515151526,
-            "halfWidth": 0.010634650479797978,
+            "ciLow": -0.024934161469696972,
+            "ciHigh": -0.0035639120101010123,
+            "halfWidth": 0.01068512472979798,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.013527106060606059,
-            "pValue": 0.008779824403511929,
+            "pValue": 0.008679826403471931,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -4181,7 +4181,7 @@
             "meanModelCalls": 13.466666666666667,
             "medianModelCalls": 12.5,
             "meanToolCalls": 21.65,
-            "meanCacheHitRate": 0.8668737333333331,
+            "meanCacheHitRate": 0.8668737333333333,
             "kvBreakCellRatePct": 88.33333333333333,
             "kvBreakPerComparablePct": 8.55614973262032,
             "meanKvBreaks": 1.0666666666666667
@@ -4192,7 +4192,7 @@
             "rawPct": 83.33333333333334,
             "nonBlockedPct": 83.33333333333334,
             "medianWallSec": 150.046,
-            "meanWallSec": 156.33043333333327,
+            "meanWallSec": 156.33043333333333,
             "meanCostUsd": 0.16728091333333336,
             "medianCostUsd": 0.0850943,
             "totalCostUsd": 10.036854800000002,
@@ -4732,7 +4732,7 @@
           "meanModelCalls": 10.02020202020202,
           "medianModelCalls": 8,
           "meanToolCalls": 17,
-          "meanCacheHitRate": 0.7862934040404037,
+          "meanCacheHitRate": 0.786293404040404,
           "kvBreakCellRatePct": 77.77777777777779,
           "kvBreakPerComparablePct": 9.854423292273236,
           "meanKvBreaks": 0.8888888888888888
@@ -4743,7 +4743,7 @@
           "rawPct": 83.83838383838383,
           "nonBlockedPct": 83.83838383838383,
           "medianWallSec": 79.254,
-          "meanWallSec": 106.9270303030303,
+          "meanWallSec": 106.92703030303032,
           "meanCostUsd": 0.1200664,
           "medianCostUsd": 0.0657776,
           "totalCostUsd": 11.8865736,
@@ -4805,16 +4805,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.05942571313131313,
-            "ciLow": 0.02498684393939394,
-            "ciHigh": 0.10103125767676767,
-            "halfWidth": 0.03802220686868686,
+            "ciLow": 0.024777683484848483,
+            "ciHigh": 0.10111903045454541,
+            "halfWidth": 0.03817067348484847,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.05942571313131313,
-            "pValue": 0.00041999160016799666,
+            "pValue": 0.00031999360012799745,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -4834,16 +4834,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.0034462181818181816,
-            "ciLow": -0.016874377626262625,
-            "ciHigh": 0.021973805757575737,
-            "halfWidth": 0.01942409169191918,
+            "ciLow": -0.017004142878787872,
+            "ciHigh": 0.021894720808080793,
+            "halfWidth": 0.019449431843434332,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.0034462181818181816,
-            "pValue": 0.6822463550728985,
+            "pValue": 0.6820263594728105,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -4863,16 +4863,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.0628719313131313,
-            "ciLow": 0.029179452828282833,
-            "ciHigh": 0.1049844014141413,
-            "halfWidth": 0.03790247429292923,
+            "ciLow": 0.02886986454545454,
+            "ciHigh": 0.10506177924242419,
+            "halfWidth": 0.038095957348484824,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.0628719313131313,
-            "pValue": 0.00001999960000799984,
+            "pValue": 0.00003999920001599968,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -4892,16 +4892,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.015232050505050498,
-            "ciLow": -0.01290185095959597,
-            "ciHigh": 0.05430703444444439,
-            "halfWidth": 0.033604442702020176,
+            "ciLow": -0.013070208181818187,
+            "ciHigh": 0.05364065904040403,
+            "halfWidth": 0.03335543361111111,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.015232050505050498,
-            "pValue": 0.4734705305893882,
+            "pValue": 0.4709505809883802,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -4921,16 +4921,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.01178583232323232,
-            "ciLow": -0.052185824343434356,
-            "ciHigh": 0.022223639343434288,
-            "halfWidth": 0.03720473184343432,
+            "ciLow": -0.05222466565656566,
+            "ciHigh": 0.022146785000000002,
+            "halfWidth": 0.037185725328282834,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.01178583232323232,
-            "pValue": 0.5466890662186756,
+            "pValue": 0.5458690826183477,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -4997,11 +4997,11 @@
             "nonBlockedPct": 62.71186440677966,
             "medianWallSec": 1148.2735,
             "meanWallSec": 1129.2796833333332,
-            "meanCostUsd": 0.071838054,
+            "meanCostUsd": 0.07183805400000001,
             "medianCostUsd": 0.071550552,
-            "totalCostUsd": 4.3102832399999995,
+            "totalCostUsd": 4.31028324,
             "acceptedCount": 37,
-            "costPerAcceptedUsd": 0.11649414162162161,
+            "costPerAcceptedUsd": 0.11649414162162164,
             "meanModelCalls": 39.46666666666667,
             "medianModelCalls": 32.5,
             "meanToolCalls": 49.4,
@@ -5016,12 +5016,12 @@
             "rawPct": 60,
             "nonBlockedPct": 60,
             "medianWallSec": 1067.9995,
-            "meanWallSec": 1128.3925333333334,
-            "meanCostUsd": 0.07280205860000001,
+            "meanWallSec": 1128.3925333333339,
+            "meanCostUsd": 0.0728020586,
             "medianCostUsd": 0.062960082,
-            "totalCostUsd": 4.368123516000001,
+            "totalCostUsd": 4.368123516,
             "acceptedCount": 36,
-            "costPerAcceptedUsd": 0.12133676433333335,
+            "costPerAcceptedUsd": 0.12133676433333333,
             "meanModelCalls": 39.733333333333334,
             "medianModelCalls": 37,
             "meanToolCalls": 49.31666666666667,
@@ -5061,7 +5061,7 @@
             "clusters_n": 20,
             "boot": {
               "meanDiff": -1.6666666666666674,
-              "ciLow": -16.666666666666664,
+              "ciLow": -16.666666666666668,
               "ciHigh": 13.333333333333334,
               "halfWidth": 15,
               "clustersN": 20,
@@ -5077,9 +5077,9 @@
             },
             "tost": {
               "meanDiff": -1.6666666666666674,
-              "ciLow": -13.333333333333337,
+              "ciLow": -14.999999999999996,
               "ciHigh": 11.666666666666666,
-              "halfWidth": 12.500000000000002,
+              "halfWidth": 13.333333333333332,
               "clustersN": 20,
               "replicates": 20000,
               "alpha": 0.1,
@@ -5103,7 +5103,7 @@
             },
             "perm": {
               "meanDiff": -8.333333333333334,
-              "pValue": 0.3114937701245975,
+              "pValue": 0.3123937521249575,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -5403,11 +5403,11 @@
           "nonBlockedPct": 58.16326530612245,
           "medianWallSec": 638.095,
           "meanWallSec": 889.5471111111107,
-          "meanCostUsd": 0.05658214933333332,
+          "meanCostUsd": 0.05658214933333333,
           "medianCostUsd": 0.039282828,
-          "totalCostUsd": 5.601632783999999,
+          "totalCostUsd": 5.6016327839999995,
           "acceptedCount": 57,
-          "costPerAcceptedUsd": 0.09827425936842103,
+          "costPerAcceptedUsd": 0.09827425936842105,
           "meanModelCalls": 31.696969696969695,
           "medianModelCalls": 25,
           "meanToolCalls": 41.54545454545455,
@@ -5423,11 +5423,11 @@
           "nonBlockedPct": 61.224489795918366,
           "medianWallSec": 891.897,
           "meanWallSec": 992.8345858585863,
-          "meanCostUsd": 0.0623882366060606,
+          "meanCostUsd": 0.06238823660606059,
           "medianCostUsd": 0.052843656,
-          "totalCostUsd": 6.176435423999999,
+          "totalCostUsd": 6.176435423999998,
           "acceptedCount": 60,
-          "costPerAcceptedUsd": 0.10294059039999999,
+          "costPerAcceptedUsd": 0.10294059039999998,
           "meanModelCalls": 30.272727272727273,
           "medianModelCalls": 26,
           "meanToolCalls": 39.96969696969697,
@@ -5445,16 +5445,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.005403261212121212,
-            "ciLow": -0.0027439808848484853,
-            "ciHigh": 0.014024523518181814,
-            "halfWidth": 0.00838425220151515,
+            "ciLow": -0.0029091793424242383,
+            "ciHigh": 0.014028739336363623,
+            "halfWidth": 0.008468959339393931,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.005403261212121212,
-            "pValue": 0.15397692046159075,
+            "pValue": 0.1515969680606388,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -5474,16 +5474,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.005806087272727273,
-            "ciLow": -0.004192660215151516,
-            "ciHigh": 0.01545645485151515,
-            "halfWidth": 0.009824557533333333,
+            "ciLow": -0.004292838842424241,
+            "ciHigh": 0.015455346324242378,
+            "halfWidth": 0.00987409258333331,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.005806087272727273,
-            "pValue": 0.19055618887622247,
+            "pValue": 0.1893362132757345,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -5503,16 +5503,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.011209348484848482,
-            "ciLow": 0.00484033776969697,
-            "ciHigh": 0.01791893745454545,
-            "halfWidth": 0.00653929984242424,
+            "ciLow": 0.004919832824242423,
+            "ciHigh": 0.01788174996060606,
+            "halfWidth": 0.006480958568181818,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.011209348484848482,
-            "pValue": 0.00031999360012799745,
+            "pValue": 0.0002599948001039979,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -5589,7 +5589,7 @@
             "meanModelCalls": 42.78333333333333,
             "medianModelCalls": 37,
             "meanToolCalls": 47.71666666666667,
-            "meanCacheHitRate": 0.9578944166666667,
+            "meanCacheHitRate": 0.9578944166666669,
             "kvBreakCellRatePct": 13.333333333333334,
             "kvBreakPerComparablePct": 0.40966816878328555,
             "meanKvBreaks": 0.16666666666666666
@@ -5600,7 +5600,7 @@
             "rawPct": 75,
             "nonBlockedPct": 75,
             "medianWallSec": 436.4065,
-            "meanWallSec": 563.5332833333334,
+            "meanWallSec": 563.5332833333333,
             "meanCostUsd": 0.04774733915,
             "medianCostUsd": 0.035138782,
             "totalCostUsd": 2.864840349,
@@ -5620,7 +5620,7 @@
             "rawPct": 70,
             "nonBlockedPct": 72.41379310344827,
             "medianWallSec": 246.3485,
-            "meanWallSec": 322.7593666666667,
+            "meanWallSec": 322.7593666666668,
             "meanCostUsd": 0.02667281478333333,
             "medianCostUsd": 0.021248816,
             "totalCostUsd": 1.6003688869999997,
@@ -5673,7 +5673,7 @@
             },
             "perm": {
               "meanDiff": 8.333333333333334,
-              "pValue": 0.18269634607307852,
+              "pValue": 0.18347633047339054,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -5729,16 +5729,16 @@
             "clusters_n": 20,
             "boot": {
               "meanDiff": 3.3333333333333344,
-              "ciLow": -10,
+              "ciLow": -11.666666666666663,
               "ciHigh": 18.333333333333332,
-              "halfWidth": 14.166666666666666,
+              "halfWidth": 14.999999999999996,
               "clustersN": 20,
               "replicates": 20000,
               "alpha": 0.05
             },
             "perm": {
               "meanDiff": 3.3333333333333344,
-              "pValue": 0.7812443751124978,
+              "pValue": 0.7803443931121378,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -6151,7 +6151,7 @@
           "rawPct": 70.70707070707071,
           "nonBlockedPct": 70.70707070707071,
           "medianWallSec": 218.099,
-          "meanWallSec": 405.74684848484856,
+          "meanWallSec": 405.7468484848485,
           "meanCostUsd": 0.034320175444444455,
           "medianCostUsd": 0.019966771,
           "totalCostUsd": 3.3976973690000007,
@@ -6171,7 +6171,7 @@
           "rawPct": 58.58585858585859,
           "nonBlockedPct": 59.79381443298969,
           "medianWallSec": 205.543,
-          "meanWallSec": 248.38874747474753,
+          "meanWallSec": 248.38874747474756,
           "meanCostUsd": 0.020074748313131306,
           "medianCostUsd": 0.017340845,
           "totalCostUsd": 1.9874000829999992,
@@ -6193,16 +6193,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.0020899684343434343,
-            "ciLow": -0.004903966680555555,
-            "ciHigh": 0.0005391413674242429,
-            "halfWidth": 0.0027215540239898988,
+            "ciLow": -0.004938074304292928,
+            "ciHigh": 0.0005549868671717124,
+            "halfWidth": 0.0027465305857323204,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.0020899684343434343,
-            "pValue": 0.09603807923841523,
+            "pValue": 0.09515809683806324,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -6222,9 +6222,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.01228772205050505,
-            "ciLow": 0.006991003936111113,
-            "ciHigh": 0.018259877742424244,
-            "halfWidth": 0.005634436903156566,
+            "ciLow": 0.006938698381565659,
+            "ciHigh": 0.01826936871616161,
+            "halfWidth": 0.0056653351672979755,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -6251,9 +6251,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.010197753616161613,
-            "ciLow": 0.0049905518199494965,
-            "ciHigh": 0.016089942402272725,
-            "halfWidth": 0.005549695291161614,
+            "ciLow": 0.004978150782575759,
+            "ciHigh": 0.01602917867702019,
+            "halfWidth": 0.005525513947222217,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -6280,9 +6280,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.014245427131313132,
-            "ciLow": 0.007923519038383836,
-            "ciHigh": 0.021390427134090863,
-            "halfWidth": 0.0067334540478535135,
+            "ciLow": 0.007971535103282827,
+            "ciHigh": 0.021347288548737364,
+            "halfWidth": 0.006687876722727268,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -6309,16 +6309,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.0019577050808080795,
-            "ciLow": -0.006339508296464645,
-            "ciHigh": 0.0010839360853535345,
-            "halfWidth": 0.00371172219090909,
+            "ciLow": -0.006360159456060605,
+            "ciHigh": 0.0011095256340909073,
+            "halfWidth": 0.003734842545075756,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.0019577050808080795,
-            "pValue": 0.3850322993540129,
+            "pValue": 0.3839323213535729,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -6364,12 +6364,12 @@
             "rawPct": 85,
             "nonBlockedPct": 85,
             "medianWallSec": 263.41700000000003,
-            "meanWallSec": 319.29621666666657,
-            "meanCostUsd": 0.03618963053333334,
+            "meanWallSec": 319.2962166666667,
+            "meanCostUsd": 0.03618963053333333,
             "medianCostUsd": 0.027357503,
-            "totalCostUsd": 2.1713778320000006,
+            "totalCostUsd": 2.1713778319999997,
             "acceptedCount": 51,
-            "costPerAcceptedUsd": 0.04257603592156864,
+            "costPerAcceptedUsd": 0.04257603592156862,
             "meanModelCalls": 45.45,
             "medianModelCalls": 39,
             "meanToolCalls": 53.733333333333334,
@@ -6413,7 +6413,7 @@
             "meanModelCalls": 37.583333333333336,
             "medianModelCalls": 29.5,
             "meanToolCalls": 45.61666666666667,
-            "meanCacheHitRate": 0.9425927833333332,
+            "meanCacheHitRate": 0.9425927833333333,
             "kvBreakCellRatePct": 35,
             "kvBreakPerComparablePct": 4.964871194379391,
             "meanKvBreaks": 1.7666666666666666
@@ -6759,12 +6759,12 @@
           "rawPct": 80.8080808080808,
           "nonBlockedPct": 80.8080808080808,
           "medianWallSec": 158.985,
-          "meanWallSec": 235.67333333333326,
-          "meanCostUsd": 0.0274939970909091,
+          "meanWallSec": 235.67333333333332,
+          "meanCostUsd": 0.02749399709090909,
           "medianCostUsd": 0.020245682,
-          "totalCostUsd": 2.7219057120000008,
+          "totalCostUsd": 2.721905712,
           "acceptedCount": 80,
-          "costPerAcceptedUsd": 0.03402382140000001,
+          "costPerAcceptedUsd": 0.0340238214,
           "meanModelCalls": 36.80808080808081,
           "medianModelCalls": 31,
           "meanToolCalls": 45.323232323232325,
@@ -6822,9 +6822,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.007779652848484849,
-            "ciLow": -0.011560384695454548,
-            "ciHigh": -0.0029865134934343516,
-            "halfWidth": 0.004286935601010098,
+            "ciLow": -0.011538650438383837,
+            "ciHigh": -0.0029160671247474763,
+            "halfWidth": 0.004311291656818181,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -6851,16 +6851,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.001286958787878786,
-            "ciLow": -0.006237227153030305,
-            "ciHigh": 0.002380146084343429,
-            "halfWidth": 0.004308686618686867,
+            "ciLow": -0.00627504405959596,
+            "ciHigh": 0.0024808636767676595,
+            "halfWidth": 0.00437795386818181,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.001286958787878786,
-            "pValue": 0.48177036459270817,
+            "pValue": 0.48339033219335614,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -6879,16 +6879,16 @@
           "arm_b": "v8",
           "clusters_n": 33,
           "boot": {
-            "meanDiff": -0.009066611636363634,
-            "ciLow": -0.01216798723989899,
-            "ciHigh": -0.006244532270707071,
-            "halfWidth": 0.002961727484595959,
+            "meanDiff": -0.009066611636363636,
+            "ciLow": -0.012191725530303031,
+            "ciHigh": -0.006271443729292932,
+            "halfWidth": 0.0029601409005050494,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
-            "meanDiff": -0.009066611636363634,
+            "meanDiff": -0.009066611636363636,
             "pValue": 0.00001999960000799984,
             "exact": false,
             "assignments": 50000,
@@ -6957,12 +6957,12 @@
             "rawPct": 78.33333333333333,
             "nonBlockedPct": 79.66101694915254,
             "medianWallSec": 114.01650000000001,
-            "meanWallSec": 173.11814999999999,
-            "meanCostUsd": 0.036872958666666664,
+            "meanWallSec": 173.11814999999996,
+            "meanCostUsd": 0.03687295866666666,
             "medianCostUsd": 0.027659200000000002,
-            "totalCostUsd": 2.21237752,
+            "totalCostUsd": 2.2123775199999995,
             "acceptedCount": 47,
-            "costPerAcceptedUsd": 0.047071862127659576,
+            "costPerAcceptedUsd": 0.04707186212765956,
             "meanModelCalls": 33.93333333333333,
             "medianModelCalls": 28,
             "meanToolCalls": 39.45,
@@ -7028,7 +7028,7 @@
             },
             "perm": {
               "meanDiff": -5,
-              "pValue": 0.49797004059918804,
+              "pValue": 0.49895002099958,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -7508,7 +7508,7 @@
           "rawPct": 67.67676767676768,
           "nonBlockedPct": 68.36734693877551,
           "medianWallSec": 73.496,
-          "meanWallSec": 120.54768686868682,
+          "meanWallSec": 120.54768686868681,
           "meanCostUsd": 0.02678355814141414,
           "medianCostUsd": 0.017996536,
           "totalCostUsd": 2.6515722559999997,
@@ -7570,9 +7570,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.01679257555555555,
-            "ciLow": -0.03167071765656566,
-            "ciHigh": -0.0079562262989899,
-            "halfWidth": 0.011857245678787879,
+            "ciLow": -0.031577810730303024,
+            "ciHigh": -0.008024011892929298,
+            "halfWidth": 0.011776899418686863,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -7599,9 +7599,9 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.01875669167676768,
-            "ciLow": 0.009034115110101012,
-            "ciHigh": 0.02976466237070706,
-            "halfWidth": 0.010365273630303023,
+            "ciLow": 0.009011129213131313,
+            "ciHigh": 0.029687463025252506,
+            "halfWidth": 0.010338166906060597,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
@@ -7628,16 +7628,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.0019641161212121208,
-            "ciLow": -0.0130799639030303,
-            "ciHigh": 0.013407677375757562,
-            "halfWidth": 0.01324382063939393,
+            "ciLow": -0.013010832816161616,
+            "ciHigh": 0.01342785141010093,
+            "halfWidth": 0.013219342113131274,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.0019641161212121208,
-            "pValue": 0.7370052598948021,
+            "pValue": 0.7371052578948422,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -7656,17 +7656,17 @@
           "arm_b": "v8",
           "clusters_n": 33,
           "boot": {
-            "meanDiff": 0.013031313010101011,
-            "ciLow": 0.005003465873737374,
-            "ciHigh": 0.022161605032323225,
-            "halfWidth": 0.008579069579292926,
+            "meanDiff": 0.013031313010101015,
+            "ciLow": 0.0049723138838383835,
+            "ciHigh": 0.0221604118080808,
+            "halfWidth": 0.008594048962121209,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
-            "meanDiff": 0.013031313010101011,
-            "pValue": 0.0023199536009279815,
+            "meanDiff": 0.013031313010101015,
+            "pValue": 0.0023399532009359815,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -7686,16 +7686,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.005725378666666663,
-            "ciLow": 0.0014446676070707072,
-            "ciHigh": 0.010885961111111106,
-            "halfWidth": 0.0047206467520202,
+            "ciLow": 0.0013797343222222223,
+            "ciHigh": 0.010895212592929294,
+            "halfWidth": 0.004757739135353536,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.005725378666666663,
-            "pValue": 0.0012399752004959902,
+            "pValue": 0.0011599768004639907,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -7741,12 +7741,12 @@
             "rawPct": 75,
             "nonBlockedPct": 75,
             "medianWallSec": 476.76599999999996,
-            "meanWallSec": 737.9541166666667,
-            "meanCostUsd": 0.06846184766666664,
+            "meanWallSec": 737.9541166666666,
+            "meanCostUsd": 0.06846184766666666,
             "medianCostUsd": 0.05061543,
-            "totalCostUsd": 4.107710859999998,
+            "totalCostUsd": 4.107710859999999,
             "acceptedCount": 45,
-            "costPerAcceptedUsd": 0.09128246355555551,
+            "costPerAcceptedUsd": 0.09128246355555554,
             "meanModelCalls": 31.866666666666667,
             "medianModelCalls": 25,
             "meanToolCalls": 41.75,
@@ -7761,7 +7761,7 @@
             "rawPct": 80,
             "nonBlockedPct": 81.35593220338984,
             "medianWallSec": 515.175,
-            "meanWallSec": 672.7900333333333,
+            "meanWallSec": 672.7900333333332,
             "meanCostUsd": 0.061718468333333346,
             "medianCostUsd": 0.04728415,
             "totalCostUsd": 3.7031081000000006,
@@ -8136,12 +8136,12 @@
           "rawPct": 70.70707070707071,
           "nonBlockedPct": 71.42857142857143,
           "medianWallSec": 445.238,
-          "meanWallSec": 661.8719797979799,
-          "meanCostUsd": 0.06047826545454542,
+          "meanWallSec": 661.8719797979797,
+          "meanCostUsd": 0.060478265454545425,
           "medianCostUsd": 0.04775518,
-          "totalCostUsd": 5.987348279999996,
+          "totalCostUsd": 5.987348279999997,
           "acceptedCount": 70,
-          "costPerAcceptedUsd": 0.0855335468571428,
+          "costPerAcceptedUsd": 0.08553354685714282,
           "meanModelCalls": 29.88888888888889,
           "medianModelCalls": 25,
           "meanToolCalls": 40.676767676767675,
@@ -8199,16 +8199,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.0078110519191919164,
-            "ciLow": -0.015570337040404045,
-            "ciHigh": -0.0009640173787878835,
-            "halfWidth": 0.00730315983080808,
+            "ciLow": -0.015615196555555547,
+            "ciHigh": -0.000978753424242424,
+            "halfWidth": 0.007318221565656561,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.0078110519191919164,
-            "pValue": 0.010799784004319914,
+            "pValue": 0.010779784404311914,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -8228,16 +8228,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": 0.001422126060606061,
-            "ciLow": -0.0050642461717171705,
-            "ciHigh": 0.0076464586060606046,
-            "halfWidth": 0.006355352388888888,
+            "ciLow": -0.005049760095959596,
+            "ciHigh": 0.007681218535353527,
+            "halfWidth": 0.006365489315656562,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.001422126060606061,
-            "pValue": 0.5677286454270914,
+            "pValue": 0.5663886722265554,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -8257,16 +8257,16 @@
           "clusters_n": 33,
           "boot": {
             "meanDiff": -0.006388925858585857,
-            "ciLow": -0.014473768015151517,
-            "ciHigh": 0.0008432710303030291,
-            "halfWidth": 0.007658519522727273,
+            "ciLow": -0.014536639237373737,
+            "ciHigh": 0.0008602475757575726,
+            "halfWidth": 0.007698443406565655,
             "clustersN": 33,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.006388925858585857,
-            "pValue": 0.05155896882062359,
+            "pValue": 0.05109897802043959,
             "exact": false,
             "assignments": 50000,
             "n": 33
@@ -8755,15 +8755,15 @@
           "nonBlockedPct": 38.46153846153847,
           "medianWallSec": 717.339,
           "meanWallSec": 848.1892666666668,
-          "meanCostUsd": 0.12515665040000007,
+          "meanCostUsd": 0.1251566504000001,
           "medianCostUsd": 0.08384,
-          "totalCostUsd": 20.65084731600001,
+          "totalCostUsd": 20.650847316000018,
           "acceptedCount": 60,
-          "costPerAcceptedUsd": 0.3441807886000002,
+          "costPerAcceptedUsd": 0.3441807886000003,
           "meanModelCalls": 55.52121212121212,
           "medianModelCalls": 47,
           "meanToolCalls": 65.72727272727273,
-          "meanCacheHitRate": 0.9325649936305735,
+          "meanCacheHitRate": 0.9325649936305738,
           "kvBreakCellRatePct": 55.15151515151515,
           "kvBreakPerComparablePct": 5.294318569964704,
           "meanKvBreaks": 2.8181818181818183
@@ -8774,7 +8774,7 @@
           "rawPct": 34.54545454545455,
           "nonBlockedPct": 34.756097560975604,
           "medianWallSec": 706.727,
-          "meanWallSec": 853.4588848484848,
+          "meanWallSec": 853.4588848484846,
           "meanCostUsd": 0.11094699817575754,
           "medianCostUsd": 0.08051286,
           "totalCostUsd": 18.306254698999993,
@@ -8783,7 +8783,7 @@
           "meanModelCalls": 48.18181818181818,
           "medianModelCalls": 41,
           "meanToolCalls": 59.78181818181818,
-          "meanCacheHitRate": 0.9342201210191081,
+          "meanCacheHitRate": 0.9342201210191083,
           "kvBreakCellRatePct": 35.75757575757576,
           "kvBreakPerComparablePct": 5.020026702269693,
           "meanKvBreaks": 2.278787878787879
@@ -8795,15 +8795,15 @@
           "nonBlockedPct": 30.909090909090907,
           "medianWallSec": 679.887,
           "meanWallSec": 816.7356727272727,
-          "meanCostUsd": 0.10345828895757575,
+          "meanCostUsd": 0.10345828895757576,
           "medianCostUsd": 0.085048528,
-          "totalCostUsd": 17.070617677999998,
+          "totalCostUsd": 17.070617678,
           "acceptedCount": 51,
-          "costPerAcceptedUsd": 0.3347179936862745,
+          "costPerAcceptedUsd": 0.33471799368627453,
           "meanModelCalls": 47.82424242424243,
           "medianModelCalls": 41,
           "meanToolCalls": 57.32727272727273,
-          "meanCacheHitRate": 0.9314717179487179,
+          "meanCacheHitRate": 0.9314717179487183,
           "kvBreakCellRatePct": 38.18181818181819,
           "kvBreakPerComparablePct": 4.176397856848468,
           "meanKvBreaks": 1.8424242424242425
@@ -8814,16 +8814,16 @@
           "rawPct": 36,
           "nonBlockedPct": 36,
           "medianWallSec": 496.902,
-          "meanWallSec": 623.0195733333331,
-          "meanCostUsd": 0.06808567021333331,
+          "meanWallSec": 623.019573333333,
+          "meanCostUsd": 0.06808567021333334,
           "medianCostUsd": 0.05133999,
-          "totalCostUsd": 5.106425265999999,
+          "totalCostUsd": 5.1064252660000005,
           "acceptedCount": 27,
-          "costPerAcceptedUsd": 0.18912686170370366,
+          "costPerAcceptedUsd": 0.1891268617037037,
           "meanModelCalls": 36.6,
           "medianModelCalls": 31,
           "meanToolCalls": 44.38666666666666,
-          "meanCacheHitRate": 0.9085822647058822,
+          "meanCacheHitRate": 0.9085822647058823,
           "kvBreakCellRatePct": 38.666666666666664,
           "kvBreakPerComparablePct": 7.914523149980214,
           "meanKvBreaks": 2.6666666666666665
@@ -8845,7 +8845,7 @@
           },
           "perm": {
             "meanDiff": -1.8181818181818181,
-            "pValue": 0.500269994600108,
+            "pValue": 0.502309953800924,
             "exact": false,
             "assignments": 50000,
             "n": 55
@@ -8867,7 +8867,7 @@
           },
           "perm": {
             "meanDiff": -3.6363636363636367,
-            "pValue": 0.26719465610687787,
+            "pValue": 0.2658146837063259,
             "exact": false,
             "assignments": 50000,
             "n": 55
@@ -8889,12 +8889,12 @@
           },
           "perm": {
             "meanDiff": -5.454545454545454,
-            "pValue": 0.029419411611767764,
+            "pValue": 0.030819383612327753,
             "exact": false,
             "assignments": 50000,
             "n": 55
           },
-          "holm_p": 0.11767764644707106
+          "holm_p": 0.12327753444931101
         }
       }
     },
@@ -9682,11 +9682,11 @@
           "nonBlockedPct": 93.75,
           "medianWallSec": 552.4359999999999,
           "meanWallSec": 630.3918181818182,
-          "meanCostUsd": 0.0676377568939394,
+          "meanCostUsd": 0.06763775689393937,
           "medianCostUsd": 0.05697878,
-          "totalCostUsd": 4.464091955000001,
+          "totalCostUsd": 4.464091954999999,
           "acceptedCount": 60,
-          "costPerAcceptedUsd": 0.07440153258333335,
+          "costPerAcceptedUsd": 0.07440153258333332,
           "meanModelCalls": 35.77272727272727,
           "medianModelCalls": 34.5,
           "meanToolCalls": 45.46969696969697,
@@ -9710,7 +9710,7 @@
           "meanModelCalls": 34.666666666666664,
           "medianModelCalls": 32,
           "meanToolCalls": 44.92424242424242,
-          "meanCacheHitRate": 0.9304644153846154,
+          "meanCacheHitRate": 0.9304644153846156,
           "kvBreakCellRatePct": 36.36363636363637,
           "kvBreakPerComparablePct": 8.001871782873186,
           "meanKvBreaks": 2.590909090909091
@@ -9722,11 +9722,11 @@
           "nonBlockedPct": 77.27272727272727,
           "medianWallSec": 491.4565,
           "meanWallSec": 628.1995606060607,
-          "meanCostUsd": 0.07507372924242425,
+          "meanCostUsd": 0.07507372924242424,
           "medianCostUsd": 0.061483916,
-          "totalCostUsd": 4.954866130000001,
+          "totalCostUsd": 4.95486613,
           "acceptedCount": 51,
-          "costPerAcceptedUsd": 0.09715423784313727,
+          "costPerAcceptedUsd": 0.09715423784313726,
           "meanModelCalls": 37.121212121212125,
           "medianModelCalls": 35,
           "meanToolCalls": 46.71212121212121,
@@ -9741,12 +9741,12 @@
           "rawPct": 90,
           "nonBlockedPct": 90,
           "medianWallSec": 344.9395,
-          "meanWallSec": 400.3916999999999,
-          "meanCostUsd": 0.06892844793333334,
+          "meanWallSec": 400.39169999999996,
+          "meanCostUsd": 0.06892844793333333,
           "medianCostUsd": 0.0397816675,
-          "totalCostUsd": 2.067853438,
+          "totalCostUsd": 2.0678534379999998,
           "acceptedCount": 27,
-          "costPerAcceptedUsd": 0.07658716437037037,
+          "costPerAcceptedUsd": 0.07658716437037036,
           "meanModelCalls": 33.43333333333333,
           "medianModelCalls": 30,
           "meanToolCalls": 44.3,
@@ -9763,16 +9763,16 @@
           "clusters_n": 22,
           "boot": {
             "meanDiff": -4.545454545454546,
-            "ciLow": -15.15151515151515,
+            "ciLow": -15.151515151515154,
             "ciHigh": 4.545454545454546,
-            "halfWidth": 9.848484848484848,
+            "halfWidth": 9.84848484848485,
             "clustersN": 22,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -4.545454545454546,
-            "pValue": 0.500789984200316,
+            "pValue": 0.501009979800404,
             "exact": false,
             "assignments": 50000,
             "n": 22
@@ -9793,7 +9793,7 @@
           },
           "perm": {
             "meanDiff": -9.090909090909092,
-            "pValue": 0.2647947041059179,
+            "pValue": 0.26773464530709384,
             "exact": false,
             "assignments": 50000,
             "n": 22
@@ -9814,7 +9814,7 @@
           },
           "perm": {
             "meanDiff": -13.636363636363637,
-            "pValue": 0.030859382812343752,
+            "pValue": 0.031799364012719745,
             "exact": false,
             "assignments": 50000,
             "n": 22
@@ -10451,10 +10451,10 @@
           "rawPct": 0,
           "nonBlockedPct": 0,
           "medianWallSec": 1040.1225,
-          "meanWallSec": 1068.3071363636363,
-          "meanCostUsd": 0.1917026864848485,
+          "meanWallSec": 1068.3071363636361,
+          "meanCostUsd": 0.19170268648484848,
           "medianCostUsd": 0.138774964,
-          "totalCostUsd": 12.652377308000002,
+          "totalCostUsd": 12.652377308,
           "acceptedCount": 0,
           "costPerAcceptedUsd": null,
           "meanModelCalls": 80.03030303030303,
@@ -10471,16 +10471,16 @@
           "rawPct": 0,
           "nonBlockedPct": 0,
           "medianWallSec": 976.4825000000001,
-          "meanWallSec": 1050.8036515151516,
-          "meanCostUsd": 0.14946814290909088,
+          "meanWallSec": 1050.8036515151518,
+          "meanCostUsd": 0.1494681429090909,
           "medianCostUsd": 0.10672799999999999,
-          "totalCostUsd": 9.864897431999998,
+          "totalCostUsd": 9.864897432,
           "acceptedCount": 0,
           "costPerAcceptedUsd": null,
           "meanModelCalls": 61.515151515151516,
           "medianModelCalls": 57,
           "meanToolCalls": 68.25757575757575,
-          "meanCacheHitRate": 0.9371249666666669,
+          "meanCacheHitRate": 0.9371249666666668,
           "kvBreakCellRatePct": 33.33333333333333,
           "kvBreakPerComparablePct": 2.9083354972734354,
           "meanKvBreaks": 1.696969696969697
@@ -10492,9 +10492,9 @@
           "nonBlockedPct": 0,
           "medianWallSec": 940.087,
           "meanWallSec": 966.3268939393942,
-          "meanCostUsd": 0.13404803563636364,
+          "meanCostUsd": 0.13404803563636367,
           "medianCostUsd": 0.120215269,
-          "totalCostUsd": 8.847170352000001,
+          "totalCostUsd": 8.847170352000003,
           "acceptedCount": 0,
           "costPerAcceptedUsd": null,
           "meanModelCalls": 57.121212121212125,
@@ -11682,11 +11682,11 @@
           "nonBlockedPct": 59.20679886685553,
           "medianWallSec": 552.869,
           "meanWallSec": 705.0377438016533,
-          "meanCostUsd": 0.09997420386225901,
+          "meanCostUsd": 0.09997420386225898,
           "medianCostUsd": 0.068381952,
-          "totalCostUsd": 36.29063600200002,
+          "totalCostUsd": 36.290636002000014,
           "acceptedCount": 209,
-          "costPerAcceptedUsd": 0.17363940670813408,
+          "costPerAcceptedUsd": 0.17363940670813405,
           "meanModelCalls": 48.59779614325069,
           "medianModelCalls": 40,
           "meanToolCalls": 61.21763085399449,
@@ -11722,11 +11722,11 @@
           "nonBlockedPct": 57.22222222222222,
           "medianWallSec": 572.298,
           "meanWallSec": 687.3692589531677,
-          "meanCostUsd": 0.09759389553168031,
+          "meanCostUsd": 0.09759389553168034,
           "medianCostUsd": 0.0715948,
-          "totalCostUsd": 35.426584077999955,
+          "totalCostUsd": 35.42658407799996,
           "acceptedCount": 206,
-          "costPerAcceptedUsd": 0.17197370911650464,
+          "costPerAcceptedUsd": 0.17197370911650467,
           "meanModelCalls": 47.790633608815426,
           "medianModelCalls": 41,
           "meanToolCalls": 60.743801652892564,
@@ -11763,16 +11763,16 @@
           "clusters_n": 121,
           "boot": {
             "meanDiff": -2.7548209366391183,
-            "ciLow": -8.264462809917356,
-            "ciHigh": 2.4793388429752072,
-            "halfWidth": 5.371900826446282,
+            "ciLow": -8.264462809917354,
+            "ciHigh": 2.7548209366391174,
+            "halfWidth": 5.509641873278236,
             "clustersN": 121,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -2.7548209366391183,
-            "pValue": 0.2881542369152617,
+            "pValue": 0.28653426931461373,
             "exact": false,
             "assignments": 50000,
             "n": 121
@@ -11784,16 +11784,16 @@
           "clusters_n": 121,
           "boot": {
             "meanDiff": 1.9283746556473829,
-            "ciLow": -3.5812672176308533,
+            "ciLow": -3.305785123966943,
             "ciHigh": 7.438016528925618,
-            "halfWidth": 5.509641873278236,
+            "halfWidth": 5.37190082644628,
             "clustersN": 121,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 1.9283746556473829,
-            "pValue": 0.4404111917761645,
+            "pValue": 0.4384912301753965,
             "exact": false,
             "assignments": 50000,
             "n": 121
@@ -11806,15 +11806,15 @@
           "boot": {
             "meanDiff": -0.8264462809917362,
             "ciLow": -6.6115702479338845,
-            "ciHigh": 4.958677685950413,
-            "halfWidth": 5.785123966942148,
+            "ciHigh": 4.958677685950414,
+            "halfWidth": 5.785123966942149,
             "clustersN": 121,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -0.8264462809917362,
-            "pValue": 0.8248635027299454,
+            "pValue": 0.8224635507289855,
             "exact": false,
             "assignments": 50000,
             "n": 121
@@ -12440,7 +12440,7 @@
           "clusters_n": 100,
           "boot": {
             "meanDiff": 4.333333333333333,
-            "ciLow": -0.6666666666666674,
+            "ciLow": -0.6666666666666672,
             "ciHigh": 9.666666666666666,
             "halfWidth": 5.166666666666667,
             "clustersN": 100,
@@ -12449,7 +12449,7 @@
           },
           "perm": {
             "meanDiff": 4.333333333333333,
-            "pValue": 0.07127857442851143,
+            "pValue": 0.07143857122857543,
             "exact": false,
             "assignments": 50000,
             "n": 100
@@ -12505,17 +12505,17 @@
           "arm_b": "v8",
           "clusters_n": 165,
           "boot": {
-            "meanDiff": 23.542410101010102,
-            "ciLow": -15.99574015151514,
-            "ciHigh": 60.494228484848364,
-            "halfWidth": 38.24498431818175,
+            "meanDiff": 23.54241010101009,
+            "ciLow": -16.170724646464656,
+            "ciHigh": 60.68313095959594,
+            "halfWidth": 38.426927803030296,
             "clustersN": 165,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
-            "meanDiff": 23.542410101010102,
-            "pValue": 0.20757584848303035,
+            "meanDiff": 23.54241010101009,
+            "pValue": 0.20311593768124636,
             "exact": false,
             "assignments": 50000,
             "n": 165
@@ -12528,7 +12528,7 @@
             "z": 0.8655800538527716,
             "pValue": 0.38672041480043884
           },
-          "holm_p": 0.622727545449091
+          "holm_p": 0.6093478130437391
         },
         "cost_usd": {
           "arm_a": "v8-mismatched",
@@ -12536,16 +12536,16 @@
           "clusters_n": 165,
           "boot": {
             "meanDiff": 0.009192702381818183,
-            "ciLow": 0.002778224291515152,
-            "ciHigh": 0.017325618552676766,
-            "halfWidth": 0.007273697130580807,
+            "ciLow": 0.002761980775959596,
+            "ciHigh": 0.017356411630151516,
+            "halfWidth": 0.00729721542709596,
             "clustersN": 165,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 0.009192702381818183,
-            "pValue": 0.0005999880002399952,
+            "pValue": 0.000499990000199996,
             "exact": false,
             "assignments": 50000,
             "n": 165
@@ -12558,7 +12558,7 @@
             "z": 3.4028148152067113,
             "pValue": 0.0006670574322164002
           },
-          "holm_p": 0.005399892002159956
+          "holm_p": 0.004499910001799964
         }
       },
       "mismatched_vs_v7": {
@@ -12568,21 +12568,21 @@
           "clusters_n": 100,
           "boot": {
             "meanDiff": -1.999999999999999,
-            "ciLow": -7.999999999999997,
-            "ciHigh": 3.9999999999999996,
-            "halfWidth": 5.999999999999998,
+            "ciLow": -7.999999999999999,
+            "ciHigh": 3.9999999999999987,
+            "halfWidth": 5.999999999999999,
             "clustersN": 100,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": -1.999999999999999,
-            "pValue": 0.5259294814103718,
+            "pValue": 0.5226895462090758,
             "exact": false,
             "assignments": 50000,
             "n": 100
           },
-          "holm_p": 0.9314213715725685
+          "holm_p": 0.9346613067738645
         },
         "review": {
           "arm_a": "v7",
@@ -12634,16 +12634,16 @@
           "clusters_n": 165,
           "boot": {
             "meanDiff": 30.3295393939394,
-            "ciLow": -0.2757272222222226,
-            "ciHigh": 64.20344873737369,
-            "halfWidth": 32.23958797979795,
+            "ciLow": 0.04461454545453967,
+            "ciHigh": 64.15695535353532,
+            "halfWidth": 32.056170404040394,
             "clustersN": 165,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
             "meanDiff": 30.3295393939394,
-            "pValue": 0.041879162416751665,
+            "pValue": 0.04235915281694366,
             "exact": false,
             "assignments": 50000,
             "n": 165
@@ -12656,24 +12656,24 @@
             "z": 2.961194921075271,
             "pValue": 0.0030646168699210996
           },
-          "holm_p": 0.29315413691726167
+          "holm_p": 0.2965140697186056
         },
         "cost_usd": {
           "arm_a": "v7",
           "arm_b": "v8-mismatched",
           "clusters_n": 165,
           "boot": {
-            "meanDiff": -0.003034430202020202,
-            "ciLow": -0.011737774008333332,
-            "ciHigh": 0.004065724988737362,
-            "halfWidth": 0.007901749498535346,
+            "meanDiff": -0.0030344302020202034,
+            "ciLow": -0.011719958453585855,
+            "ciHigh": 0.0040574963365151385,
+            "halfWidth": 0.007888727395050497,
             "clustersN": 165,
             "replicates": 20000,
             "alpha": 0.05
           },
           "perm": {
-            "meanDiff": -0.003034430202020202,
-            "pValue": 0.4657106857862843,
+            "meanDiff": -0.0030344302020202034,
+            "pValue": 0.46733065338693225,
             "exact": false,
             "assignments": 50000,
             "n": 165
@@ -12686,7 +12686,7 @@
             "z": 1.089393307546274,
             "pValue": 0.2759805637111886
           },
-          "holm_p": 0.9314213715725685
+          "holm_p": 0.9346613067738645
         }
       }
     },
@@ -12698,7 +12698,7 @@
           "rawPct": 74.66666666666667,
           "nonBlockedPct": 77.50865051903114,
           "medianWallSec": 240.7895,
-          "meanWallSec": 356.28509999999983,
+          "meanWallSec": 356.2850999999997,
           "meanCostUsd": 0.05411633959999997,
           "medianCostUsd": 0.040988185999999996,
           "totalCostUsd": 16.234901879999992,
@@ -13415,7 +13415,7 @@
             "rawPct": 78.33333333333333,
             "nonBlockedPct": 78.33333333333333,
             "medianWallSec": 417.01300000000003,
-            "meanWallSec": 549.4840999999999,
+            "meanWallSec": 549.4841,
             "meanCostUsd": 0.06545265516666667,
             "medianCostUsd": 0.04673914,
             "totalCostUsd": 3.9271593099999995,
@@ -13475,12 +13475,12 @@
             "rawPct": 78.33333333333333,
             "nonBlockedPct": 78.33333333333333,
             "medianWallSec": 275.706,
-            "meanWallSec": 325.6906833333333,
-            "meanCostUsd": 0.03900869991666665,
+            "meanWallSec": 325.69068333333337,
+            "meanCostUsd": 0.03900869991666666,
             "medianCostUsd": 0.028405544999999997,
-            "totalCostUsd": 2.340521994999999,
+            "totalCostUsd": 2.3405219949999996,
             "acceptedCount": 47,
-            "costPerAcceptedUsd": 0.04979834031914892,
+            "costPerAcceptedUsd": 0.049798340319148926,
             "meanModelCalls": 25.75,
             "medianModelCalls": 21,
             "meanToolCalls": 28.7,
@@ -13805,7 +13805,7 @@
             "meanModelCalls": 13.466666666666667,
             "medianModelCalls": 12.5,
             "meanToolCalls": 21.65,
-            "meanCacheHitRate": 0.8668737333333331,
+            "meanCacheHitRate": 0.8668737333333333,
             "kvBreakCellRatePct": 88.33333333333333,
             "kvBreakPerComparablePct": 8.55614973262032,
             "meanKvBreaks": 1.0666666666666667
@@ -13816,7 +13816,7 @@
             "rawPct": 83.33333333333334,
             "nonBlockedPct": 83.33333333333334,
             "medianWallSec": 150.046,
-            "meanWallSec": 156.33043333333327,
+            "meanWallSec": 156.33043333333333,
             "meanCostUsd": 0.16728091333333336,
             "medianCostUsd": 0.0850943,
             "totalCostUsd": 10.036854800000002,
@@ -14206,7 +14206,7 @@
             "meanModelCalls": 42.78333333333333,
             "medianModelCalls": 37,
             "meanToolCalls": 47.71666666666667,
-            "meanCacheHitRate": 0.9578944166666667,
+            "meanCacheHitRate": 0.9578944166666669,
             "kvBreakCellRatePct": 13.333333333333334,
             "kvBreakPerComparablePct": 0.40966816878328555,
             "meanKvBreaks": 0.16666666666666666
@@ -14217,7 +14217,7 @@
             "rawPct": 75,
             "nonBlockedPct": 75,
             "medianWallSec": 436.4065,
-            "meanWallSec": 563.5332833333334,
+            "meanWallSec": 563.5332833333333,
             "meanCostUsd": 0.04774733915,
             "medianCostUsd": 0.035138782,
             "totalCostUsd": 2.864840349,
@@ -14237,7 +14237,7 @@
             "rawPct": 70,
             "nonBlockedPct": 72.41379310344827,
             "medianWallSec": 246.3485,
-            "meanWallSec": 322.7593666666667,
+            "meanWallSec": 322.7593666666668,
             "meanCostUsd": 0.02667281478333333,
             "medianCostUsd": 0.021248816,
             "totalCostUsd": 1.6003688869999997,
@@ -14278,16 +14278,16 @@
             "clusters_n": 20,
             "boot": {
               "meanDiff": 3.3333333333333344,
-              "ciLow": -10,
+              "ciLow": -11.666666666666663,
               "ciHigh": 18.333333333333332,
-              "halfWidth": 14.166666666666666,
+              "halfWidth": 14.999999999999996,
               "clustersN": 20,
               "replicates": 20000,
               "alpha": 0.05
             },
             "perm": {
               "meanDiff": 3.3333333333333344,
-              "pValue": 0.7812443751124978,
+              "pValue": 0.7803443931121378,
               "exact": false,
               "assignments": 50000,
               "n": 20
@@ -14578,12 +14578,12 @@
             "rawPct": 78.33333333333333,
             "nonBlockedPct": 79.66101694915254,
             "medianWallSec": 114.01650000000001,
-            "meanWallSec": 173.11814999999999,
-            "meanCostUsd": 0.036872958666666664,
+            "meanWallSec": 173.11814999999996,
+            "meanCostUsd": 0.03687295866666666,
             "medianCostUsd": 0.027659200000000002,
-            "totalCostUsd": 2.21237752,
+            "totalCostUsd": 2.2123775199999995,
             "acceptedCount": 47,
-            "costPerAcceptedUsd": 0.047071862127659576,
+            "costPerAcceptedUsd": 0.04707186212765956,
             "meanModelCalls": 33.93333333333333,
             "medianModelCalls": 28,
             "meanToolCalls": 39.45,

@@ -54,6 +54,7 @@ FORBIDDEN_LEAK_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     ("grader_script_path", re.compile(r"graders/(?:acceptance|review-grade)\.mjs")),
     ("co_authored_attribution", re.compile(r"Co-Authored-By:", re.IGNORECASE)),
     ("ai_tool_attribution", re.compile(r"Generated\s+by\s+(?:Claude|GPT|Gemini|Antigravity)", re.IGNORECASE)),
+    ("client_eval_name_leak", re.compile(r"\b(?:transitops|warm[- ]studio|warbler|gtfs)\b", re.IGNORECASE)),
 ]
 
 VERSION_81_PATTERN = re.compile(r"(?:\bv?8\.1\b|v8\.1|v81)", re.IGNORECASE)
