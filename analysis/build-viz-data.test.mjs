@@ -6,7 +6,12 @@ import test from 'node:test';
 
 import { analyzeDataset } from './analyze.mjs';
 import { buildVizData } from './build-viz-data.mjs';
-import { renderAllFigures } from './render-figures.mjs';
+import { FIGURES, renderAllFigures } from './render-figures.mjs';
+
+// Figure appearance is checked by inspecting rendered images, not by tests.
+// These tests cover the data shaping and the publication hygiene of the output.
+
+const REFERENCE = 'openai-codex/gpt-6.1-terra';
 
 function makeSyntheticCohort() {
   const models = [
@@ -73,47 +78,64 @@ function makeSyntheticCohort() {
   return cells;
 }
 
-test('buildVizData and renderAllFigures generate all 7 clean SVGs and self-contained preview HTML', () => {
+test('reference models sit apart and pooled rows show all models, then the fleet', () => {
+  const cells = makeSyntheticCohort();
+  const opts = { replicates: 200, assignments: 400, seed: 'viz-test' };
+  const report = analyzeDataset(cells, opts);
+  const fleetReport = analyzeDataset(cells.filter(c => c.model_key !== REFERENCE), opts);
+  const viz = buildVizData(cells, report, fleetReport);
+
+  const effects = viz.harness_effects;
+  assert.deepEqual(effects.models.filter(m => m.reference).map(m => m.model_key), [REFERENCE]);
+  assert.equal(effects.models.at(-1).model_key, REFERENCE);
+  assert.deepEqual(effects.pooled.map(p => p.label), ['All 5 models', 'Workhorse fleet (4 models)']);
+  const allReview = report.fleet_pooled.v8_vs_v7.review.boot;
+  const fleetReview = fleetReport.fleet_pooled.v8_vs_v7.review.boot;
+  assert.equal(effects.pooled[0].review.v8_vs_v7.mean, Number(allReview.meanDiff.toFixed(2)));
+  assert.equal(effects.pooled[1].review.v8_vs_v7.mean, Number(fleetReview.meanDiff.toFixed(2)));
+  assert.equal(effects.pooled[1].review.v8_vs_v7.lo, Number(fleetReview.ciLow.toFixed(2)));
+
+  const pooled = viz.negative_control.pooled;
+  assert.deepEqual(pooled.map(p => p.label), ['All tested models (5)', 'Tested workhorses (4)']);
+  assert.equal(
+    pooled[1].review.v8_vs_mismatched.mean,
+    Number(fleetReport.negative_control.contrasts.v8_vs_mismatched.review.boot.meanDiff.toFixed(2)),
+  );
+  assert.equal(
+    viz.efficiency.pooled[1].by_arm.v8.median_wall_sec,
+    Number(fleetReport.fleet_by_arm.v8.all_scored.medianWallSec.toFixed(1)),
+  );
+  assert.deepEqual(viz.generalization.populations, { exposure: 'All 5 models', difficulty: 'Workhorse fleet (4 models)' });
+});
+
+test('without a fleet report all models form one pool', () => {
+  const cells = makeSyntheticCohort();
+  const report = analyzeDataset(cells, { replicates: 50, assignments: 100, seed: 'viz-test' });
+  const viz = buildVizData(cells, report);
+  assert.equal(viz.harness_effects.models.filter(m => m.reference).length, 0);
+  assert.deepEqual(viz.harness_effects.pooled.map(p => p.label), ['All 5 models']);
+  assert.deepEqual(viz.negative_control.pooled.map(p => p.label), ['All tested models (5)']);
+});
+
+test('rendered figures carry no missing values, host paths or withdrawn labels', () => {
   const cells = makeSyntheticCohort();
   const report = analyzeDataset(cells, { replicates: 200, assignments: 400, seed: 'viz-test' });
-  const viz = buildVizData(cells, report);
-
-  assert.equal(viz.schema, 'workhorse-viz-data/v1');
-  assert.equal(viz.fig1_three_arm_ladder.models.length, 5);
-  assert.equal(viz.fig2_causal_mismatched.available, true);
-  assert.ok(viz.fig3_cost_quality_pareto.cost_frontier_v8.length >= 1);
-  assert.ok(viz.fig4_natural_experiments.generational_ember.successor !== null);
-  assert.ok(viz.fig4_natural_experiments.provider_twins_deepseek.isoquant !== null);
-  assert.equal(viz.fig5_review_specificity_recall.models.length, 5);
-  assert.ok(viz.fig6_generalization_difficulty.rows.length >= 6);
-  assert.equal(viz.fig7_efficiency_mechanics.models.length, 5);
-
+  const fleetReport = analyzeDataset(cells.filter(c => c.model_key !== REFERENCE), { replicates: 200, assignments: 400, seed: 'viz-test' });
+  const viz = buildVizData(cells, report, fleetReport);
   const tmp = mkdtempSync(join(tmpdir(), 'viz-render-test-'));
   try {
-    const { figures } = renderAllFigures(viz, tmp);
-    assert.equal(figures.length, 7);
-    const expectedFiles = [
-      'fig1-three-arm-ladder.svg',
-      'fig2-causal-mismatched.svg',
-      'fig3-cost-quality-pareto.svg',
-      'fig4-natural-experiments.svg',
-      'fig5-review-specificity-recall.svg',
-      'fig6-generalization-difficulty.svg',
-      'fig7-efficiency-mechanics.svg',
-      'figures-preview.html',
-    ];
-    for (const f of expectedFiles) {
+    renderAllFigures(viz, tmp);
+    for (const f of [...FIGURES.map(x => x.file), 'figures-preview.html']) {
       const p = join(tmp, f);
       assert.ok(existsSync(p), `missing rendered file ${f}`);
       const txt = readFileSync(p, 'utf8');
-      assert.ok(!/\bNaN\b|\bundefined\b/.test(txt), `${f} contains NaN or undefined`);
-      assert.ok(!/\/Users\/|\/home\//.test(txt), `${f} leaks local filesystem path`);
-      if (f.endsWith('.svg')) {
-        assert.ok(txt.startsWith('<svg ') && txt.trim().endsWith('</svg>'), `${f} is valid SVG`);
-      }
+      assert.ok(!/\bNaN\b|\bundefined\b|Infinity/.test(txt), `${f} contains a missing value`);
+      assert.ok(!/\/Users\/|\/home\//.test(txt), `${f} leaks a local filesystem path`);
+      assert.ok(!/\bv?8\.1\b|v81/i.test(txt), `${f} contains the withdrawn 8.1 label`);
+      assert.ok(!/(^|[^0-9])[-−]0\.0\b/.test(txt), `${f} contains negative zero`);
+      assert.ok(!/\$0\.00(?![1-9])/.test(txt), `${f} shows a zero cost`);
+      if (f.endsWith('.svg')) assert.ok(txt.startsWith('<svg ') && txt.trim().endsWith('</svg>'), `${f} is not a standalone SVG`);
     }
-    const html = readFileSync(join(tmp, 'figures-preview.html'), 'utf8');
-    assert.ok(html.includes('fig1-three-arm-ladder') && html.includes('fig7-efficiency-mechanics'));
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

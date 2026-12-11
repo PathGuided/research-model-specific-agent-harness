@@ -1,32 +1,46 @@
 #!/usr/bin/env node
-// Renders 7 standalone publication-grade SVGs + a self-contained HTML preview
-// gallery (`figures-preview.html`) from `viz-data.json`.
-// Zero third-party dependencies (Node.js >= 20 ESM).
+// Renders the publication figures as standalone SVGs, plus `figures-preview.html`,
+// from `viz-data.json` (see build-viz-data.mjs). Zero third-party dependencies.
+//
+// The SVGs carry no figure numbers or headline titles: the paper's captions number
+// and describe them, so reordering the paper never requires re-rendering.
 //
 // Usage:
 //   node analysis/render-figures.mjs --viz-data <viz-data.json> --out-dir <figures-dir>
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-const PALETTE = Object.freeze({
-  bg: '#ffffff',
-  panelBg: '#f8fafc',
-  grid: '#e2e8f0',
-  axis: '#94a3b8',
-  ink: '#0f172a',
-  muted: '#475569',
-  subtle: '#64748b',
-  vanilla: '#64748b',     // Slate
-  v7: '#d97706',          // Warm Amber
-  v8: '#0284c7',          // Deep Sky/Teal-Blue
-  mismatched: '#dc2626',  // Crimson
-  pos: '#059669',         // Emerald
-  neg: '#dc2626',         // Crimson
-  purple: '#7c3aed',      // Violet
-  teal: '#0d9488',        // Teal
+// Arm colors: one meaning in every figure. Validated as a set with the dataviz
+// palette checker (all pairs, light surface). Vanilla is the gray baseline and is
+// always drawn hollow, so shape separates it from the coloured arms.
+export const ARM_STYLE = Object.freeze({
+  vanilla: { color: '#64748b', label: 'Vanilla Pi', hollow: true },
+  v7: { color: '#1f6fd1', label: 'PathGuided v7' },
+  v8: { color: '#0f8a72', label: 'PathGuided v8' },
+  'v8-mismatched': { color: '#d9480f', label: 'v8 mismatched' },
 });
 
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const C = Object.freeze({
+  ink: '#0f172a',
+  text2: '#334155',
+  muted: '#475569',
+  grid: '#e2e8f0',
+  rule: '#cbd5e1',
+  zero: '#475569',
+  connector: '#94a3b8',
+});
+
+const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+const W = 720;
+const LABEL_X = 16;
+const TWO_PANELS = [{ x: 220, w: 210 }, { x: 494, w: 210 }];
+const ARMS = ['vanilla', 'v7', 'v8'];
+const STEPS = [
+  { key: 'v7_vs_vanilla', arm: 'v7', label: 'v7 − Vanilla' },
+  { key: 'v8_vs_v7', arm: 'v8', label: 'v8 − v7' },
+];
+
+// ---------- formatting ----------
 
 function esc(str) {
   return String(str ?? '')
@@ -36,893 +50,968 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
-function fmtPct(v, digits = 1) {
-  return typeof v === 'number' && Number.isFinite(v) ? `${v.toFixed(digits)}%` : '—';
+function cleanZero(v, digits = 1) {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return null;
+  const rounded = Number(v.toFixed(digits));
+  return Object.is(rounded, -0) || Math.abs(rounded) < 1e-12 ? 0 : rounded;
 }
 
-function fmtDelta(v, digits = 1, suffix = 'pp') {
-  if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
-  const sign = v > 0 ? '+' : '';
-  return `${sign}${v.toFixed(digits)}${suffix ? ` ${suffix}` : ''}`;
+function fmtNum(v, digits = 1) {
+  const c = cleanZero(v, digits);
+  if (c == null) return '—';
+  return c < 0 ? `−${Math.abs(c).toFixed(digits)}` : c.toFixed(digits);
 }
+
+function fmtSigned(v, digits = 1) {
+  const c = cleanZero(v, digits);
+  if (c == null) return '—';
+  return c > 0 ? `+${c.toFixed(digits)}` : fmtNum(c, digits);
+}
+
+function fmtPct(v, digits = 1) {
+  const c = cleanZero(v, digits);
+  return c == null ? '—' : `${c.toFixed(digits)}%`;
+}
+
+function fmtEstimate(e) {
+  if (!e || e.mean == null) return '—';
+  return `${fmtSigned(e.mean)} pp [${fmtNum(e.lo)}, ${fmtNum(e.hi)}]`;
+}
+
+const DOMAIN_LABEL = { rust: 'Rust', elixir: 'Elixir', tailwind_v4: 'Tailwind v4' };
 
 function fmtUsd(v) {
   if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
-  if (v < 0.01) return `$${v.toFixed(4)}`;
-  if (v < 0.1) return `$${v.toFixed(3)}`;
-  return `$${v.toFixed(2)}`;
+  return v < 1 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`;
 }
 
-function svgDoc(width, height, title, subtitle, body) {
+function fmtUsdTick(v) {
+  return v >= 0.1 ? `$${v.toFixed(2)}` : `$${v.toFixed(v < 0.01 ? 3 : 2)}`;
+}
+
+const f1 = v => Number(Number(v).toFixed(1));
+
+// ---------- scales ----------
+
+function linScale([d0, d1], [r0, r1]) {
+  return v => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0);
+}
+
+function niceStep(span, target = 5) {
+  const rough = span / target;
+  const p = 10 ** Math.floor(Math.log10(rough));
+  const m = rough / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+}
+
+function linearTicks([lo, hi], target = 5) {
+  const step = niceStep(hi - lo, target);
+  const out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) out.push(cleanZero(v, 6));
+  return out;
+}
+
+function paddedDomain(values, { step = 10, min = -Infinity, max = Infinity, includeZero = false } = {}) {
+  const vs = values.filter(v => typeof v === 'number' && Number.isFinite(v));
+  if (!vs.length) return [0, 100];
+  let lo = Math.min(...vs);
+  let hi = Math.max(...vs);
+  if (includeZero) {
+    lo = Math.min(lo, 0);
+    hi = Math.max(hi, 0);
+  }
+  lo = Math.max(min, Math.floor(lo / step) * step);
+  hi = Math.min(max, Math.ceil(hi / step) * step);
+  if (hi - lo < step) hi = lo + step;
+  return [lo, hi];
+}
+
+// ---------- text measurement and scatter label placement ----------
+
+export function estimateTextWidth(text, fontSize = 11, bold = false) {
+  const s = String(text ?? '');
+  let units = 0;
+  for (const ch of s) {
+    if ('il1I|!.,:;\'` '.includes(ch)) units += 0.34;
+    else if ('MW@%#'.includes(ch)) units += 0.9;
+    else if (/[A-Z]/.test(ch)) units += 0.68;
+    else if (/[0-9+\-−$]/.test(ch)) units += 0.58;
+    else units += 0.56;
+  }
+  return units * fontSize * (bold ? 1.07 : 1.0) + 4;
+}
+
+function boxesOverlap(a, b, pad = 4) {
+  return !(a.x1 + pad <= b.x0 || b.x1 + pad <= a.x0 || a.y1 + pad <= b.y0 || b.y1 + pad <= a.y0);
+}
+
+function boxHitsCircle(box, c, pad = 4) {
+  const nearestX = Math.max(box.x0, Math.min(c.x, box.x1));
+  const nearestY = Math.max(box.y0, Math.min(c.y, box.y1));
+  const r = (c.r || 5) + pad;
+  return (c.x - nearestX) ** 2 + (c.y - nearestY) ** 2 < r * r;
+}
+
+function segIntersectsBox(seg, box, pad = 3) {
+  for (let i = 1; i < 20; i += 1) {
+    const t = i / 20;
+    const x = seg.x1 + (seg.x2 - seg.x1) * t;
+    const y = seg.y1 + (seg.y2 - seg.y1) * t;
+    if (x >= box.x0 - pad && x <= box.x1 + pad && y >= box.y0 - pad && y <= box.y1 + pad) return true;
+  }
+  return false;
+}
+
+function segmentsCross(a, b) {
+  const ccw = (p1x, p1y, p2x, p2y, p3x, p3y) => (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
+  return (
+    ccw(a.x1, a.y1, b.x1, b.y1, b.x2, b.y2) !== ccw(a.x2, a.y2, b.x1, b.y1, b.x2, b.y2) &&
+    ccw(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1) !== ccw(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2)
+  );
+}
+
+function segHitsCircle(seg, c, pad = 4) {
+  const dx = seg.x2 - seg.x1;
+  const dy = seg.y2 - seg.y1;
+  const len2 = dx * dx + dy * dy;
+  if (len2 < 1e-6) return false;
+  const t = Math.max(0, Math.min(1, ((c.x - seg.x1) * dx + (c.y - seg.y1) * dy) / len2));
+  const r = (c.r || 5) + pad;
+  return (c.x - (seg.x1 + t * dx)) ** 2 + (c.y - (seg.y1 + t * dy)) ** 2 < r * r;
+}
+
+// Greedy label placement: tries compass rings and a local grid around each anchor,
+// rejects boxes that overlap placed labels or markers, and penalizes labels or
+// leaders that cross data segments. Deterministic for a given input.
+function solveScatterLabels(items, bounds, obstacles = [], segments = []) {
+  const placed = [];
+  const ordered = [...items].sort((a, b) => (b.priority || 0) - (a.priority || 0) || a.ay - b.ay || a.ax - b.ax);
+  const dirs = [
+    [1, -0.35], [1, 0.35], [0.7, -1], [-1, -0.35], [0.7, 1], [-1, 0.35], [0, -1], [0, 1],
+    [-0.7, -1], [-0.7, 1], [1, -0.8], [1, 0.8], [-1, -0.8], [-1, 0.8], [0.35, -1], [0.35, 1],
+  ];
+  const radii = [12, 20, 30, 42, 56, 72, 90, 110];
+
+  function evaluate(item, box) {
+    const nearX = Math.max(box.x0, Math.min(item.ax, box.x1));
+    const nearY = Math.max(box.y0, Math.min(item.ay, box.y1));
+    const edgeDist = Math.hypot(nearX - item.ax, nearY - item.ay);
+    const dotR = item.dotR || 6;
+    let leaderSeg = null;
+    if (edgeDist > dotR + 3) {
+      const ux = (nearX - item.ax) / edgeDist;
+      const uy = (nearY - item.ay) / edgeDist;
+      leaderSeg = { x1: item.ax + ux * (dotR + 2), y1: item.ay + uy * (dotR + 2), x2: nearX, y2: nearY };
+    }
+    let penalty = 0;
+    for (const seg of segments) if (segIntersectsBox(seg, box, 3)) penalty += seg.weight || 240;
+    if (leaderSeg) {
+      for (const p of placed) {
+        if (segIntersectsBox(leaderSeg, p.box, 4)) penalty += 4000;
+        if (p.leaderSeg && segmentsCross(leaderSeg, p.leaderSeg)) penalty += 1500;
+      }
+      for (const seg of segments) if (segmentsCross(leaderSeg, seg)) penalty += 400;
+      for (const obs of obstacles) {
+        if (Math.hypot(obs.x - item.ax, obs.y - item.ay) < 2) continue;
+        if (segHitsCircle(leaderSeg, obs, 4)) penalty += 5000;
+      }
+    }
+    for (const p of placed) if (p.leaderSeg && segIntersectsBox(p.leaderSeg, box, 4)) penalty += 4000;
+    // A label nearer another marker than its own reads as that marker's label.
+    for (const obs of obstacles) {
+      if (Math.hypot(obs.x - item.ax, obs.y - item.ay) < 2) continue;
+      const ox = Math.max(box.x0, Math.min(obs.x, box.x1));
+      const oy = Math.max(box.y0, Math.min(obs.y, box.y1));
+      if (Math.hypot(ox - obs.x, oy - obs.y) < edgeDist + 4) penalty += 900;
+    }
+    return { leaderSeg, score: edgeDist * 1.8 + penalty };
+  }
+
+  for (const item of ordered) {
+    const fs = item.fontSize || 11.5;
+    const w = estimateTextWidth(item.text, fs) + 4;
+    const h = fs + 5;
+    const candidates = [];
+    const seen = new Set();
+    const push = (x0Raw, y0Raw) => {
+      const x0 = Math.max(bounds.x + 2, Math.min(bounds.x + bounds.w - w - 2, x0Raw));
+      const y0 = Math.max(bounds.y + 2, Math.min(bounds.y + bounds.h - h - 2, y0Raw));
+      const key = `${Math.round(x0 / 3)},${Math.round(y0 / 3)}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        candidates.push({ x0, y0 });
+      }
+    };
+    for (const r of radii) {
+      for (const [ux, uy] of dirs) {
+        const mag = Math.hypot(ux, uy) || 1;
+        const dx = (ux / mag) * r;
+        const dy = (uy / mag) * r;
+        const x0 = ux > 0.2 ? item.ax + dx : ux < -0.2 ? item.ax + dx - w : item.ax + dx - w / 2;
+        push(x0, item.ay + dy - h / 2);
+      }
+    }
+    for (let dy = -100; dy <= 100; dy += 10) {
+      for (let dx = -140; dx <= 140; dx += 14) push(item.ax + dx - (dx < 0 ? w : 0), item.ay + dy - h / 2);
+    }
+    let best = null;
+    for (const c of candidates) {
+      const box = { x0: c.x0, y0: c.y0, x1: c.x0 + w, y1: c.y0 + h };
+      if (placed.some(p => boxesOverlap(box, p.box, 3))) continue;
+      if (obstacles.some(obs => boxHitsCircle(box, obs, 3))) continue;
+      const ev = evaluate(item, box);
+      if (!best || ev.score < best.score) best = { item, box, ...ev };
+    }
+    if (best) placed.push(best);
+  }
+  return placed;
+}
+
+// Spreads end-of-line labels vertically so none closer than `gap`.
+function spreadLabels(items, minY, maxY, gap = 15) {
+  const sorted = [...items].sort((a, b) => a.y - b.y);
+  for (let i = 1; i < sorted.length; i += 1) {
+    if (sorted[i].y - sorted[i - 1].y < gap) sorted[i].y = sorted[i - 1].y + gap;
+  }
+  const overflow = sorted.length ? sorted[sorted.length - 1].y - maxY : 0;
+  if (overflow > 0) for (const it of sorted) it.y -= overflow;
+  for (let i = sorted.length - 2; i >= 0; i -= 1) {
+    if (sorted[i + 1].y - sorted[i].y < gap) sorted[i].y = sorted[i + 1].y - gap;
+  }
+  for (const it of sorted) it.y = Math.max(minY, it.y);
+  return items;
+}
+
+// ---------- SVG building blocks ----------
+
+function svgDoc(width, height, label, body) {
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(title)}">`,
-    `<style>`,
-    `  text { font-family: ${FONT}; fill: ${PALETTE.ink}; }`,
-    `  .title { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }`,
-    `  .subtitle { font-size: 12px; fill: ${PALETTE.muted}; }`,
-    `  .panel-title { font-size: 13px; font-weight: 700; fill: ${PALETTE.ink}; }`,
-    `  .axis-label { font-size: 11px; fill: ${PALETTE.muted}; }`,
-    `  .tick { font-size: 10px; fill: ${PALETTE.subtle}; }`,
-    `  .row-label { font-size: 11px; fill: ${PALETTE.ink}; font-weight: 500; }`,
-    `  .row-label-bold { font-size: 11px; fill: ${PALETTE.ink}; font-weight: 700; }`,
-    `  .val { font-size: 10px; font-weight: 600; }`,
-    `  .legend { font-size: 11px; fill: ${PALETTE.muted}; }`,
-    `</style>`,
-    `<rect x="0" y="0" width="${width}" height="${height}" fill="${PALETTE.bg}" rx="8"/>`,
-    `<text x="24" y="32" class="title">${esc(title)}</text>`,
-    `<text x="24" y="50" class="subtitle">${esc(subtitle)}</text>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${f1(height)}" width="${width}" height="${f1(height)}" role="img" aria-label="${esc(label)}">`,
+    `<title>${esc(label)}</title>`,
+    '<style>',
+    `  text { font-family: ${FONT}; fill: ${C.ink}; font-size: 12px; font-variant-numeric: tabular-nums; }`,
+    '  .panel { font-size: 12.5px; font-weight: 700; }',
+    `  .tick { font-size: 11px; fill: ${C.muted}; }`,
+    `  .axis { font-size: 11.5px; fill: ${C.text2}; }`,
+    '  .row-b { font-weight: 700; }',
+    `  .legend { font-size: 11.5px; fill: ${C.text2}; }`,
+    `  .note { font-size: 11px; fill: ${C.muted}; }`,
+    `  .val { font-size: 11px; fill: ${C.text2}; }`,
+    `  .head { font-size: 11px; font-weight: 700; fill: ${C.text2}; }`,
+    `  .group { font-size: 11px; font-weight: 700; fill: ${C.muted}; }`,
+    '</style>',
+    `<rect width="${width}" height="${f1(height)}" fill="#ffffff"/>`,
     body,
-    `</svg>`,
+    '</svg>',
   ].join('\n');
 }
 
-function legendItem(x, y, color, label, shape = 'circle') {
-  const marker = shape === 'square'
-    ? `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="${color}"/>`
-    : shape === 'open-circle'
-      ? `<circle cx="${x}" cy="${y}" r="5" fill="#ffffff" stroke="${color}" stroke-width="2.2"/>`
-      : shape === 'diamond'
-        ? `<polygon points="${x},${y - 6} ${x + 6},${y} ${x},${y + 6} ${x - 6},${y}" fill="${color}"/>`
-        : `<circle cx="${x}" cy="${y}" r="5" fill="${color}"/>`;
-  return `${marker}<text x="${x + 10}" y="${y + 4}" class="legend">${esc(label)}</text>`;
+function mark(arm, x, y, { shape = 'circle', r = 4.2, tip = '' } = {}) {
+  const st = ARM_STYLE[arm];
+  const fill = st.hollow ? '#ffffff' : st.color;
+  const stroke = st.hollow ? st.color : '#ffffff';
+  const sw = st.hollow ? 1.8 : 1;
+  const t = tip ? `<title>${esc(tip)}</title>` : '';
+  const cx = f1(x);
+  const cy = f1(y);
+  if (shape === 'diamond') {
+    const d = r * 1.3;
+    return `<polygon points="${cx},${f1(cy - d)} ${f1(cx + d)},${cy} ${cx},${f1(cy + d)} ${f1(cx - d)},${cy}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}">${t}</polygon>`;
+  }
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}">${t}</circle>`;
 }
 
-/**
- * Fig 1: Three-Arm Harness Ladder (Vanilla Pi -> PathGuided v7 -> PathGuided v8)
- */
-export function renderFig1ThreeArmLadder(viz) {
-  const rows = [...(viz.fig1_three_arm_ladder?.models || []), viz.fig1_three_arm_ladder?.fleet].filter(Boolean);
-  const rowH = 34;
-  const topY = 104;
-  const height = topY + rows.length * rowH + 46;
-  const width = 1140;
-
-  const labelW = 195;
-  const panelGap = 24;
-  const deltaW = 54;
-  const panelW = Math.floor((width - labelW - 48 - panelGap * 2) / 3);
-  const plotW = panelW - deltaW;
-
-  const panels = [
-    { key: 'build', title: 'Build Pass Rate (%)' },
-    { key: 'review', title: 'LLM Review Accuracy (%)' },
-    { key: 'workhorse', title: 'Composite Workhorse Score (%)' },
-  ];
-
-  const parts = [];
-  // Legend
-  parts.push(legendItem(24, 72, PALETTE.vanilla, 'Arm A: Vanilla Pi', 'open-circle'));
-  parts.push(legendItem(175, 72, PALETTE.v7, 'Arm B: PathGuided v7 (Uniform)', 'square'));
-  parts.push(legendItem(395, 72, PALETTE.v8, 'Arm C: PathGuided v8 (Model-Specific)', 'circle'));
-  parts.push(`<text x="${width - 24}" y="76" text-anchor="end" class="tick">Right pill: Δ (v8 − Vanilla)</text>`);
-
-  panels.forEach((panel, pi) => {
-    const px = labelW + 24 + pi * (panelW + panelGap);
-    parts.push(`<text x="${px}" y="${topY - 12}" class="panel-title">${esc(panel.title)}</text>`);
-    parts.push(`<rect x="${px}" y="${topY}" width="${plotW}" height="${rows.length * rowH}" fill="${PALETTE.panelBg}" rx="4"/>`);
-
-    // Vertical gridlines 0..100
-    for (const tick of [0, 25, 50, 75, 100]) {
-      const tx = px + (tick / 100) * plotW;
-      parts.push(`<line x1="${tx}" y1="${topY}" x2="${tx}" y2="${topY + rows.length * rowH}" stroke="${PALETTE.grid}" stroke-width="1"/>`);
-      parts.push(`<text x="${tx}" y="${topY + rows.length * rowH + 16}" text-anchor="middle" class="tick">${tick}%</text>`);
+// items: { arm, shape } marker entries or { line: { color, dash } } line entries.
+function legendRow(items, x, y) {
+  let s = '';
+  let cx = x;
+  for (const it of items) {
+    if (it.shape && !it.arm) {
+      const d = 5.6;
+      s += `<polygon points="${cx + 5},${y - 4 - d} ${cx + 5 + d},${y - 4} ${cx + 5},${y - 4 + d} ${cx + 5 - d},${y - 4}" fill="${C.muted}"/>`;
+      cx += 14;
+    } else if (it.arm) {
+      s += mark(it.arm, cx + 5, y - 4, { shape: it.shape || 'circle' });
+      cx += 14;
+    } else if (it.line) {
+      s += `<line x1="${cx}" y1="${y - 4}" x2="${cx + 18}" y2="${y - 4}" stroke="${it.line.color}" stroke-width="2"${it.line.dash ? ` stroke-dasharray="${it.line.dash}"` : ''}/>`;
+      cx += 24;
     }
-
-    rows.forEach((row, ri) => {
-      const cy = topY + ri * rowH + rowH / 2;
-      const isFleet = row.model_key === 'FLEET_POOLED';
-      if (isFleet) {
-        parts.push(`<rect x="${px}" y="${topY + ri * rowH}" width="${plotW}" height="${rowH}" fill="#e0f2fe" opacity="0.55"/>`);
-        parts.push(`<line x1="${px}" y1="${topY + ri * rowH}" x2="${px + plotW}" y2="${topY + ri * rowH}" stroke="${PALETTE.v8}" stroke-width="1.2" stroke-dasharray="3,2"/>`);
-      } else if (ri % 2 === 1) {
-        parts.push(`<rect x="${px}" y="${topY + ri * rowH}" width="${plotW}" height="${rowH}" fill="#ffffff" opacity="0.65"/>`);
-      }
-
-      if (pi === 0) {
-        const cls = isFleet ? 'row-label-bold' : 'row-label';
-        const suffix = row.is_build_near_control ? ' *' : '';
-        parts.push(`<text x="${labelW + 14}" y="${cy + 4}" text-anchor="end" class="${cls}">${esc(row.label + suffix)}</text>`);
-      }
-
-      const d = row[panel.key] || {};
-      const xVan = typeof d.vanilla === 'number' ? px + (d.vanilla / 100) * plotW : null;
-      const xV7 = typeof d.v7 === 'number' ? px + (d.v7 / 100) * plotW : null;
-      const xV8 = typeof d.v8 === 'number' ? px + (d.v8 / 100) * plotW : null;
-
-      // Connecting track Vanilla -> v7
-      if (xVan != null && xV7 != null) {
-        parts.push(`<line x1="${xVan}" y1="${cy}" x2="${xV7}" y2="${cy}" stroke="${PALETTE.v7}" stroke-width="2.2" opacity="0.7"/>`);
-      }
-      // Connecting track v7 -> v8
-      if (xV7 != null && xV8 != null) {
-        parts.push(`<line x1="${xV7}" y1="${cy}" x2="${xV8}" y2="${cy}" stroke="${PALETTE.v8}" stroke-width="2.8" opacity="0.9"/>`);
-      } else if (xVan != null && xV8 != null) {
-        parts.push(`<line x1="${xVan}" y1="${cy}" x2="${xV8}" y2="${cy}" stroke="${PALETTE.v8}" stroke-width="2.2" stroke-dasharray="3,2"/>`);
-      }
-
-      // Dots
-      if (xVan != null) {
-        parts.push(`<circle cx="${xVan}" cy="${cy}" r="4.8" fill="#ffffff" stroke="${PALETTE.vanilla}" stroke-width="2.2"><title>${esc(row.label)} Vanilla: ${fmtPct(d.vanilla)}</title></circle>`);
-      }
-      if (xV7 != null) {
-        parts.push(`<rect x="${xV7 - 4.5}" y="${cy - 4.5}" width="9" height="9" rx="1.8" fill="${PALETTE.v7}"><title>${esc(row.label)} v7: ${fmtPct(d.v7)}</title></rect>`);
-      }
-      if (xV8 != null) {
-        parts.push(`<circle cx="${xV8}" cy="${cy}" r="5.5" fill="${PALETTE.v8}"><title>${esc(row.label)} v8: ${fmtPct(d.v8)}</title></circle>`);
-      }
-
-      // Delta pill (v8 - van)
-      const delta = d.delta_v8_van ?? (d.v8 != null && d.vanilla != null ? d.v8 - d.vanilla : null);
-      if (delta != null) {
-        const pillColor = delta >= 0.5 ? '#dcfce7' : delta <= -0.5 ? '#fee2e2' : '#f1f5f9';
-        const txtColor = delta >= 0.5 ? '#065f46' : delta <= -0.5 ? '#991b1b' : PALETTE.muted;
-        const dx = px + plotW + 6;
-        parts.push(`<rect x="${dx}" y="${cy - 10}" width="${deltaW - 8}" height="20" rx="10" fill="${pillColor}"/>`);
-        parts.push(`<text x="${dx + (deltaW - 8) / 2}" y="${cy + 3.5}" text-anchor="middle" class="val" style="fill:${txtColor}">${esc(fmtDelta(delta, 1, ''))}</text>`);
-      }
-    });
-  });
-
-  parts.push(`<text x="24" y="${height - 10}" class="tick">* Qwen4 35B-A3B is the pre-registered Build near-control (0 v8 Build interventions; active v8 Review profile). Total scored cells: ${viz.totals?.scored_cells ?? 0}.</text>`);
-
-  return svgDoc(
-    width,
-    height,
-    'Figure 1. Three-Arm Harness Ladder: Vanilla Pi → PathGuided v7 → PathGuided v8',
-    'Raw pass rates across Build, LLM Review (excluding deterministic Tier-0 qa-suites), and Composite Workhorse Score',
-    parts.join('\n'),
-  );
+    s += `<text x="${f1(cx)}" y="${y}" class="legend">${esc(it.label)}</text>`;
+    cx += estimateTextWidth(it.label, 11.5) + 14;
+  }
+  return s;
 }
 
-/**
- * Fig 2: Family F4 Causal Negative Control (v8-matched > v7 > v8-mismatched)
- */
-export function renderFig2CausalMismatched(viz) {
-  const f2 = viz.fig2_causal_mismatched;
-  const width = 1130;
-  const height = 470;
-  if (!f2?.available) {
-    return svgDoc(
-      width,
-      260,
-      'Figure 2. Causal Model × Intervention Negative Control (Family F4)',
-      'v8-mismatched arm not yet present in dataset',
-      `<text x="${width / 2}" y="150" text-anchor="middle" class="axis-label">The negative-control comparison requires observations from the mismatched arm.</text>`,
+function notes(lines, x, y, maxWidth = W - 2 * LABEL_X) {
+  const out = [];
+  for (const line of lines) {
+    const words = line.split(' ');
+    let cur = '';
+    for (const w of words) {
+      const next = cur ? `${cur} ${w}` : w;
+      if (estimateTextWidth(next, 11) > maxWidth && cur) {
+        out.push(cur);
+        cur = w;
+      } else cur = next;
+    }
+    if (cur) out.push(cur);
+  }
+  const svg = out.map((l, i) => `<text x="${x}" y="${f1(y + i * 15)}" class="note">${esc(l)}</text>`).join('');
+  return { svg, height: out.length * 15 };
+}
+
+// Lays out labelled rows top-down; dividers and group headings take less height.
+function layoutRows(entries, top, rowH) {
+  let y = top;
+  const rows = [];
+  for (const e of entries) {
+    if (e.kind === 'divider') {
+      rows.push({ ...e, y: y + 5 });
+      y += 10;
+    } else if (e.kind === 'heading') {
+      rows.push({ ...e, y: y + 15 });
+      y += 22;
+    } else {
+      rows.push({ ...e, y: y + rowH / 2 });
+      y += rowH;
+    }
+  }
+  return { rows, bottom: y };
+}
+
+function rowLabels(rows, x1 = W - LABEL_X) {
+  let s = '';
+  for (const r of rows) {
+    if (r.kind === 'divider') s += `<line x1="${LABEL_X}" y1="${f1(r.y)}" x2="${x1}" y2="${f1(r.y)}" stroke="${C.rule}" stroke-width="1"/>`;
+    else if (r.kind === 'heading') s += `<text x="${LABEL_X}" y="${f1(r.y)}" class="group">${esc(r.label)}</text>`;
+    else s += `<text x="${LABEL_X}" y="${f1(r.y + 4)}"${r.kind === 'pooled' ? ' class="row-b"' : ''}>${esc(r.label)}</text>`;
+  }
+  return s;
+}
+
+function xAxis({ x, w, top, bottom, domain, fmt, label, zero = false, target = 5 }) {
+  const sx = linScale(domain, [x, x + w]);
+  let s = '';
+  for (const t of linearTicks(domain, target)) {
+    const tx = f1(sx(t));
+    const isZero = zero && t === 0;
+    s += `<line x1="${tx}" y1="${f1(top)}" x2="${tx}" y2="${f1(bottom)}" stroke="${isZero ? C.zero : C.grid}" stroke-width="${isZero ? 1.2 : 1}"/>`;
+    s += `<text x="${tx}" y="${f1(bottom + 15)}" text-anchor="middle" class="tick">${esc(fmt(t))}</text>`;
+  }
+  if (label) s += `<text x="${f1(x + w / 2)}" y="${f1(bottom + 32)}" text-anchor="middle" class="axis">${esc(label)}</text>`;
+  return { svg: s, sx };
+}
+
+function emptyFigure(label, message) {
+  return svgDoc(W, 60, label, `<text x="${LABEL_X}" y="34" class="note">${esc(message)}</text>`);
+}
+
+// Forest panel: two ladder steps per row, mean marker plus 95% interval.
+function forestPanel({ x, w, rows, top, bottom, domain, title, axisLabel, metric }) {
+  const ax = xAxis({ x, w, top, bottom, domain, fmt: v => fmtSigned(v, 0), label: axisLabel, zero: true });
+  let s = `<text x="${x}" y="${f1(top - 10)}" class="panel">${esc(title)}</text>${ax.svg}`;
+  for (const r of rows) {
+    if (r.kind !== 'model' && r.kind !== 'pooled') continue;
+    STEPS.forEach((step, i) => {
+      const e = r.get(metric, step.key);
+      if (!e || e.mean == null) return;
+      const y = f1(r.y + (i === 0 ? -6 : 6));
+      const color = ARM_STYLE[step.arm].color;
+      const lo = Math.max(domain[0], e.lo);
+      const hi = Math.min(domain[1], e.hi);
+      s += `<line x1="${f1(ax.sx(lo))}" y1="${y}" x2="${f1(ax.sx(hi))}" y2="${y}" stroke="${color}" stroke-width="2" stroke-linecap="round"/>`;
+      s += mark(step.arm, ax.sx(e.mean), y, {
+        shape: r.kind === 'pooled' ? 'diamond' : 'circle',
+        r: 4.6,
+        tip: `${r.label} · ${title} · ${step.label}: ${fmtEstimate(e)}`,
+      });
+    });
+  }
+  return s;
+}
+
+// Dot panel: one marker per arm on a shared row, joined by a thin range line.
+function dotPanel({ x, w, rows, top, bottom, domain, title, axisLabel, arms, value, fmt, tickFmt }) {
+  const ax = xAxis({ x, w, top, bottom, domain, fmt: tickFmt || (v => String(v)), label: axisLabel });
+  let s = `<text x="${x}" y="${f1(top - 10)}" class="panel">${esc(title)}</text>${ax.svg}`;
+  for (const r of rows) {
+    if (r.kind !== 'model' && r.kind !== 'pooled') continue;
+    const vals = arms.map(a => [a, value(r, a)]).filter(([, v]) => typeof v === 'number' && Number.isFinite(v));
+    if (!vals.length) continue;
+    const xs = vals.map(([, v]) => ax.sx(Math.max(domain[0], Math.min(domain[1], v))));
+    const ys = vals.map(([a]) => r.y + (arms.indexOf(a) - (arms.length - 1) / 2) * 8.5);
+    vals.forEach(([a, v], i) => {
+      s += mark(a, xs[i], ys[i], {
+        shape: r.kind === 'pooled' ? 'diamond' : 'circle',
+        r: 4.2,
+        tip: `${r.label} · ${title} · ${ARM_STYLE[a].label}: ${fmt(v)}`,
+      });
+    });
+  }
+  return s;
+}
+
+// Fleet models, then reference models below a rule, then pooled rows below another.
+function modelEntries(models, pooled, labelFor = m => m.label) {
+  const fleet = models.filter(m => !m.reference);
+  const refs = models.filter(m => m.reference);
+  return [
+    ...fleet.map(m => ({ kind: 'model', label: labelFor(m), data: m })),
+    ...(refs.length ? [{ kind: 'divider' }, ...refs.map(m => ({ kind: 'model', label: `${labelFor(m)} (reference)`, data: m }))] : []),
+    ...(pooled.length ? [{ kind: 'divider' }, ...pooled.map(p => ({ kind: 'pooled', label: p.label, data: p }))] : []),
+  ];
+}
+
+// ---------- figures ----------
+
+export function renderHarnessEffects(viz) {
+  const label = 'Paired change in Build pass rate and Review accuracy for each harness step, by model';
+  const d = viz.harness_effects;
+  if (!d?.models?.length) return emptyFigure(label, 'No per-model contrasts in this dataset.');
+  const nearControl = d.models.some(m => m.build_near_control);
+  const entries = modelEntries(
+    d.models,
+    d.pooled || [],
+    m => `${m.label}${m.build_near_control ? ' †' : ''}`,
+  ).map(e => (e.data ? { ...e, get: (metric, step) => e.data[metric]?.[step] } : e));
+  const top = 66;
+  const { rows, bottom } = layoutRows(entries, top, 28);
+  const bounds = [];
+  for (const r of rows) {
+    if (!r.get) continue;
+    for (const metric of ['build', 'review']) {
+      for (const step of STEPS) {
+        const e = r.get(metric, step.key);
+        if (e) bounds.push(e.lo, e.hi);
+      }
+    }
+  }
+  const domain = paddedDomain(bounds, { step: 10, includeZero: true });
+  let body = legendRow(
+    [
+      { arm: 'v7', label: 'v7 − Vanilla' },
+      { arm: 'v8', label: 'v8 − v7' },
+    ],
+    LABEL_X,
+    22,
+  );
+  body += rowLabels(rows);
+  const axisLabel = 'Change (percentage points)';
+  body += forestPanel({ ...TWO_PANELS[0], rows, top, bottom, domain, title: 'Build pass rate', axisLabel, metric: 'build' });
+  body += forestPanel({ ...TWO_PANELS[1], rows, top, bottom, domain, title: 'Review accuracy', axisLabel, metric: 'review' });
+  const n = notes(
+    [
+      'Markers: mean paired-scenario change. Lines: 95% two-level cluster-bootstrap interval, not adjusted for multiple comparisons. A marker without a line has a zero-width interval. Diamonds: pooled rows.',
+      ...(nearControl ? ['† Pre-registered Build near-control: its v8 profile changes nothing in Build.'] : []),
+    ],
+    LABEL_X,
+    bottom + 56,
+  );
+  return svgDoc(W, bottom + 56 + n.height + 6, label, body + n.svg);
+}
+
+export function renderCostQuality(viz) {
+  const label = 'Workhorse Score against cost per accepted build, Vanilla Pi to PathGuided v8, by model';
+  const SHOWN = ['vanilla', 'v8'];
+  const models = (viz.cost_quality?.models || []).filter(m =>
+    SHOWN.every(a => m.by_arm?.[a]?.cost_per_accepted_build_usd > 0 && Number.isFinite(m.by_arm?.[a]?.workhorse_pct)),
+  );
+  if (!models.length) return emptyFigure(label, 'No cost data in this dataset.');
+  const plot = { x: 78, y: 44, w: 616, h: 440 };
+  const costs = models.flatMap(m => SHOWN.map(a => m.by_arm[a].cost_per_accepted_build_usd));
+  const scores = models.flatMap(m => SHOWN.map(a => m.by_arm[a].workhorse_pct));
+  const lx = [Math.log10(Math.min(...costs) * 0.85), Math.log10(Math.max(...costs) * 1.18)];
+  const sx = v => plot.x + ((Math.log10(v) - lx[0]) / (lx[1] - lx[0])) * plot.w;
+  const yd = paddedDomain(scores, { step: 10, max: 100 });
+  const sy = linScale(yd, [plot.y + plot.h, plot.y]);
+
+  let body = legendRow(
+    [
+      { arm: 'vanilla', label: 'Vanilla Pi' },
+      { arm: 'v8', label: 'PathGuided v8' },
+      { line: { color: C.connector }, label: 'change, Vanilla → v8' },
+      { line: { color: ARM_STYLE.v8.color, dash: '5 3' }, label: 'v8 cost–quality frontier' },
+    ],
+    LABEL_X,
+    22,
+  );
+  for (const t of linearTicks(yd, 5)) {
+    const ty = f1(sy(t));
+    body += `<line x1="${plot.x}" y1="${ty}" x2="${plot.x + plot.w}" y2="${ty}" stroke="${C.grid}"/>`;
+    body += `<text x="${plot.x - 8}" y="${f1(ty + 4)}" text-anchor="end" class="tick">${t}%</text>`;
+  }
+  for (const t of [0.002, 0.003, 0.005, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 3]) {
+    if (Math.log10(t) < lx[0] || Math.log10(t) > lx[1]) continue;
+    const tx = f1(sx(t));
+    body += `<line x1="${tx}" y1="${plot.y}" x2="${tx}" y2="${plot.y + plot.h}" stroke="${C.grid}"/>`;
+    body += `<text x="${tx}" y="${plot.y + plot.h + 16}" text-anchor="middle" class="tick">${fmtUsdTick(t)}</text>`;
+  }
+  body += `<text x="${f1(plot.x + plot.w / 2)}" y="${plot.y + plot.h + 34}" text-anchor="middle" class="axis">Cost per accepted build (USD, log scale) — lower is cheaper</text>`;
+  body += `<text x="${LABEL_X + 4}" y="${f1(plot.y + plot.h / 2)}" text-anchor="middle" class="axis" transform="rotate(-90 ${LABEL_X + 4} ${f1(plot.y + plot.h / 2)})">Workhorse Score (%)</text>`;
+
+  const segments = [];
+  const obstacles = [];
+  const frontier = (viz.cost_quality.frontier_v8 || []).filter(p => p.x > 0);
+  if (frontier.length > 1) {
+    const pts = frontier.map(p => `${f1(sx(p.x))},${f1(sy(p.y))}`).join(' ');
+    body += `<polyline points="${pts}" fill="none" stroke="${ARM_STYLE.v8.color}" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.8"/>`;
+    for (let i = 1; i < frontier.length; i += 1) {
+      segments.push({ x1: sx(frontier[i - 1].x), y1: sy(frontier[i - 1].y), x2: sx(frontier[i].x), y2: sy(frontier[i].y), weight: 600 });
+    }
+  }
+  body += `<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="${C.connector}"/></marker></defs>`;
+  for (const m of models) {
+    const [p0, p1] = SHOWN.map(a => ({ x: sx(m.by_arm[a].cost_per_accepted_build_usd), y: sy(m.by_arm[a].workhorse_pct) }));
+    const len = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    segments.push({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y, weight: 4000 });
+    if (len > 14) {
+      const ux = (p1.x - p0.x) / len;
+      const uy = (p1.y - p0.y) / len;
+      body += `<line x1="${f1(p0.x + ux * 5)}" y1="${f1(p0.y + uy * 5)}" x2="${f1(p1.x - ux * 7)}" y2="${f1(p1.y - uy * 7)}" stroke="${C.connector}" stroke-width="1.3" marker-end="url(#arrow)"/>`;
+    }
+  }
+  const items = [];
+  for (const m of models) {
+    SHOWN.forEach(a => {
+      const v = m.by_arm[a];
+      const x = sx(v.cost_per_accepted_build_usd);
+      const y = sy(v.workhorse_pct);
+      const r = a === 'v8' ? 5.2 : 4;
+      body += mark(a, x, y, {
+        r,
+        tip: `${m.label} · ${ARM_STYLE[a].label}: ${fmtPct(v.workhorse_pct)} Workhorse Score, ${fmtUsd(v.cost_per_accepted_build_usd)} per accepted build`,
+      });
+      obstacles.push({ x, y, r: r + 1 });
+    });
+    const v8 = m.by_arm.v8;
+    items.push({
+      ax: sx(v8.cost_per_accepted_build_usd),
+      ay: sy(v8.workhorse_pct),
+      text: m.reference ? `${m.label} (reference)` : m.label,
+      priority: v8.workhorse_pct,
+      dotR: 5.2,
+    });
+  }
+  for (const p of solveScatterLabels(items, plot, obstacles, segments)) {
+    if (p.leaderSeg) {
+      const l = p.leaderSeg;
+      body += `<line x1="${f1(l.x1)}" y1="${f1(l.y1)}" x2="${f1(l.x2)}" y2="${f1(l.y2)}" stroke="${C.muted}" stroke-width="1"/>`;
+    }
+    // Anchor the text on the side its point lies, so the leader meets the text even
+    // where the width estimate differs from the rendered font.
+    const { box, item } = p;
+    const [x, anchor] =
+      item.ax >= box.x1 ? [box.x1 - 2, 'end'] : item.ax <= box.x0 ? [box.x0 + 2, 'start'] : [(box.x0 + box.x1) / 2, 'middle'];
+    body += `<text x="${f1(x)}" y="${f1(box.y0 + 12)}" text-anchor="${anchor}" class="val">${esc(item.text)}</text>`;
+  }
+  const n = notes(
+    [
+      'Labels sit on each model’s PathGuided v8 point; PathGuided v7 is omitted for legibility. Cost per accepted build: the list-price cost of all Build cells, failed ones included, divided by the number that passed.',
+    ],
+    LABEL_X,
+    plot.y + plot.h + 56,
+  );
+  return svgDoc(W, plot.y + plot.h + 56 + n.height + 6, label, body + n.svg);
+}
+
+export function renderNegativeControl(viz) {
+  const label = 'Negative control: Build and Review pass rates under v8 mismatched, PathGuided v7 and PathGuided v8';
+  const d = viz.negative_control;
+  if (!d?.available) return emptyFigure(label, 'The v8-mismatched arm is not present in this dataset.');
+  const entries = modelEntries(d.models, d.pooled || []);
+  const top = 66;
+  const { rows, bottom } = layoutRows(entries, top, 34);
+  const arms = ['v8-mismatched', 'v7', 'v8'];
+  const value = (r, metric) => a => r.data?.[metric]?.rates?.[a];
+  const all = rows.flatMap(r => (r.data ? ['build', 'review'].flatMap(m => arms.map(a => value(r, m)(a))) : []));
+  const domain = paddedDomain(all, { step: 10, max: 100 });
+  let body = legendRow(
+    [
+      { arm: 'v8-mismatched', label: 'v8 mismatched (profiles permuted)' },
+      { arm: 'v7', label: 'PathGuided v7' },
+      { arm: 'v8', label: 'PathGuided v8 (matched)' },
+    ],
+    LABEL_X,
+    22,
+  );
+  body += rowLabels(rows);
+  const common = { rows, top, bottom, domain, arms, fmt: v => fmtPct(v), tickFmt: v => `${v}%` };
+  body += dotPanel({ ...TWO_PANELS[0], ...common, title: 'Build pass rate', axisLabel: 'Pass rate (%)', value: (r, a) => value(r, 'build')(a) });
+  body += dotPanel({ ...TWO_PANELS[1], ...common, title: 'Review accuracy', axisLabel: 'Accuracy (%)', value: (r, a) => value(r, 'review')(a) });
+  const lines = (d.pooled || []).map(
+    p => `${p.label} pooled, v8 matched − v8 mismatched: Build ${fmtEstimate(p.build.v8_vs_mismatched)}; Review ${fmtEstimate(p.review.v8_vs_mismatched)} (95% cluster-bootstrap intervals).`,
+  );
+  lines.push('Rates use only the scenario repeats that all three arms completed. Diamonds: pooled rows.');
+  const n = notes(lines, LABEL_X, bottom + 56);
+  return svgDoc(W, bottom + 56 + n.height + 6, label, body + n.svg);
+}
+
+export function renderReviewCalibration(viz) {
+  const label = 'Review calibration: clean-PR specificity against defective-PR recall per arm, small multiples by model';
+  const d = viz.review_calibration;
+  if (!d?.models?.length) return emptyFigure(label, 'No Review calibration data in this dataset.');
+  const panels = [
+    ...d.models.filter(m => !m.reference).map(m => ({ title: m.label, pts: m.by_arm })),
+    ...d.models.filter(m => m.reference).map(m => ({ title: `${m.label} (reference)`, pts: m.by_arm })),
+  ];
+  const xs = panels.flatMap(p => ARMS.map(a => p.pts?.[a]?.clean_pct));
+  const ys = panels.flatMap(p => ARMS.map(a => p.pts?.[a]?.buggy_pct));
+  const xd = paddedDomain(xs, { step: 20, max: 100 });
+  const yd = paddedDomain(ys, { step: 20, max: 100 });
+  xd[1] = 100;
+  yd[1] = 100;
+  const cols = 4;
+  const cellW = (W - 2 * LABEL_X - 34) / cols;
+  const plotW = cellW - 30;
+  const plotH = 108;
+  const top = 58;
+  const rowStep = plotH + 50;
+  let body = legendRow(
+    [
+      { arm: 'vanilla', label: 'Vanilla Pi' },
+      { arm: 'v7', label: 'PathGuided v7' },
+      { arm: 'v8', label: 'PathGuided v8' },
+    ],
+    LABEL_X,
+    22,
+  );
+  const nRows = Math.ceil(panels.length / cols);
+  panels.forEach((p, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x0 = LABEL_X + 34 + col * cellW;
+    const y0 = top + row * rowStep;
+    const sx = linScale(xd, [x0, x0 + plotW]);
+    const sy = linScale(yd, [y0 + plotH, y0]);
+    body += `<text x="${f1(x0)}" y="${f1(y0 - 8)}" class="head">${esc(p.title)}</text>`;
+    body += `<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(plotW)}" height="${plotH}" fill="none" stroke="${C.rule}"/>`;
+    for (const t of linearTicks(xd, 4)) {
+      const tx = f1(sx(t));
+      body += `<line x1="${tx}" y1="${f1(y0)}" x2="${tx}" y2="${f1(y0 + plotH)}" stroke="${C.grid}"/>`;
+      if (row === nRows - 1 || i + cols >= panels.length) body += `<text x="${tx}" y="${f1(y0 + plotH + 13)}" text-anchor="middle" class="tick">${t}</text>`;
+    }
+    for (const t of linearTicks(yd, 4)) {
+      const ty = f1(sy(t));
+      body += `<line x1="${f1(x0)}" y1="${ty}" x2="${f1(x0 + plotW)}" y2="${ty}" stroke="${C.grid}"/>`;
+      if (col === 0) body += `<text x="${f1(x0 - 5)}" y="${f1(ty + 4)}" text-anchor="end" class="tick">${t}</text>`;
+    }
+    const pts = ARMS.map(a => ({ a, v: p.pts?.[a] })).filter(q => Number.isFinite(q.v?.clean_pct) && Number.isFinite(q.v?.buggy_pct));
+    if (pts.length > 1) {
+      body += `<polyline points="${pts.map(q => `${f1(sx(q.v.clean_pct))},${f1(sy(q.v.buggy_pct))}`).join(' ')}" fill="none" stroke="${C.rule}" stroke-width="1"/>`;
+    }
+    // Decreasing radii keep coincident points visible as rings.
+    const radius = { vanilla: 7, v7: 5.2, v8: 3.6 };
+    for (const q of pts) {
+      body += mark(q.a, sx(q.v.clean_pct), sy(q.v.buggy_pct), {
+        r: radius[q.a],
+        tip: `${p.title} · ${ARM_STYLE[q.a].label}: specificity ${fmtPct(q.v.clean_pct)} (n=${q.v.clean_n}), recall ${fmtPct(q.v.buggy_pct)} (n=${q.v.buggy_n})`,
+      });
+    }
+  });
+  const gridBottom = top + (nRows - 1) * rowStep + plotH;
+  const gridMidY = f1(top + (gridBottom - top) / 2);
+  body += `<text x="${f1(LABEL_X + 34 + (cols * cellW - 30) / 2)}" y="${f1(gridBottom + 32)}" text-anchor="middle" class="axis">Clean-PR specificity (% of clean PRs approved)</text>`;
+  body += `<text x="${LABEL_X + 4}" y="${gridMidY}" text-anchor="middle" class="axis" transform="rotate(-90 ${LABEL_X + 4} ${gridMidY})">Defective-PR recall (% caught and located)</text>`;
+  const cleanNs = d.models.flatMap(m => ARMS.map(a => m.by_arm?.[a]?.clean_n)).filter(Boolean);
+  const buggyNs = d.models.flatMap(m => ARMS.map(a => m.by_arm?.[a]?.buggy_n)).filter(Boolean);
+  const range = ns => (Math.min(...ns) === Math.max(...ns) ? `${ns[0]}` : `${Math.min(...ns)}–${Math.max(...ns)}`);
+  const n = notes(
+    [
+      `Per model and arm: ${cleanNs.length ? range(cleanNs) : '—'} clean-PR reviews and ${buggyNs.length ? range(buggyNs) : '—'} defective-PR reviews. Lines join each model’s arms in order; markers shrink from Vanilla to v8 so coincident points stay visible. Upper right is better on both axes.`,
+    ],
+    LABEL_X,
+    gridBottom + 54,
+  );
+  return svgDoc(W, gridBottom + 54 + n.height + 6, label, body + n.svg);
+}
+
+export function renderGeneralization(viz) {
+  const label = 'Paired change per harness step by exposure split and by step difficulty';
+  const d = viz.generalization;
+  if (!d?.rows?.length) return emptyFigure(label, 'No stratified results in this dataset.');
+  const zeroDomains = (d.non_js_domains || []).filter(x => ARMS.every(a => x.by_arm[a].passed === 0) && ARMS.some(a => x.by_arm[a].n > 0));
+  const entries = [];
+  const pop = d.populations || {};
+  for (const [group, heading] of [
+    ['exposure', `Exposure split · ${pop.exposure || 'all models'}`],
+    ['difficulty', `Step difficulty · ${pop.difficulty || 'all models'}`],
+  ]) {
+    const rows = d.rows.filter(r => r.group === group);
+    if (!rows.length) continue;
+    entries.push({ kind: 'heading', label: heading });
+    for (const r of rows) {
+      entries.push({
+        kind: 'model',
+        label: `${r.label}${r.id === 'build_holdout_non_js' && zeroDomains.length ? ' ‡' : ''}`,
+        data: r,
+        get: (_metric, step) => r[step],
+      });
+    }
+  }
+  const top = 74;
+  const { rows, bottom } = layoutRows(entries, top, 28);
+  const bounds = rows.flatMap(r => (r.data ? STEPS.flatMap(s => [r.data[s.key]?.lo, r.data[s.key]?.hi]) : []));
+  const domain = paddedDomain(bounds, { step: 10, includeZero: true });
+  const forest = { x: 252, w: 250 };
+  const rateX = [568, 616, 664];
+  const nX = 706;
+  let body = legendRow(
+    [
+      { arm: 'v7', label: 'v7 − Vanilla' },
+      { arm: 'v8', label: 'v8 − v7' },
+    ],
+    LABEL_X,
+    22,
+  );
+  body += `<text x="${f1(rateX[1])}" y="${top - 26}" text-anchor="middle" class="head">Pass rate (%)</text>`;
+  ['Vanilla', 'v7', 'v8'].forEach((h, i) => {
+    body += `<text x="${rateX[i]}" y="${top - 10}" text-anchor="end" class="head">${h}</text>`;
+  });
+  body += `<text x="${nX}" y="${top - 10}" text-anchor="end" class="head">n</text>`;
+  body += rowLabels(rows);
+  body += forestPanel({
+    ...forest,
+    rows,
+    top,
+    bottom,
+    domain,
+    title: 'Paired change',
+    axisLabel: 'Change (percentage points)',
+    metric: 'step',
+  });
+  for (const r of rows) {
+    if (!r.data) continue;
+    ARMS.forEach((a, i) => {
+      body += `<text x="${rateX[i]}" y="${f1(r.y + 4)}" text-anchor="end" class="val">${fmtNum(r.data.rates[a])}</text>`;
+    });
+    body += `<text x="${nX}" y="${f1(r.y + 4)}" text-anchor="end" class="val">${r.data.n.v8}</text>`;
+  }
+  const lines = ['Lines: 95% two-level cluster-bootstrap interval, not adjusted for multiple comparisons; a marker without a line has a zero-width interval. n: PathGuided v8 cells per row.'];
+  for (const [role, missing] of Object.entries(d.difficulty_unassigned_v8 || {})) {
+    if (missing > 0) {
+      lines.push(`${role === 'build' ? 'Build' : 'Review'} difficulty rows omit ${missing} PathGuided v8 cells from scenarios without a difficulty tier.`);
+    }
+  }
+  if (zeroDomains.length) {
+    const name = x => DOMAIN_LABEL[x.domain] || x.domain;
+    const rest = d.non_js_domains.filter(x => !zeroDomains.includes(x)).map(name);
+    const all = d.non_js_domains.map(x => `${name(x)} ${x.by_arm.v8.passed}/${x.by_arm.v8.n}`).join(', ');
+    const source = rest.length === 1 ? `${rest[0]} alone` : rest.join(' and ');
+    lines.push(
+      `‡ ${zeroDomains.map(name).join(' and ')} holdout steps passed in no arm, so the arm differences in this row come from ${source}. PathGuided v8 passes: ${all}.`,
     );
   }
+  const n = notes(lines, LABEL_X, bottom + 56);
+  return svgDoc(W, bottom + 56 + n.height + 6, label, body + n.svg);
+}
 
-  const parts = [];
-  const arms = ['v8-mismatched', 'v7', 'v8'];
-  const armLabels = { 'v8-mismatched': 'v8-mismatched\n(Inverted)', v7: 'PathGuided v7\n(Uniform)', v8: 'v8-matched\n(Targeted)' };
-  const armColors = { 'v8-mismatched': PALETTE.mismatched, v7: PALETTE.v7, v8: PALETTE.v8 };
-
-  // Left Panel: Matched-Subset Aggregate Interaction
-  const lx = 70;
-  const ly = 96;
-  const lw = 360;
-  const lh = 290;
-  parts.push(`<text x="${lx}" y="${ly - 14}" class="panel-title">A. Matched-Subset Aggregate (Family F4)</text>`);
-  parts.push(`<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="${PALETTE.panelBg}" rx="4"/>`);
-
-  for (const pct of [0, 25, 50, 75, 100]) {
-    const gy = ly + lh - (pct / 100) * lh;
-    parts.push(`<line x1="${lx}" y1="${gy}" x2="${lx + lw}" y2="${gy}" stroke="${PALETTE.grid}" stroke-width="1"/>`);
-    parts.push(`<text x="${lx - 8}" y="${gy + 4}" text-anchor="end" class="tick">${pct}%</text>`);
-  }
-
-  const ms = f2.matched_subset || {};
-  const seriesDefs = [
-    { key: 'review_pct', label: 'LLM Review Accuracy', color: PALETTE.v8, dash: '' },
-    { key: 'clean_spec_pct', label: 'Clean Specificity', color: PALETTE.pos, dash: '5,3' },
-    { key: 'buggy_recall_pct', label: 'Buggy Recall', color: PALETTE.purple, dash: '2,2' },
-    { key: 'build_pct', label: 'Build Pass Rate', color: PALETTE.v7, dash: '' },
+export function renderNaturalExperiment(viz, id) {
+  const d = viz.natural_experiments?.[id];
+  const label = d?.a && d?.b
+    ? `Build pass rate and Review accuracy across arms: ${d.a.short} against ${d.b.short}`
+    : 'Natural experiment';
+  if (!d?.a || !d?.b) return emptyFigure(label, 'One of the two models is not present in this dataset.');
+  const lines = [
+    { card: d.a, color: C.muted, dash: '5 3', shape: 'open' },
+    { card: d.b, color: C.ink, dash: null, shape: 'filled' },
   ];
-
-  const xPos = arm => lx + (arms.indexOf(arm) + 0.5) * (lw / arms.length);
-  arms.forEach(arm => {
-    const x = xPos(arm);
-    const lines = armLabels[arm].split('\n');
-    parts.push(`<text x="${x}" y="${ly + lh + 18}" text-anchor="middle" class="row-label-bold" style="fill:${armColors[arm]}">${esc(lines[0])}</text>`);
-    parts.push(`<text x="${x}" y="${ly + lh + 32}" text-anchor="middle" class="tick">${esc(lines[1])}</text>`);
-  });
-
-  let legX = lx;
-  for (const s of seriesDefs) {
-    const pts = arms
-      .map(arm => ({ arm, x: xPos(arm), v: ms[arm]?.[s.key] }))
-      .filter(p => typeof p.v === 'number');
-    if (pts.length < 2) continue;
-    const dAttr = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${ly + lh - (p.v / 100) * lh}`).join(' ');
-    parts.push(`<path d="${dAttr}" fill="none" stroke="${s.color}" stroke-width="2.8" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''}/>`);
-    for (const p of pts) {
-      const py = ly + lh - (p.v / 100) * lh;
-      parts.push(`<circle cx="${p.x}" cy="${py}" r="5.5" fill="${s.color}" stroke="#ffffff" stroke-width="1.5"/>`);
-      parts.push(`<text x="${p.x}" y="${py - 10}" text-anchor="middle" class="val" style="fill:${s.color}">${p.v.toFixed(1)}%</text>`);
+  const metrics = [
+    { key: 'build_pct', title: 'Build pass rate (%)' },
+    { key: 'review_pct', title: 'Review accuracy (%)' },
+  ];
+  // One y-scale across every natural-experiment figure so they compare directly.
+  const vals = Object.values(viz.natural_experiments || {})
+    .flatMap(x => [x?.a, x?.b])
+    .filter(Boolean)
+    .flatMap(c => metrics.flatMap(m => ARMS.map(a => c.by_arm[a][m.key])));
+  const yd = paddedDomain(vals, { step: 10, max: 100 });
+  yd[1] = 100;
+  const top = 62;
+  const bottom = 262;
+  const sy = linScale(yd, [bottom, top]);
+  let body = '';
+  let lx = LABEL_X;
+  for (const l of lines) {
+    body += `<line x1="${lx}" y1="18" x2="${lx + 22}" y2="18" stroke="${l.color}" stroke-width="2"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}/>`;
+    body += l.shape === 'open'
+      ? `<rect x="${lx + 7}" y="14" width="8" height="8" fill="#ffffff" stroke="${l.color}" stroke-width="1.6"/>`
+      : `<circle cx="${lx + 11}" cy="18" r="4.2" fill="${l.color}"/>`;
+    const text = `${l.card.short} — ${l.card.label}`;
+    body += `<text x="${lx + 30}" y="22" class="legend">${esc(text)}</text>`;
+    lx += 30 + estimateTextWidth(text, 11.5) + 22;
+  }
+  metrics.forEach((m, i) => {
+    const px = 60 + i * 330;
+    const armX = [px + 16, px + 86, px + 156];
+    body += `<text x="${px - 46}" y="${top - 14}" class="panel">${esc(m.title)}</text>`;
+    for (const t of linearTicks(yd, 5)) {
+      const ty = f1(sy(t));
+      body += `<line x1="${px}" y1="${ty}" x2="${px + 172}" y2="${ty}" stroke="${C.grid}"/>`;
+      body += `<text x="${px - 8}" y="${f1(ty + 4)}" text-anchor="end" class="tick">${t}</text>`;
     }
-    parts.push(legendItem(legX + 6, ly + lh + 54, s.color, s.label));
-    legX += 130;
-  }
-
-  // Right Panel: Per-Model Slope Interaction
-  const rx = 500;
-  const ry = 96;
-  const rw = 445;
-  const rh = 290;
-  parts.push(`<text x="${rx}" y="${ry - 14}" class="panel-title">B. Per-Model Causal Slope (Review Accuracy)</text>`);
-  parts.push(`<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="${PALETTE.panelBg}" rx="4"/>`);
-
-  for (const pct of [0, 25, 50, 75, 100]) {
-    const gy = ry + rh - (pct / 100) * rh;
-    parts.push(`<line x1="${rx}" y1="${gy}" x2="${rx + rw}" y2="${gy}" stroke="${PALETTE.grid}" stroke-width="1"/>`);
-    parts.push(`<text x="${rx - 8}" y="${gy + 4}" text-anchor="end" class="tick">${pct}%</text>`);
-  }
-
-  const rxPos = arm => rx + 42 + arms.indexOf(arm) * ((rw - 175) / 2);
-  arms.forEach(arm => {
-    const x = rxPos(arm);
-    parts.push(`<line x1="${x}" y1="${ry}" x2="${x}" y2="${ry + rh}" stroke="${PALETTE.grid}" stroke-dasharray="3,3"/>`);
-    parts.push(`<text x="${x}" y="${ry + rh + 18}" text-anchor="middle" class="row-label-bold" style="fill:${armColors[arm]}">${esc(arm)}</text>`);
-  });
-
-  const modelColors = [PALETTE.v8, PALETTE.teal, PALETTE.purple, PALETTE.v7, PALETTE.pos, PALETTE.mismatched];
-  const pmRows = f2.per_model || [];
-  // Track label y positions to avoid collisions on the right side
-  const endLabels = [];
-  pmRows.forEach((pm, idx) => {
-    const col = modelColors[idx % modelColors.length];
-    const pts = arms
-      .map(arm => ({ arm, x: rxPos(arm), v: pm.review?.[arm] }))
-      .filter(p => typeof p.v === 'number');
-    if (!pts.length) return;
-    const dAttr = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${ry + rh - (p.v / 100) * rh}`).join(' ');
-    parts.push(`<path d="${dAttr}" fill="none" stroke="${col}" stroke-width="2.5"/>`);
-    for (const p of pts) {
-      const py = ry + rh - (p.v / 100) * rh;
-      parts.push(`<circle cx="${p.x}" cy="${py}" r="5" fill="${col}" stroke="#ffffff" stroke-width="1.5"/>`);
-    }
-    const last = pts[pts.length - 1];
-    const delta = pm.review?.delta_v8_minus_mis;
-    const text = delta == null ? pm.label : `${pm.label} (${fmtDelta(delta, 1, 'pp')})`;
-    endLabels.push({ x: last.x + 10, y: ry + rh - last.v * rh / 100 + 4, text, col });
-  });
-  endLabels.sort((a, b) => a.y - b.y);
-  let previousY = ry - 16;
-  endLabels.forEach((label, i) => {
-    const roomForRest = ry + rh - (endLabels.length - 1 - i) * 16;
-    previousY = Math.min(roomForRest, Math.max(label.y, previousY + 16));
-    parts.push(`<text x="${label.x}" y="${previousY}" class="val" style="fill:${label.col}">${esc(label.text)}</text>`);
-  });
-
-  const revDelta = f2.contrasts?.v8_vs_mismatched?.review_pp;
-  const revCi = f2.contrasts?.v8_vs_mismatched?.review_ci;
-  const summaryNote = revDelta != null
-    ? `Paired v8-matched − v8-mismatched Review Δ = ${fmtDelta(revDelta, 1, 'pp')}${revCi ? ` (95% CI [${revCi[0]} , ${revCi[1]}])` : ''}.`
-    : 'Paired causal comparison across tested negative-control models.';
-  parts.push(`<text x="24" y="${height - 10}" class="tick">${esc(summaryNote)}</text>`);
-
-  return svgDoc(
-    width,
-    height,
-    'Figure 2. Accuracy by Profile Assignment',
-    'Matched scenarios and repeats under the uniform, model-specific and permuted profiles',
-    parts.join('\n'),
-  );
-}
-
-/**
- * Fig 3: Pareto Frontier — Workhorse Score vs Cost/Accepted Build (log-$) & Median Wall Time
- */
-export function renderFig3Pareto(viz) {
-  const models = viz.fig3_cost_quality_pareto?.models || [];
-  const width = 1080;
-  const height = 500;
-  const parts = [];
-
-  parts.push(legendItem(24, 72, PALETTE.v7, 'PathGuided v7 (start)', 'open-circle'));
-  parts.push(legendItem(190, 72, PALETTE.v8, 'PathGuided v8 (end)', 'circle'));
-  parts.push(`<line x1="360" y1="72" x2="390" y2="72" stroke="${PALETTE.pos}" stroke-width="2" stroke-dasharray="5,3"/><text x="398" y="76" class="legend">v8 Pareto Frontier</text>`);
-
-  // Compute shared Y domain (Workhorse %)
-  const allWh = models.flatMap(m => [m.v7?.workhorse_pct, m.v8?.workhorse_pct]).filter(v => typeof v === 'number');
-  const yMin = Math.max(0, Math.floor((Math.min(...allWh, 40) - 8) / 10) * 10);
-  const yMax = Math.min(100, Math.ceil((Math.max(...allWh, 90) + 5) / 10) * 10);
-
-  // Panel A: Cost per Accepted Build (log10 x-axis)
-  const ax = 72;
-  const ay = 100;
-  const aw = 440;
-  const ah = 330;
-  parts.push(`<text x="${ax}" y="${ay - 12}" class="panel-title">A. Workhorse Score vs. Cost per Accepted Build (Log₁₀ USD)</text>`);
-  parts.push(`<rect x="${ax}" y="${ay}" width="${aw}" height="${ah}" fill="${PALETTE.panelBg}" rx="4"/>`);
-
-  const allCosts = models.flatMap(m => [m.v7?.cost_per_accepted_build_usd, m.v8?.cost_per_accepted_build_usd]).filter(v => typeof v === 'number' && v > 0);
-  const logMin = Math.floor(Math.log10(Math.min(...allCosts, 0.01)) * 2) / 2;
-  const logMax = Math.ceil(Math.log10(Math.max(...allCosts, 0.5)) * 2) / 2;
-  const mapCostX = v => ax + ((Math.log10(v) - logMin) / Math.max(0.5, logMax - logMin)) * aw;
-  const mapY = v => ay + ah - ((v - yMin) / Math.max(1, yMax - yMin)) * ah;
-
-  // Gridlines Y
-  for (let yv = yMin; yv <= yMax; yv += 10) {
-    const gy = mapY(yv);
-    parts.push(`<line x1="${ax}" y1="${gy}" x2="${ax + aw}" y2="${gy}" stroke="${PALETTE.grid}"/>`);
-    parts.push(`<text x="${ax - 8}" y="${gy + 4}" text-anchor="end" class="tick">${yv}%</text>`);
-  }
-  // Gridlines X (log ticks)
-  for (const tick of [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0]) {
-    const lv = Math.log10(tick);
-    if (lv < logMin - 0.01 || lv > logMax + 0.01) continue;
-    const gx = mapCostX(tick);
-    parts.push(`<line x1="${gx}" y1="${ay}" x2="${gx}" y2="${ay + ah}" stroke="${PALETTE.grid}"/>`);
-    parts.push(`<text x="${gx}" y="${ay + ah + 16}" text-anchor="middle" class="tick">${fmtUsd(tick)}</text>`);
-  }
-  parts.push(`<text x="${ax + aw / 2}" y="${ay + ah + 36}" text-anchor="middle" class="axis-label">Cost per Accepted Build (USD, published list catalog, log scale)</text>`);
-  parts.push(`<text x="18" y="${ay + ah / 2}" text-anchor="middle" transform="rotate(-90 18 ${ay + ah / 2})" class="axis-label">Composite Workhorse Score (%)</text>`);
-
-  // Cost Pareto Frontier
-  const cFront = viz.fig3_cost_quality_pareto?.cost_frontier_v8 || [];
-  if (cFront.length >= 2) {
-    const dAttr = cFront.map((p, i) => `${i === 0 ? 'M' : 'L'} ${mapCostX(p.x)} ${mapY(p.y)}`).join(' ');
-    parts.push(`<path d="${dAttr}" fill="none" stroke="${PALETTE.pos}" stroke-width="2" stroke-dasharray="5,3"/>`);
-  }
-
-  // Cost trajectory arrows + dots + labels
-  const placedA = [];
-  for (const m of models) {
-    const x7 = m.v7?.cost_per_accepted_build_usd > 0 ? mapCostX(m.v7.cost_per_accepted_build_usd) : null;
-    const y7 = m.v7?.workhorse_pct != null ? mapY(m.v7.workhorse_pct) : null;
-    const x8 = m.v8?.cost_per_accepted_build_usd > 0 ? mapCostX(m.v8.cost_per_accepted_build_usd) : null;
-    const y8 = m.v8?.workhorse_pct != null ? mapY(m.v8.workhorse_pct) : null;
-    if (x7 != null && y7 != null && x8 != null && y8 != null) {
-      parts.push(`<line x1="${x7}" y1="${y7}" x2="${x8}" y2="${y8}" stroke="${PALETTE.v8}" stroke-width="1.6" opacity="0.55"/>`);
-    }
-    if (x7 != null && y7 != null) {
-      parts.push(`<circle cx="${x7}" cy="${y7}" r="4" fill="#ffffff" stroke="${PALETTE.v7}" stroke-width="1.8"/>`);
-    }
-    if (x8 != null && y8 != null) {
-      parts.push(`<circle cx="${x8}" cy="${y8}" r="5.5" fill="${PALETTE.v8}" stroke="#ffffff" stroke-width="1.2"/>`);
-      let ly = y8 - 8;
-      for (const prev of placedA) {
-        if (Math.abs(x8 - prev.x) < 95 && Math.abs(ly - prev.y) < 13) ly = prev.y + 13;
-      }
-      placedA.push({ x: x8, y: ly });
-      const anchor = x8 > ax + aw - 90 ? 'end' : 'start';
-      const lx = anchor === 'end' ? x8 - 7 : x8 + 7;
-      parts.push(`<text x="${lx}" y="${ly}" text-anchor="${anchor}" class="tick" style="fill:${PALETTE.ink};font-weight:600">${esc(m.label)}</text>`);
-    }
-  }
-
-  // Panel B: Workhorse Score vs Median Wall Time (sec)
-  const bx = 590;
-  const by = 100;
-  const bw = 450;
-  const bh = 330;
-  parts.push(`<text x="${bx}" y="${by - 12}" class="panel-title">B. Workhorse Score vs. Median Wall Time (seconds)</text>`);
-  parts.push(`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${PALETTE.panelBg}" rx="4"/>`);
-
-  const allWalls = models.flatMap(m => [m.v7?.median_wall_sec, m.v8?.median_wall_sec]).filter(v => typeof v === 'number' && v > 0);
-  const wMax = Math.ceil((Math.max(...allWalls, 120) + 15) / 50) * 50;
-  const mapWallX = v => bx + (v / Math.max(50, wMax)) * bw;
-
-  for (let yv = yMin; yv <= yMax; yv += 10) {
-    const gy = mapY(yv);
-    parts.push(`<line x1="${bx}" y1="${gy}" x2="${bx + bw}" y2="${gy}" stroke="${PALETTE.grid}"/>`);
-    parts.push(`<text x="${bx - 8}" y="${gy + 4}" text-anchor="end" class="tick">${yv}%</text>`);
-  }
-  const wStep = wMax <= 200 ? 50 : 100;
-  for (let wv = 0; wv <= wMax; wv += wStep) {
-    const gx = mapWallX(wv);
-    parts.push(`<line x1="${gx}" y1="${by}" x2="${gx}" y2="${by + bh}" stroke="${PALETTE.grid}"/>`);
-    parts.push(`<text x="${gx}" y="${by + bh + 16}" text-anchor="middle" class="tick">${wv}s</text>`);
-  }
-  parts.push(`<text x="${bx + bw / 2}" y="${by + bh + 36}" text-anchor="middle" class="axis-label">Median Wall-Clock Latency per Task (seconds; lower is faster)</text>`);
-
-  const lFront = viz.fig3_cost_quality_pareto?.latency_frontier_v8 || [];
-  if (lFront.length >= 2) {
-    const dAttr = lFront.map((p, i) => `${i === 0 ? 'M' : 'L'} ${mapWallX(p.x)} ${mapY(p.y)}`).join(' ');
-    parts.push(`<path d="${dAttr}" fill="none" stroke="${PALETTE.pos}" stroke-width="2" stroke-dasharray="5,3"/>`);
-  }
-
-  const placedB = [];
-  for (const m of models) {
-    const x7 = m.v7?.median_wall_sec > 0 ? mapWallX(m.v7.median_wall_sec) : null;
-    const y7 = m.v7?.workhorse_pct != null ? mapY(m.v7.workhorse_pct) : null;
-    const x8 = m.v8?.median_wall_sec > 0 ? mapWallX(m.v8.median_wall_sec) : null;
-    const y8 = m.v8?.workhorse_pct != null ? mapY(m.v8.workhorse_pct) : null;
-    if (x7 != null && y7 != null && x8 != null && y8 != null) {
-      parts.push(`<line x1="${x7}" y1="${y7}" x2="${x8}" y2="${y8}" stroke="${PALETTE.v8}" stroke-width="1.6" opacity="0.55"/>`);
-    }
-    if (x7 != null && y7 != null) {
-      parts.push(`<circle cx="${x7}" cy="${y7}" r="4" fill="#ffffff" stroke="${PALETTE.v7}" stroke-width="1.8"/>`);
-    }
-    if (x8 != null && y8 != null) {
-      parts.push(`<circle cx="${x8}" cy="${y8}" r="5.5" fill="${PALETTE.v8}" stroke="#ffffff" stroke-width="1.2"/>`);
-      let ly = y8 - 8;
-      for (const prev of placedB) {
-        if (Math.abs(x8 - prev.x) < 95 && Math.abs(ly - prev.y) < 13) ly = prev.y + 13;
-      }
-      placedB.push({ x: x8, y: ly });
-      const anchor = x8 > bx + bw - 95 ? 'end' : 'start';
-      const lx = anchor === 'end' ? x8 - 7 : x8 + 7;
-      parts.push(`<text x="${lx}" y="${ly}" text-anchor="${anchor}" class="tick" style="fill:${PALETTE.ink};font-weight:600">${esc(m.label)}</text>`);
-    }
-  }
-
-  parts.push(`<text x="24" y="${height - 10}" class="tick">All models priced via unified published list catalog (Muse Ember 1.1 at $0.07/$0.35/$0.002 per MTok; zero $0.00 claims).</text>`);
-
-  return svgDoc(
-    width,
-    height,
-    'Figure 3. Cost-Quality & Latency Pareto Frontier (PathGuided v7 → v8)',
-    'Upper-left is dominant: higher Workhorse Score at lower Cost per Accepted Build and lower median wall time',
-    parts.join('\n'),
-  );
-}
-
-/**
- * Fig 4: Natural Experiments (Ember 1.0 vs 1.1 & DeepSeek Official vs Isoquant)
- */
-export function renderFig4NaturalExperiments(viz) {
-  const f4 = viz.fig4_natural_experiments || {};
-  const width = 1040;
-  const height = 470;
-  const parts = [];
-
-  function drawPairPanel({ x, y, w, h, title, modelA, modelB, colorA, colorB, metrics }) {
-    parts.push(`<text x="${x}" y="${y - 44}" class="panel-title">${esc(title)}</text>`);
-    parts.push(legendItem(x + 6, y - 24, colorA, modelA?.label || 'Model A', 'square'));
-    parts.push(legendItem(x + 225, y - 24, colorB, modelB?.label || 'Model B', 'square'));
-    parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PALETTE.panelBg}" rx="4"/>`);
-
-    for (const pct of [0, 25, 50, 75, 100]) {
-      const gy = y + h - (pct / 100) * h;
-      parts.push(`<line x1="${x}" y1="${gy}" x2="${x + w}" y2="${gy}" stroke="${PALETTE.grid}"/>`);
-      parts.push(`<text x="${x - 8}" y="${gy + 4}" text-anchor="end" class="tick">${pct}%</text>`);
-    }
-
-    const groupW = w / metrics.length;
-    const barW = Math.min(28, (groupW - 24) / 2);
-
-    metrics.forEach((met, mi) => {
-      const gx = x + mi * groupW + groupW / 2;
-      const vA = met.get(modelA);
-      const vB = met.get(modelB);
-
-      if (typeof vA === 'number') {
-        const bh = (Math.min(100, Math.max(0, vA)) / 100) * h;
-        const bx = gx - barW - 2;
-        const by = y + h - bh;
-        parts.push(`<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" fill="${colorA}" rx="2.5"/>`);
-        parts.push(`<text x="${bx + barW / 2}" y="${by - 5}" text-anchor="middle" class="val" style="fill:${colorA}">${vA.toFixed(1)}%</text>`);
-      }
-      if (typeof vB === 'number') {
-        const bh = (Math.min(100, Math.max(0, vB)) / 100) * h;
-        const bx = gx + 2;
-        const by = y + h - bh;
-        parts.push(`<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" fill="${colorB}" rx="2.5"/>`);
-        parts.push(`<text x="${bx + barW / 2}" y="${by - 5}" text-anchor="middle" class="val" style="fill:${colorB}">${vB.toFixed(1)}%</text>`);
-      }
-
-      const lines = met.label.split('\n');
-      parts.push(`<text x="${gx}" y="${y + h + 16}" text-anchor="middle" class="tick" style="fill:${PALETTE.ink};font-weight:600">${esc(lines[0])}</text>`);
-      if (lines[1]) parts.push(`<text x="${gx}" y="${y + h + 29}" text-anchor="middle" class="tick">${esc(lines[1])}</text>`);
+    ARMS.forEach((a, j) => {
+      body += `<text x="${armX[j]}" y="${bottom + 18}" text-anchor="middle" class="tick">${esc(ARM_STYLE[a].label.replace('PathGuided ', ''))}</text>`;
     });
-  }
-
-  const emberMetrics = [
-    { label: 'Build\n(v8)', get: m => m?.by_arm?.v8?.build_pct },
-    { label: 'Review\n(v8)', get: m => m?.by_arm?.v8?.review_pct },
-    { label: 'Clean Spec\n(v8)', get: m => m?.by_arm?.v8?.clean_spec_pct },
-    { label: 'Buggy Rec\n(v8)', get: m => m?.by_arm?.v8?.buggy_recall_pct },
-    { label: 'Workhorse\n(v8)', get: m => m?.by_arm?.v8?.workhorse_pct },
-  ];
-
-  drawPairPanel({
-    x: 58,
-    y: 130,
-    w: 440,
-    h: 262,
-    title: 'A. Natural Exp. #1 — Single Minor Version Bump',
-    modelA: f4.generational_ember?.baseline,
-    modelB: f4.generational_ember?.successor,
-    colorA: PALETTE.v7,
-    colorB: PALETTE.v8,
-    metrics: emberMetrics,
-  });
-
-  const dsMetrics = [
-    { label: 'Build\n(Vanilla)', get: m => m?.by_arm?.vanilla?.build_pct },
-    { label: 'Build\n(v8)', get: m => m?.by_arm?.v8?.build_pct },
-    { label: 'Review\n(Vanilla)', get: m => m?.by_arm?.vanilla?.review_pct },
-    { label: 'Review\n(v8)', get: m => m?.by_arm?.v8?.review_pct },
-    { label: 'Workhorse\n(v8)', get: m => m?.by_arm?.v8?.workhorse_pct },
-  ];
-
-  drawPairPanel({
-    x: 560,
-    y: 130,
-    w: 440,
-    h: 262,
-    title: 'B. DeepSeek by Provider',
-    modelA: f4.provider_twins_deepseek?.official,
-    modelB: f4.provider_twins_deepseek?.isoquant,
-    colorA: PALETTE.purple,
-    colorB: PALETTE.teal,
-    metrics: dsMetrics,
-  });
-
-  const dsOffWall = f4.provider_twins_deepseek?.official?.by_arm?.v8?.median_wall_sec;
-  const dsIsoWall = f4.provider_twins_deepseek?.isoquant?.by_arm?.v8?.median_wall_sec;
-  const dsOffCpa = f4.provider_twins_deepseek?.official?.by_arm?.v8?.cost_per_accepted_build_usd;
-  const dsIsoCpa = f4.provider_twins_deepseek?.isoquant?.by_arm?.v8?.cost_per_accepted_build_usd;
-  const note = `DeepSeek v8 efficiency — Official: p50 ${dsOffWall ?? '—'}s, ${fmtUsd(dsOffCpa)}/acc build vs. Isoquant: p50 ${dsIsoWall ?? '—'}s, ${fmtUsd(dsIsoCpa)}/acc build.`;
-  parts.push(`<text x="24" y="${height - 12}" class="tick">${esc(note)}</text>`);
-
-  return svgDoc(
-    width,
-    height,
-    'Figure 4. Accuracy by Model Version and Provider',
-    'Build and Review measurements for the Ember versions and DeepSeek providers',
-    parts.join('\n'),
-  );
-}
-
-/**
- * Fig 5: Review Clean Specificity vs Buggy Recall Shift Arrows (vanilla -> v7 -> v8)
- */
-export function renderFig5ReviewVectorField(viz) {
-  const models = viz.fig5_review_specificity_recall?.models || [];
-  const width = 900;
-  const height = 580;
-  const px = 84;
-  const py = 104;
-  const pw = 560;
-  const ph = 410;
-  const parts = [];
-
-  parts.push(`<defs><marker id="arrow-v8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${PALETTE.v8}"/></marker></defs>`);
-
-  parts.push(legendItem(24, 72, PALETTE.vanilla, 'Vanilla Pi', 'open-circle'));
-  parts.push(legendItem(130, 72, PALETTE.v7, 'PathGuided v7', 'square'));
-  parts.push(legendItem(260, 72, PALETTE.v8, 'PathGuided v8', 'circle'));
-  parts.push(`<rect x="395" y="66" width="14" height="12" fill="#dcfce7" stroke="#86efac"/><text x="415" y="76" class="legend">Balanced Reviewer Zone (≥75% × ≥75%)</text>`);
-
-  parts.push(`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="${PALETTE.panelBg}" rx="4"/>`);
-
-  const mapX = v => px + (Math.max(0, Math.min(100, v)) / 100) * pw;
-  const mapY = v => py + ph - (Math.max(0, Math.min(100, v)) / 100) * ph;
-
-  // Target balanced zone (>=75% x >=75%)
-  parts.push(`<rect x="${mapX(75)}" y="${mapY(100)}" width="${mapX(100) - mapX(75)}" height="${mapY(75) - mapY(100)}" fill="#dcfce7" opacity="0.55"/>`);
-  parts.push(`<text x="${mapX(87.5)}" y="${mapY(95)}" text-anchor="middle" class="tick" style="fill:#065f46;font-weight:700">Target Zone</text>`);
-
-  for (const t of [0, 25, 50, 75, 100]) {
-    const gx = mapX(t);
-    const gy = mapY(t);
-    parts.push(`<line x1="${gx}" y1="${py}" x2="${gx}" y2="${py + ph}" stroke="${PALETTE.grid}"/>`);
-    parts.push(`<line x1="${px}" y1="${gy}" x2="${px + pw}" y2="${gy}" stroke="${PALETTE.grid}"/>`);
-    parts.push(`<text x="${gx}" y="${py + ph + 16}" text-anchor="middle" class="tick">${t}%</text>`);
-    parts.push(`<text x="${px - 8}" y="${gy + 4}" text-anchor="end" class="tick">${t}%</text>`);
-  }
-
-  // Diagonal reference line
-  parts.push(`<line x1="${mapX(0)}" y1="${mapY(0)}" x2="${mapX(100)}" y2="${mapY(100)}" stroke="${PALETTE.axis}" stroke-dasharray="4,4" opacity="0.5"/>`);
-
-  parts.push(`<text x="${px + pw / 2}" y="${py + ph + 38}" text-anchor="middle" class="axis-label">Clean Specificity (% clean PRs correctly passed)</text>`);
-  parts.push(`<text x="24" y="${py + ph / 2}" text-anchor="middle" transform="rotate(-90 24 ${py + ph / 2})" class="axis-label">Buggy Recall (% defective PRs correctly caught)</text>`);
-
-  // Side table of exact v8 values (prevents cluttered plot text!)
-  const tx = px + pw + 24;
-  parts.push(`<text x="${tx}" y="${py + 8}" class="panel-title">v8 Calibration Endpoints</text>`);
-  parts.push(`<text x="${tx}" y="${py + 26}" class="tick">Model · Clean / Buggy (v7→v8)</text>`);
-
-  const biasColors = { 'over-pass': PALETTE.v8, 'over-reject': PALETTE.purple, balanced: PALETTE.teal };
-  models.forEach((m, idx) => {
-    const pVan = m.points?.vanilla;
-    const pV7 = m.points?.v7;
-    const pV8 = m.points?.v8;
-    const col = biasColors[m.bias_class] || PALETTE.v8;
-
-    const okVan = pVan?.clean_spec_pct != null && pVan?.buggy_recall_pct != null;
-    const okV7 = pV7?.clean_spec_pct != null && pV7?.buggy_recall_pct != null;
-    const okV8 = pV8?.clean_spec_pct != null && pV8?.buggy_recall_pct != null;
-
-    if (okVan && okV7) {
-      parts.push(`<line x1="${mapX(pVan.clean_spec_pct)}" y1="${mapY(pVan.buggy_recall_pct)}" x2="${mapX(pV7.clean_spec_pct)}" y2="${mapY(pV7.buggy_recall_pct)}" stroke="${PALETTE.v7}" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.65"/>`);
-    }
-    if (okV7 && okV8) {
-      parts.push(`<line x1="${mapX(pV7.clean_spec_pct)}" y1="${mapY(pV7.buggy_recall_pct)}" x2="${mapX(pV8.clean_spec_pct)}" y2="${mapY(pV8.buggy_recall_pct)}" stroke="${col}" stroke-width="2.3" marker-end="url(#arrow-v8)" opacity="0.9"/>`);
-    }
-    if (okVan) {
-      parts.push(`<circle cx="${mapX(pVan.clean_spec_pct)}" cy="${mapY(pVan.buggy_recall_pct)}" r="4" fill="#ffffff" stroke="${PALETTE.vanilla}" stroke-width="1.8"/>`);
-    }
-    if (okV7) {
-      parts.push(`<rect x="${mapX(pV7.clean_spec_pct) - 3.5}" y="${mapY(pV7.buggy_recall_pct) - 3.5}" width="7" height="7" fill="${PALETTE.v7}" rx="1.5"/>`);
-    }
-    if (okV8) {
-      const cx = mapX(pV8.clean_spec_pct);
-      const cy = mapY(pV8.buggy_recall_pct);
-      parts.push(`<circle cx="${cx}" cy="${cy}" r="6" fill="${col}" stroke="#ffffff" stroke-width="1.4"/>`);
-      parts.push(`<text x="${cx}" y="${cy + 3.2}" text-anchor="middle" style="font-size:8.5px;font-weight:700;fill:#ffffff">${idx + 1}</text>`);
-    }
-
-    // Side index row
-    const ry = py + 48 + idx * 32;
-    parts.push(`<circle cx="${tx + 8}" cy="${ry - 3}" r="7.5" fill="${col}"/>`);
-    parts.push(`<text x="${tx + 8}" y="${ry + 0.5}" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#ffffff">${idx + 1}</text>`);
-    parts.push(`<text x="${tx + 22}" y="${ry - 4}" class="row-label">${esc(m.label)}</text>`);
-    const detail = `${fmtPct(pV8?.clean_spec_pct, 0)} / ${fmtPct(pV8?.buggy_recall_pct, 0)} (v7: ${fmtPct(pV7?.clean_spec_pct, 0)}/${fmtPct(pV7?.buggy_recall_pct, 0)})`;
-    parts.push(`<text x="${tx + 22}" y="${ry + 9}" class="tick">${esc(detail)}</text>`);
-  });
-
-  parts.push(`<text x="24" y="${height - 10}" class="tick">Numbered v8 markers map to the calibration table at right. Over-pass models shift upward; over-reject models shift rightward.</text>`);
-
-  return svgDoc(
-    width,
-    height,
-    'Figure 5. Review Calibration Dynamics: Clean Specificity vs. Buggy Recall',
-    'Directional trajectories from Vanilla Pi → PathGuided v7 → PathGuided v8 across all 11 models',
-    parts.join('\n'),
-  );
-}
-
-/**
- * Fig 6: Split x Domain x Difficulty Generalization Heatmap
- */
-export function renderFig6GeneralizationHeatmap(viz) {
-  const rows = viz.fig6_generalization_difficulty?.rows || [];
-  const rowH = 30;
-  const topY = 98;
-  const width = 920;
-  const height = topY + rows.length * rowH + 46;
-  const parts = [];
-
-  const labelW = 245;
-  const cols = [
-    { key: 'vanilla_pct', label: 'Vanilla', type: 'pct' },
-    { key: 'v7_pct', label: 'v7', type: 'pct' },
-    { key: 'v8_pct', label: 'v8', type: 'pct' },
-    { key: 'delta_v7_van', label: 'Δ (v7−van)', type: 'delta' },
-    { key: 'delta_v8_v7', label: 'Δ (v8−v7)', type: 'delta' },
-    { key: 'delta_v8_van', label: 'Δ (v8−van)', type: 'delta' },
-    { key: 'n_v8', label: 'v8 n', type: 'int' },
-  ];
-  const colW = Math.floor((width - labelW - 48) / cols.length);
-
-  cols.forEach((col, ci) => {
-    const cx = labelW + 24 + ci * colW + colW / 2;
-    parts.push(`<text x="${cx}" y="${topY - 10}" text-anchor="middle" class="panel-title">${esc(col.label)}</text>`);
-  });
-
-  function pctFill(v) {
-    if (typeof v !== 'number') return '#f1f5f9';
-    // Light slate -> medium sky -> rich teal-blue
-    if (v >= 85) return '#bae6fd';
-    if (v >= 70) return '#e0f2fe';
-    if (v >= 55) return '#f1f5f9';
-    if (v >= 40) return '#fef3c7';
-    return '#fee2e2';
-  }
-
-  function deltaFill(v) {
-    if (typeof v !== 'number') return '#f8fafc';
-    if (v >= 15) return '#86efac';
-    if (v >= 5) return '#bbf7d0';
-    if (v > 0.5) return '#dcfce7';
-    if (v <= -15) return '#fca5a5';
-    if (v <= -5) return '#fecaca';
-    if (v < -0.5) return '#fee2e2';
-    return '#f8fafc';
-  }
-
-  let prevGroup = null;
-  rows.forEach((row, ri) => {
-    const ry = topY + ri * rowH;
-    if (prevGroup && row.group !== prevGroup) {
-      parts.push(`<line x1="24" y1="${ry}" x2="${width - 24}" y2="${ry}" stroke="${PALETTE.axis}" stroke-width="1.2"/>`);
-    }
-    prevGroup = row.group;
-    parts.push(`<text x="${labelW + 14}" y="${ry + 19}" text-anchor="end" class="row-label">${esc(row.label)}</text>`);
-
-    cols.forEach((col, ci) => {
-      const cx = labelW + 24 + ci * colW;
-      const val = row[col.key];
-      const bg = col.type === 'pct' ? pctFill(val) : col.type === 'delta' ? deltaFill(val) : '#f8fafc';
-      parts.push(`<rect x="${cx + 2}" y="${ry + 2}" width="${colW - 4}" height="${rowH - 4}" rx="4" fill="${bg}"/>`);
-      const text = col.type === 'pct'
-        ? fmtPct(val, 1)
-        : col.type === 'delta'
-          ? fmtDelta(val, 1, '')
-          : (val != null ? String(val) : '—');
-      const txtColor = col.type === 'delta' && typeof val === 'number'
-        ? (val >= 0.5 ? '#065f46' : val <= -0.5 ? '#991b1b' : PALETTE.muted)
-        : PALETTE.ink;
-      parts.push(`<text x="${cx + colW / 2}" y="${ry + 19}" text-anchor="middle" class="val" style="fill:${txtColor}">${esc(text)}</text>`);
-    });
-  });
-
-  parts.push(`<text x="24" y="${height - 10}" class="tick">Exposure strata (top), non-JS cross-domain holdouts (middle), and target step difficulty tiers (bottom). Deltas in percentage points.</text>`);
-
-  return svgDoc(
-    width,
-    height,
-    'Figure 6. Generalization Across Exposure Splits, Cross-Domain Holdouts & Difficulty Tiers',
-    'Dev vs. holdout JS (hist. v4.1 & strict zero-exposure), non-JS cross-domain stacks, and easy/medium/hard stratification',
-    parts.join('\n'),
-  );
-}
-
-/**
- * Fig 7: Efficiency & Serving-Layer Mechanics (2x2 grid: Wall Time, Model Calls, Cache Hit Rate, KV-Break Rate)
- */
-export function renderFig7EfficiencyMechanics(viz) {
-  const models = viz.fig7_efficiency_mechanics?.models || [];
-  const width = 1120;
-  const rowH = 24;
-  const panelH = Math.max(220, models.length * rowH + 40);
-  const height = 104 + panelH * 2 + 56;
-  const parts = [];
-
-  parts.push(legendItem(24, 72, PALETTE.vanilla, 'Vanilla Pi', 'square'));
-  parts.push(legendItem(130, 72, PALETTE.v7, 'PathGuided v7', 'square'));
-  parts.push(legendItem(260, 72, PALETTE.v8, 'PathGuided v8', 'square'));
-
-  const panels = [
-    {
-      title: 'A. Median Wall Time (seconds; lower is faster)',
-      field: 'median_wall_sec',
-      unit: 's',
-      fixedMax: null,
-      col: 0,
-      row: 0,
-    },
-    {
-      title: 'B. Mean Model Calls per Task (lower is leaner)',
-      field: 'mean_model_calls',
-      unit: '',
-      fixedMax: null,
-      col: 1,
-      row: 0,
-    },
-    {
-      title: 'C. Prompt Cache Hit Rate (% of input served from cache)',
-      field: 'cache_hit_pct',
-      unit: '%',
-      fixedMax: 100,
-      col: 0,
-      row: 1,
-    },
-    {
-      title: 'D. KV-Cache Break Rate (% cells with ≥1 cache break)',
-      field: 'kv_break_cell_rate_pct',
-      unit: '%',
-      fixedMax: 100,
-      col: 1,
-      row: 1,
-    },
-  ];
-
-  const panelW = 524;
-  const labelW = 162;
-  const barAreaW = panelW - labelW - 56;
-
-  for (const p of panels) {
-    const px = 24 + p.col * (panelW + 24);
-    const py = 104 + p.row * (panelH + 34);
-    parts.push(`<text x="${px}" y="${py - 10}" class="panel-title">${esc(p.title)}</text>`);
-    parts.push(`<rect x="${px + labelW}" y="${py}" width="${barAreaW}" height="${models.length * rowH}" fill="${PALETTE.panelBg}" rx="4"/>`);
-
-    const vals = models.flatMap(m => ['vanilla', 'v7', 'v8'].map(a => m.by_arm?.[a]?.[p.field])).filter(v => typeof v === 'number');
-    const maxV = p.fixedMax ?? Math.max(10, Math.ceil((Math.max(...vals, 10) * 1.12) / 10) * 10);
-
-    for (let t = 0; t <= 4; t += 1) {
-      const tv = (maxV * t) / 4;
-      const tx = px + labelW + (t / 4) * barAreaW;
-      parts.push(`<line x1="${tx}" y1="${py}" x2="${tx}" y2="${py + models.length * rowH}" stroke="${PALETTE.grid}"/>`);
-      parts.push(`<text x="${tx}" y="${py + models.length * rowH + 14}" text-anchor="middle" class="tick">${Math.round(tv)}${p.unit}</text>`);
-    }
-
-    models.forEach((m, mi) => {
-      const ry = py + mi * rowH;
-      parts.push(`<text x="${px + labelW - 8}" y="${ry + 16}" text-anchor="end" class="tick" style="fill:${PALETTE.ink};font-weight:500">${esc(m.label)}</text>`);
-      const armSpecs = [
-        { arm: 'vanilla', color: PALETTE.vanilla, dy: 3 },
-        { arm: 'v7', color: PALETTE.v7, dy: 9 },
-        { arm: 'v8', color: PALETTE.v8, dy: 15 },
-      ];
-      for (const as of armSpecs) {
-        const v = m.by_arm?.[as.arm]?.[p.field];
-        if (typeof v !== 'number') continue;
-        const bw = Math.max(1, (Math.min(maxV, Math.max(0, v)) / maxV) * barAreaW);
-        parts.push(`<rect x="${px + labelW}" y="${ry + as.dy}" width="${bw}" height="5" rx="1.5" fill="${as.color}"/>`);
+    const endLabels = [];
+    for (const l of lines) {
+      const pts = ARMS.map((a, j) => ({ x: armX[j], v: l.card.by_arm[a][m.key], a })).filter(q => Number.isFinite(q.v));
+      body += `<polyline points="${pts.map(q => `${q.x},${f1(sy(q.v))}`).join(' ')}" fill="none" stroke="${l.color}" stroke-width="2"${l.dash ? ` stroke-dasharray="${l.dash}"` : ''}/>`;
+      for (const q of pts) {
+        const tip = `<title>${esc(`${l.card.short} · ${ARM_STYLE[q.a].label}: ${fmtPct(q.v)}`)}</title>`;
+        body += l.shape === 'open'
+          ? `<rect x="${q.x - 4.5}" y="${f1(sy(q.v) - 4.5)}" width="9" height="9" fill="#ffffff" stroke="${l.color}" stroke-width="1.6">${tip}</rect>`
+          : `<circle cx="${q.x}" cy="${f1(sy(q.v))}" r="4.6" fill="${l.color}" stroke="#ffffff" stroke-width="1">${tip}</circle>`;
       }
-      const v8Val = m.by_arm?.v8?.[p.field];
-      if (typeof v8Val === 'number') {
-        const lbl = p.unit === '%' ? `${v8Val.toFixed(0)}%` : p.unit === 's' ? `${v8Val.toFixed(0)}s` : v8Val.toFixed(1);
-        parts.push(`<text x="${px + labelW + barAreaW + 6}" y="${ry + 16}" class="val" style="fill:${PALETTE.v8}">${esc(lbl)}</text>`);
-      }
-    });
-  }
+      const last = pts[pts.length - 1];
+      if (last) endLabels.push({ y: sy(last.v) + 4, text: `${l.card.short} ${fmtPct(last.v)}` });
+    }
+    spreadLabels(endLabels, top, bottom, 15);
+    for (const e of endLabels) body += `<text x="${armX[2] + 12}" y="${f1(e.y)}" class="val">${esc(e.text)}</text>`;
+  });
+  body += `<text x="${f1(W / 2)}" y="${bottom + 38}" text-anchor="middle" class="axis">Harness arm</text>`;
+  const effLine = lines
+    .map(l => `${l.card.short} ${fmtNum(l.card.by_arm.v8.median_wall_sec, 0)} s median wall time, ${fmtUsd(l.card.by_arm.v8.cost_per_accepted_build_usd)} per accepted build`)
+    .join('; ');
+  const nLine = lines
+    .map(l => `${l.card.short}: Build n=${ARMS.map(a => l.card.by_arm[a].build_n).join('/')}, Review n=${ARMS.map(a => l.card.by_arm[a].review_n).join('/')}`)
+    .join('; ');
+  const n = notes([`Under PathGuided v8: ${effLine}.`, `Cells per arm (Vanilla/v7/v8) — ${nLine}.`], LABEL_X, bottom + 62);
+  return svgDoc(W, bottom + 62 + n.height + 6, label, body + n.svg);
+}
 
-  parts.push(`<text x="24" y="${height - 10}" class="tick">Right-hand blue values show PathGuided v8 levels per model. Cache Hit Rate = cache_read / (input + cache_read).</text>`);
+function renderEfficiencyPair(viz, panels, label, extraNotes = []) {
+  const d = viz.efficiency;
+  if (!d?.models?.length) return emptyFigure(label, 'No efficiency data in this dataset.');
+  const entries = modelEntries(d.models, d.pooled || []);
+  const top = 66;
+  const { rows, bottom } = layoutRows(entries, top, 34);
+  let body = legendRow(
+    [
+      { arm: 'vanilla', label: 'Vanilla Pi' },
+      { arm: 'v7', label: 'PathGuided v7' },
+      { arm: 'v8', label: 'PathGuided v8' },
+    ],
+    LABEL_X,
+    22,
+  );
+  body += rowLabels(rows);
+  panels.forEach((p, i) => {
+    const value = (r, a) => r.data?.by_arm?.[a]?.[p.key];
+    const vals = rows.flatMap(r => ARMS.map(a => value(r, a)));
+    const domain = p.domain(vals);
+    body += dotPanel({ ...TWO_PANELS[i], rows, top, bottom, domain, arms: ARMS, value, title: p.title, axisLabel: p.axisLabel, fmt: p.fmt, tickFmt: p.tickFmt });
+  });
+  const n = notes(['All scored Build and Review cells. Diamonds: pooled rows.', ...extraNotes], LABEL_X, bottom + 56);
+  return svgDoc(W, bottom + 56 + n.height + 6, label, body + n.svg);
+}
 
-  return svgDoc(
-    width,
-    height,
-    'Figure 7. Harness Efficiency & Serving-Layer Mechanics Across Arms',
-    'Median wall time, model calls per task, prompt cache hit rate, and KV-cache break incidence across all 11 models',
-    parts.join('\n'),
+export function renderTurnsAndWallTime(viz) {
+  return renderEfficiencyPair(
+    viz,
+    [
+      {
+        key: 'median_wall_sec',
+        title: 'Median wall time per task',
+        axisLabel: 'Seconds (lower is faster)',
+        fmt: v => `${fmtNum(v, 0)} s`,
+        domain: vals => paddedDomain([0, ...vals], { step: 100 }),
+      },
+      {
+        key: 'mean_model_calls',
+        title: 'Mean model calls per task',
+        axisLabel: 'Calls',
+        fmt: v => fmtNum(v, 1),
+        domain: vals => paddedDomain([0, ...vals], { step: 10 }),
+      },
+    ],
+    'Median wall time and mean model calls per task, by model and arm',
+    ['Wall time: median over tasks (pooled rows: median over all of their tasks). Calls: mean over tasks.'],
   );
 }
+
+export function renderCacheBehavior(viz) {
+  return renderEfficiencyPair(
+    viz,
+    [
+      {
+        key: 'cache_hit_pct',
+        title: 'Prompt-cache hit rate',
+        axisLabel: 'Cached share of input tokens (higher is better)',
+        fmt: v => fmtPct(v),
+        tickFmt: v => `${v}%`,
+        domain: vals => [paddedDomain(vals.map(v => v - 3), { step: 10 })[0], 100],
+      },
+      {
+        key: 'kv_break_cell_rate_pct',
+        title: 'Tasks with a KV-cache break',
+        axisLabel: 'Share of tasks (lower is better)',
+        fmt: v => fmtPct(v),
+        tickFmt: v => `${v}%`,
+        domain: () => [0, 100],
+      },
+    ],
+    'Prompt-cache hit rate and share of tasks with at least one KV-cache break, by model and arm',
+    ['Hit rate: cache-read tokens / (input + cache-read tokens), averaged over tasks. Break share: tasks whose run recorded one or more KV-cache reuse breaks, among tasks where breaks were measured.'],
+  );
+}
+
+// Paper order. File names describe the figure, not its number.
+export const FIGURES = Object.freeze([
+  { file: 'harness-effects.svg', title: 'Paired change per harness step, by model', render: renderHarnessEffects },
+  { file: 'cost-quality.svg', title: 'Workhorse Score against cost per accepted build', render: renderCostQuality },
+  { file: 'negative-control.svg', title: 'Negative control: matched against permuted v8 profiles', render: renderNegativeControl },
+  { file: 'review-calibration.svg', title: 'Review calibration by model', render: renderReviewCalibration },
+  { file: 'generalization-difficulty.svg', title: 'Change by exposure split and step difficulty', render: renderGeneralization },
+  { file: 'ember-versions.svg', title: 'Natural experiment: Muse Ember 1.0 and 1.1', render: v => renderNaturalExperiment(v, 'ember_versions') },
+  { file: 'deepseek-providers.svg', title: 'Natural experiment: one DeepSeek model, two providers', render: v => renderNaturalExperiment(v, 'deepseek_providers') },
+  { file: 'turns-wall-time.svg', title: 'Wall time and model calls per task', render: renderTurnsAndWallTime },
+  { file: 'cache-behavior.svg', title: 'Prompt-cache hits and KV-cache breaks', render: renderCacheBehavior },
+]);
 
 export function renderAllFigures(vizData, outDir = null) {
-  const figures = [
-    { filename: 'fig1-three-arm-ladder.svg', title: 'Figure 1 — Three-Arm Harness Ladder', svg: renderFig1ThreeArmLadder(vizData) },
-    { filename: 'fig2-causal-mismatched.svg', title: 'Figure 2 — Causal Negative Control (Family F4)', svg: renderFig2CausalMismatched(vizData) },
-    { filename: 'fig3-cost-quality-pareto.svg', title: 'Figure 3 — Cost-Quality & Latency Pareto Frontier', svg: renderFig3Pareto(vizData) },
-    { filename: 'fig4-natural-experiments.svg', title: 'Figure 4 — Generational & Cross-Provider Natural Experiments', svg: renderFig4NaturalExperiments(vizData) },
-    { filename: 'fig5-review-specificity-recall.svg', title: 'Figure 5 — Review Calibration (Specificity vs. Recall)', svg: renderFig5ReviewVectorField(vizData) },
-    { filename: 'fig6-generalization-difficulty.svg', title: 'Figure 6 — Split × Domain × Difficulty Heatmap', svg: renderFig6GeneralizationHeatmap(vizData) },
-    { filename: 'fig7-efficiency-mechanics.svg', title: 'Figure 7 — Efficiency & Serving-Layer Mechanics', svg: renderFig7EfficiencyMechanics(vizData) },
-  ];
-
+  const figures = FIGURES.map(f => ({ filename: f.file, title: f.title, svg: f.render(vizData) }));
+  const t = vizData.totals || {};
   const html = [
     '<!DOCTYPE html>',
     '<html lang="en">',
     '<head>',
     '  <meta charset="utf-8">',
     '  <meta name="viewport" content="width=device-width, initial-scale=1">',
-    '  <title>PathGuided Workhorse Harness Study — Figures Preview</title>',
+    '  <title>Model-specific agent harness study — figures</title>',
     '  <style>',
-    `    body { margin: 0; padding: 32px 24px 64px; background: #f1f5f9; color: ${PALETTE.ink}; font-family: ${FONT}; }`,
-    '    .wrap { max-width: 1200px; margin: 0 auto; }',
-    '    header { margin-bottom: 28px; padding: 20px 24px; background: #ffffff; border-radius: 12px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); }',
-    '    header h1 { margin: 0 0 6px; font-size: 22px; }',
-    '    header p { margin: 0; color: #475569; font-size: 13px; }',
-    '    .card { background: #ffffff; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(15,23,42,0.08); overflow-x: auto; }',
-    '    .card h2 { margin: 0 0 12px; font-size: 14px; color: #475569; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }',
-    '    .card svg { display: block; max-width: 100%; height: auto; }',
+    `    body { margin: 0; padding: 24px; background: #ffffff; color: ${C.ink}; font-family: ${FONT}; }`,
+    '    main { max-width: 760px; margin: 0 auto; }',
+    '    h1 { font-size: 20px; margin: 0 0 4px; }',
+    `    p { margin: 0 0 24px; color: ${C.muted}; font-size: 13px; }`,
+    `    section { padding: 16px 0 24px; border-top: 1px solid ${C.rule}; }`,
+    '    h2 { font-size: 14px; margin: 0 0 12px; }',
+    `    h2 code { font-weight: 400; color: ${C.muted}; font-size: 12px; margin-left: 8px; }`,
+    '    svg { display: block; max-width: 100%; height: auto; }',
     '  </style>',
     '</head>',
     '<body>',
-    '  <div class="wrap">',
-    '    <header>',
-    '      <h1>Neither Cage Nor Bare Shell — Publication Figures Preview</h1>',
-    `      <p>Protocol: ${esc(vizData.protocol)} · Models: ${vizData.totals?.models_count ?? 0} · Scored cells: ${vizData.totals?.scored_cells ?? 0} · Tier-0 cells: ${vizData.totals?.tier0_cells ?? 0} · Arms: ${esc((vizData.arms || []).join(', '))}</p>`,
-    '    </header>',
-    ...figures.map(f => `    <section class="card" id="${esc(f.filename.replace('.svg', ''))}">\n      <h2>${esc(f.title)} (${esc(f.filename)})</h2>\n      ${f.svg}\n    </section>`),
-    '  </div>',
+    '<main>',
+    '  <h1>Model-specific agent harness study — figures</h1>',
+    `  <p>${esc(vizData.protocol)} · ${t.models_count ?? 0} models (${t.fleet_models_count ?? t.models_count ?? 0} in the fleet) · ${t.scored_cells ?? 0} scored cells · ${t.tier0_cells ?? 0} Tier-0 cells excluded</p>`,
+    ...figures.map((f, i) =>
+      [
+        `  <section id="${esc(f.filename.replace('.svg', ''))}">`,
+        `    <h2>Figure ${i + 1}. ${esc(f.title)}<code>${esc(f.filename)}</code></h2>`,
+        `    ${f.svg}`,
+        '  </section>',
+      ].join('\n'),
+    ),
+    '</main>',
     '</body>',
     '</html>',
   ].join('\n');
 
   if (outDir) {
     mkdirSync(resolve(outDir), { recursive: true });
-    for (const f of figures) {
-      writeFileSync(join(outDir, f.filename), `${f.svg}\n`, 'utf8');
-    }
+    for (const f of figures) writeFileSync(join(outDir, f.filename), `${f.svg}\n`, 'utf8');
     writeFileSync(join(outDir, 'figures-preview.html'), `${html}\n`, 'utf8');
   }
-
   return { figures, html };
 }
 

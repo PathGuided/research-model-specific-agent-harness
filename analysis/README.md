@@ -27,11 +27,35 @@ This directory implements the exact statistical protocol pre-registered for the 
 5. **Pricing Parity Gate:** independently recomputes `cost_usd` from raw token counts and `config/pricing-catalog.json`, enforcing `< 0.1%` drift for positive expected costs under the selected schedule.
 6. **Tier-0 & Split Quarantine Gate:** confirms `qa-suites` is excluded from LLM Review denominators and `dev`/`holdout` counts match protocol (`7/13` Build, `6/7` Review).
 7. **Zero-Leak Hygiene Gate:** scans all generated data and figure outputs for host paths, secrets/tokens, hidden grader markers, or attribution leaks.
-8. **SHA-256 Checksum & Determinism Gate:** verifies the release manifest and reproduces the published report byte for byte at the locked seed, bootstrap count and permutation count. Partial verification checks determinism across two reduced runs.
+8. **SHA-256 Checksum & Determinism Gate:** verifies the release manifest and reproduces the published report byte for byte at the locked seed, bootstrap count and permutation count. When the release includes `report-workhorses.json`, the gate also rebuilds it from the released cells of the models it lists and requires the same bytes. Partial verification checks determinism across two reduced runs.
 
-## Visualization Pipeline (`build-viz-data.mjs` & `render-figures.mjs`)
+## Figures (`build-viz-data.mjs` and `render-figures.mjs`)
 
-Builds structured JSON datasets (`viz-data.json`) and renders 7 standalone publication SVGs (`fig1-three-arm-ladder.svg` through `fig7-efficiency-mechanics.svg`) plus a self-contained `figures-preview.html` gallery.
+`build-viz-data.mjs` shapes `report.json` and `cells.jsonl` into `viz-data.json`. With `--fleet-report`, it also reads a report computed over the workhorse fleet alone (`data/report-workhorses.json`). Models missing from that report are drawn as reference models, below a rule and apart from the fleet. Pooled views then show two rows: all models, from `--report`, and the workhorse fleet, from `--fleet-report`. Exposure-split rows pool all models, as the Family F3 table does; step-difficulty rows pool the fleet. Without the option, all models form one pool.
+
+`render-figures.mjs` writes one SVG per figure and `figures-preview.html`, which shows them in paper order. Each figure answers one question, and each two-panel figure shows the same rows on both panels.
+
+| File | Question | Form |
+|---|---|---|
+| `harness-effects.svg` | What did each harness step change, per model? | Forest plot: v7 − Vanilla and v8 − v7, Build and Review, 95% intervals |
+| `cost-quality.svg` | Which models give the most quality per dollar? | Scatter, log cost; Vanilla → v8 arrows; v8 frontier |
+| `negative-control.svg` | Does matching the profile to the model matter? | Dot plot: v8 mismatched, v7, v8 per model and pooled; paired contrasts in the notes |
+| `review-calibration.svg` | How did each model's review errors move? | Small multiples: clean-PR specificity against defective-PR recall |
+| `generalization-difficulty.svg` | Do changes hold on holdout splits and hard steps? | Forest plot by stratum and difficulty, with pass rates and n |
+| `ember-versions.svg` | Does a minor model version change the harness response? | Interaction plot across arms |
+| `deepseek-providers.svg` | Does the serving provider change the harness response? | Interaction plot across arms |
+| `turns-wall-time.svg` | What do the harnesses cost in time and turns? | Dot plot: median wall time, mean model calls |
+| `cache-behavior.svg` | How do the harnesses affect prompt caching? | Dot plot: cache hit rate, share of tasks with a KV-cache break |
+
+Conventions:
+
+- **Arm colors** are the same in every figure: Vanilla Pi is a hollow gray marker, PathGuided v7 is blue `#1f6fd1`, PathGuided v8 is teal `#0f8a72` and v8 mismatched is orange `#d9480f`. The three filled colors pass an all-pairs color-vision check. A ladder step takes the color of the arm it moves to.
+- **Intervals** are the report's 95% two-level cluster-bootstrap intervals and are not adjusted for multiple comparisons. Holm-adjusted p-values stay in the tables.
+- **Model order** is the same everywhere: fleet models by Vanilla Workhorse Score, then reference models, then pooled rows (all models, then the fleet).
+- **No figure numbers or headline titles** appear inside the SVGs. The paper's captions number and describe each figure, so reordering the paper needs no re-render. Each SVG carries an accessible `<title>` and per-mark hover titles.
+- **Notes inside each figure** state the population, denominators and any omitted cells, so a figure read alone is not misleading.
+
+Appearance is checked by rendering each SVG and inspecting the image. The tests in `build-viz-data.test.mjs` cover the data shaping, including fleet and reference separation and Family F4 pairing, and they scan the rendered files for missing values, host paths and withdrawn labels.
 
 ## Usage
 
@@ -44,6 +68,17 @@ python3 -m unittest discover -s analysis -p "*_test.py" -v
 Regenerate confirmatory Markdown tables & JSON report from `data/cells.jsonl`:
 ```bash
 node analysis/analyze.mjs --cells data/cells.jsonl --json analysis/report.json
+```
+
+Build the workhorse-fleet report by analyzing the cells without the reference model, list it in the checksums, then render the figures:
+```bash
+mkdir -p figures
+grep -v '"model_key":"openai-codex/gpt-6.1-terra"' data/cells.jsonl > figures/cells-workhorses.jsonl
+node analysis/analyze.mjs --cells figures/cells-workhorses.jsonl --json data/report-workhorses.json
+(cd data && shasum -a 256 cells.jsonl report.json report-workhorses.json > checksums.sha256)
+node analysis/build-viz-data.mjs --cells data/cells.jsonl --report data/report.json \
+  --fleet-report data/report-workhorses.json --out figures/viz-data.json
+node analysis/render-figures.mjs --viz-data figures/viz-data.json --out-dir figures
 ```
 
 The public verifier reads the release cells, report, checksums and repository configuration. Pass `--public-only` to verify these artifacts. Full provenance verification at compilation time also requires the compiler's external audit ledger. The public results omit source run IDs.

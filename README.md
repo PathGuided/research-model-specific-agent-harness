@@ -76,9 +76,9 @@ To maximize scientific verifiability and practitioner reuse **without leaking be
 │   ├── stats.test.mjs
 │   ├── verify_independent.py # Pure-Python 8-gate fail-closed cross-verifier (zero shared code)
 │   ├── verify_independent_test.py
-│   ├── build-viz-data.mjs    # Structured JSON chart datasets for all 7 publication figures
+│   ├── build-viz-data.mjs    # Shapes report.json into the figure dataset (viz-data.json)
 │   ├── build-viz-data.test.mjs
-│   └── render-figures.mjs    # Standalone SVG + self-contained HTML gallery renderer
+│   └── render-figures.mjs    # One SVG per paper figure, plus figures-preview.html
 └── data/                     # Public release schemas (populated with confirmatory 3-arm records post-run)
     ├── README.md
     ├── schemas/
@@ -96,10 +96,12 @@ node --test harness/model-profiles.test.mjs analysis/stats.test.mjs scripts/comp
 python3 -m unittest discover -s analysis -p "*_test.py" -v
 ```
 
-The confirmatory cell release is pending. Once `data/cells.jsonl`, `data/report.json` and `data/checksums.sha256` are published, these commands render the seven figures and verify the public artifacts from the repository root.
+The confirmatory cell release is pending. Once `data/cells.jsonl`, `data/report.json`, `data/report-workhorses.json` and `data/checksums.sha256` are published, these commands render the figures and verify the public artifacts from the repository root. `report.json` analyzes all 11 pre-registered models. `report-workhorses.json` analyzes the 10 workhorse models without the reference model, the post-hoc split the paper reports beside it; the verifier rebuilds it from the released cells.
 
 ```bash
-node analysis/build-viz-data.mjs --cells data/cells.jsonl --report data/report.json --out figures/viz-data.json
+mkdir -p figures
+node analysis/build-viz-data.mjs --cells data/cells.jsonl --report data/report.json \
+  --fleet-report data/report-workhorses.json --out figures/viz-data.json
 node analysis/render-figures.mjs --viz-data figures/viz-data.json --out-dir figures
 python3 analysis/verify_independent.py --data-dir data --public-only --scan-dir figures
 ```
@@ -115,7 +117,7 @@ See [LICENSE](./LICENSE) for full terms.
 
 ## Citation
 
-If you use the model-profile reference harness, pre-registered protocol, or statistical pipeline, please cite the Zenodo archive (original `v0.1-preregistration` DOI; `v0.2-preregistration` successor archive pending tag minting):
+If you use the model-profile reference harness, pre-registered protocol, or statistical pipeline, please cite the Zenodo archive. The `v0.1-preregistration` record is [10.5281/zenodo.24994648](https://doi.org/10.5281/zenodo.24994648); the amended `v0.2-preregistration` record is [10.5281/zenodo.25079003](https://doi.org/10.5281/zenodo.25079003).
 
 ```bibtex
 @misc{mahoney2026workhorse_harness_prereg,
