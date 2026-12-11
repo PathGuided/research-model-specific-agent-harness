@@ -1,0 +1,321 @@
+{
+  "providers": {
+    "isoquant": {
+      "name": "Isoquant",
+      "baseUrl": "https://api.isoquant.ai/v1",
+      "api": "openai-completions",
+      "apiKey": "$ISOQUANT_API_KEY",
+      "headers": {
+        "Isoquant-ZDR": "required"
+      },
+      "compat": {
+        "supportsStore": false,
+        "supportsLongCacheRetention": false
+      },
+      "models": [
+        {
+          "id": "deepseek-v4.1-flash-1017-fast",
+          "name": "DeepSeek V4.1 Flash 1017 Fast (Isoquant)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.035,
+            "output": 0.37,
+            "cacheRead": 0.005,
+            "cacheWrite": 0
+          },
+          "contextWindow": 1048576,
+          "maxTokens": 384000,
+          "compat": {
+            "supportsDeveloperRole": false,
+            "supportsStrictMode": true
+          }
+        },
+        {
+          "id": "glm-5.3-flash",
+          "name": "GLM-5.3-Flash (Isoquant)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.07,
+            "output": 0.15,
+            "cacheRead": 0.025,
+            "cacheWrite": 0
+          },
+          "contextWindow": 1048576,
+          "maxTokens": 384000,
+          "compat": {
+            "supportsStrictMode": true
+          }
+        }
+      ]
+    },
+    "openrouter-muse-google-vertex": {
+      "name": "OpenRouter (Muse Ember Google Vertex Global pinned)",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "api": "openai-completions",
+      "apiKey": "$OPENROUTER_API_KEY",
+      "models": [
+        {
+          "id": "meta/muse-ember",
+          "name": "Meta Muse Ember (Google Vertex Global)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": "minimal",
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0.5,
+            "cacheRead": 0.004,
+            "cacheWrite": 0.125
+          },
+          "contextWindow": 1048576,
+          "maxTokens": 943718,
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "openrouter",
+            "supportsStrictMode": true,
+            "sendSessionAffinityHeaders": true,
+            "requiresReasoningContentOnAssistantMessages": true,
+            "openRouterRouting": {
+              "only": [
+                "google-vertex/global"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        }
+      ]
+    },
+    "openrouter-meta": {
+      "name": "OpenRouter (Meta pinned)",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "api": "openai-completions",
+      "apiKey": "$OPENROUTER_API_KEY",
+      "models": [
+        {
+          "id": "meta/muse-ember-1.1:free",
+          "name": "Meta Muse Ember 1.1 (Meta, free)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": "minimal",
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "inputLimits": {
+            "images": {
+              "resize": {
+                "maxWidth": 2000,
+                "maxHeight": 2000,
+                "maxBytes": 4718592,
+                "jpegQuality": 80
+              }
+            }
+          },
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 1048576,
+          "maxTokens": 943718,
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "openrouter",
+            "supportsStrictMode": true,
+            "sendSessionAffinityHeaders": true,
+            "openRouterRouting": {
+              "only": [
+                "meta"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        }
+      ]
+    },
+    "openrouter-fireworks": {
+      "name": "OpenRouter (Fireworks pinned)",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "api": "openai-completions",
+      "apiKey": "$OPENROUTER_API_KEY",
+      "models": [
+        {
+          "id": "tencent/hy4-flash",
+          "name": "Tencent: Hy4 flash (Fireworks)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": null
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "inputLimits": {
+            "images": {
+              "resize": {
+                "maxWidth": 2000,
+                "maxHeight": 2000,
+                "maxBytes": 4718592,
+                "jpegQuality": 80
+              }
+            }
+          },
+          "cost": {
+            "input": 0.07,
+            "output": 0.281,
+            "cacheRead": 0.003,
+            "cacheWrite": 0
+          },
+          "contextWindow": 524288,
+          "maxTokens": 65536,
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "openrouter",
+            "supportsStrictMode": true,
+            "sendSessionAffinityHeaders": true,
+            "openRouterRouting": {
+              "only": [
+                "fireworks"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        }
+      ]
+    },
+    "openrouter-alibaba": {
+      "name": "OpenRouter (Alibaba pinned)",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "api": "openai-completions",
+      "apiKey": "$OPENROUTER_API_KEY",
+      "models": [
+        {
+          "id": "qwen/qwen4-35b-a3b",
+          "name": "Qwen4 35B A3B (Alibaba)",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": "none",
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": null
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.06,
+            "output": 0.36,
+            "cacheRead": 0.003,
+            "cacheWrite": 0.075
+          },
+          "contextWindow": 1000000,
+          "maxTokens": 131072,
+          "compat": {
+            "supportsDeveloperRole": false,
+            "thinkingFormat": "openrouter",
+            "supportsStrictMode": true,
+            "sendSessionAffinityHeaders": true,
+            "openRouterRouting": {
+              "only": [
+                "alibaba"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        }
+      ]
+    },
+    "subq": {
+      "name": "SubQ",
+      "baseUrl": "https://api.subq.ai/v1",
+      "api": "openai-responses",
+      "apiKey": "$SUBQ_API_KEY",
+      "models": [
+        {
+          "id": "subq-savant-1.4",
+          "name": "SubQ Savant 1.4",
+          "reasoning": true,
+          "input": [
+            "text"
+          ],
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": "low",
+            "low": "low",
+            "medium": "high",
+            "high": "high",
+            "xhigh": "max",
+            "max": "max"
+          },
+          "cost": {
+            "input": 0.1,
+            "output": 0.5,
+            "cacheRead": 0.01,
+            "cacheWrite": 0
+          },
+          "contextWindow": 4000000,
+          "maxTokens": 128000,
+          "compat": {
+            "supportsMidConvoSystemMessages": false,
+            "promptCacheKeyMode": "disabled",
+            "supportsLongCacheRetention": false
+          }
+        }
+      ]
+    }
+  }
+}

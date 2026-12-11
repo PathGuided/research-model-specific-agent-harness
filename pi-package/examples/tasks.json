@@ -1,0 +1,16 @@
+{
+  "tasks": [
+    {
+      "name": "slugify",
+      "repo": "slugify",
+      "prompt": "Implement slugify in src/slug.mjs: lowercase the title, keep letters and digits, join words with single hyphens, no leading or trailing hyphens, and throw a TypeError for a non-string. Make the tests pass, and run them before you finish.",
+      "check": "node --test \"$AB_TASK_DIR/checks/slugify.check.mjs\""
+    },
+    {
+      "name": "cart-total",
+      "repo": "cart-total",
+      "prompt": "Fix cartTotal in this project. Tax must be charged on the discounted price: spread the discount over the items in proportion to their price before computing each item's tax. Per-item tax must round half up to the nearest cent instead of rounding down. A negative quantity must throw a RangeError. Keep amounts in integer cents. Add tests for these rules and run the test suite before you finish.",
+      "check": "node --test \"$AB_TASK_DIR/checks/cart-total.check.mjs\""
+    }
+  ]
+}

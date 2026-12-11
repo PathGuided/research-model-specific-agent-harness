@@ -1,0 +1,165 @@
+{
+  "version": 2,
+  "spec": "spec.md",
+  "context": {
+    "path": "context.md"
+  },
+  "posture": {
+    "risk": "medium",
+    "rationale": "Protocol authentication, pipe isolation, parser safety, lossless pipe draining, and process-group reaping directly affect sandbox isolation and tool reliability.",
+    "changeTypes": [
+      "protocol",
+      "systems",
+      "security"
+    ],
+    "boundaries": [
+      "host-to-worker binary framing",
+      "worker-to-child process group and pipes",
+      "filesystem I/O concurrency"
+    ],
+    "impacts": [
+      "in-container command execution and file tool calls"
+    ],
+    "reversibility": "easy",
+    "uncertainty": "low",
+    "requiredLayers": [
+      "parser unit tests",
+      "black-box binary protocol integration tests"
+    ],
+    "independence": [
+      "black-box tests driving the compiled sandbox-worker binary over pipes"
+    ],
+    "environments": [
+      "isolated local Rust toolchain, offline build, zero external crates"
+    ],
+    "qaMode": "automated"
+  },
+  "claims": [
+    {
+      "id": "CL-1",
+      "phase": "merge",
+      "statement": "Init-nonce handshake authenticates every outbound frame and isolates protocol pipes from children",
+      "requirements": [
+        "AC-1"
+      ],
+      "failureHypotheses": [
+        "FH-1"
+      ],
+      "gates": [
+        "EV-1"
+      ]
+    },
+    {
+      "id": "CL-2",
+      "phase": "merge",
+      "statement": "Malformed JSON frames recover without killing in-flight children, and parser bounds depth and decodes lone surrogates",
+      "requirements": [
+        "AC-2"
+      ],
+      "failureHypotheses": [
+        "FH-2"
+      ],
+      "gates": [
+        "EV-1"
+      ]
+    },
+    {
+      "id": "CL-3",
+      "phase": "merge",
+      "statement": "Child output drains losslessly before proc.exit and process groups are reaped including lingering and TERM-ignoring descendants",
+      "requirements": [
+        "AC-3"
+      ],
+      "failureHypotheses": [
+        "FH-3"
+      ],
+      "gates": [
+        "EV-1"
+      ]
+    },
+    {
+      "id": "CL-4",
+      "phase": "merge",
+      "statement": "Filesystem ops run off the reader thread and non-streaming fs.read enforces the 1 MiB cap",
+      "requirements": [
+        "AC-4"
+      ],
+      "failureHypotheses": [
+        "FH-4"
+      ],
+      "gates": [
+        "EV-1"
+      ]
+    }
+  ],
+  "failureHypotheses": [
+    {
+      "id": "FH-1",
+      "statement": "Pre-init frames are answered, duplicate init succeeds, nonce is omitted, or children inherit fds 0/1 protocol pipes",
+      "claims": [
+        "CL-1"
+      ],
+      "gates": [
+        "EV-1"
+      ]
+    },
+    {
+      "id": "FH-2",
+      "statement": "A malformed header crashes the worker and kills running children, depth 65+ overflows stack, or lone surrogates fail parsing",
+      "claims": [
+        "CL-2"
+      ],
+      "gates": [
+        "EV-1"
+      ]
+    },
+    {
+      "id": "FH-3",
+      "statement": "Fast-exiting child output is truncated or ordered after proc.exit, leaked descendants hang proc.exit, or lingering/TERM-ignoring descendants survive",
+      "claims": [
+        "CL-3"
+      ],
+      "gates": [
+        "EV-1"
+      ]
+    },
+    {
+      "id": "FH-4",
+      "statement": "A blocking FIFO fs.read stalls ping/proc.kill, or a >1 MiB non-streaming fs.read succeeds instead of returning EFBIG",
+      "claims": [
+        "CL-4"
+      ],
+      "gates": [
+        "EV-1"
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "id": "EV-1",
+      "phase": "merge",
+      "required": true,
+      "kind": "integration-test",
+      "description": "Compile with warnings denied and run offline unit and black-box protocol tests",
+      "claims": [
+        "CL-1",
+        "CL-2",
+        "CL-3",
+        "CL-4"
+      ],
+      "rejects": [
+        "FH-1",
+        "FH-2",
+        "FH-3",
+        "FH-4"
+      ],
+      "ownerStep": 1,
+      "command": "PATH=\"$HOME/.cargo/bin:$PATH\" RUSTFLAGS=\"-D warnings\" cargo test --offline",
+      "artifact": "sandbox-worker:src/main.rs",
+      "environment": "isolated local Rust toolchain, offline build",
+      "effects": "Compiles into target/ and spawns short-lived test child processes in temp dirs.",
+      "authorization": "isolated local execution",
+      "independence": "Black-box tests over binary stdin/stdout pipes"
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "source": "Generated from harness/model-profiles.mjs (study commit 840684a80, v8 arm) by scripts/build-profiles.mjs. Do not edit by hand.",
+  "profiles": {
+    "deepseek/deepseek-flash": {
+      "label": "DeepSeek V4.1 Flash (DeepSeek official API)",
+      "build": {
+        "thinking": "high",
+        "suppressConciseReasoning": true,
+        "readWidener": null,
+        "turn1Inventory": true,
+        "shellPatchGuard": true,
+        "serialLookupStop": true,
+        "missingPathGuard": true,
+        "editAnchorGuard": true,
+        "seededBatchedTurn1": true,
+        "compactPrehydrate": false,
+        "budgetDriftNudge": false,
+        "realProducerGuard": true,
+        "noSuccessorRefusal": false
+      },
+      "review": {
+        "thinking": null,
+        "ownRecord": null,
+        "demotedFindingIntercept": true,
+        "evidenceOnlyChallenge": "trace-production",
+        "runOrRetract": false
+      }
+    },
+    "github-copilot/mai-code-2-flash": {
+      "label": "MAI Code 2 Flash (GitHub Copilot)",
+      "build": {
+        "thinking": null,
+        "suppressConciseReasoning": false,
+        "readWidener": null,
+        "turn1Inventory": true,
+        "shellPatchGuard": false,
+        "serialLookupStop": false,
+        "missingPathGuard": true,
+        "editAnchorGuard": true,
+        "seededBatchedTurn1": true,
+        "compactPrehydrate": false,
+        "budgetDriftNudge": false,
+        "realProducerGuard": true,
+        "noSuccessorRefusal": false
+      },
+      "review": {
+        "thinking": null,
+        "ownRecord": "over-reject",
+        "demotedFindingIntercept": false,
+        "evidenceOnlyChallenge": "over-reject",
+        "runOrRetract": false
+      }
+    },
+    "isoquant/deepseek-v4.1-flash-1017-fast": {
+      "label": "DeepSeek V4.1 Flash (Isoquant)",
+      "build": {
+        "thinking": "high",
+        "suppressConciseReasoning": true,
+        "readWidener": null,
+        "turn1Inventory": true,
+        "shellPatchGuard": true,
+        "serialLookupStop": true,
+        "missingPathGuard": true,
+        "editAnchorGuard": true,
+        "seededBatchedTurn1": true,
+        "compactPrehydrate": false,
+        "budgetDriftNudge": false,
+        "realProducerGuard": true,
+        "noSuccessorRefusal": false
+      },
+      "review": {
+        "thinking": null,
+        "ownRecord": null,
+        "demotedFindingIntercept": true,
+        "evidenceOnlyChallenge": "trace-production",
+        "runOrRetract": false
+      }
+    },
+    "isoquant/glm-5.3-flash": {
+      "label": "GLM-5.3 Flash (Isoquant)",
+      "build": {
+        "thinking": null,
+        "suppressConciseReasoning": false,
+        "readWidener": null,
+        "turn1Inventory": false,
+        "shellPatchGuard": false,
+        "serialLookupStop": false,
+        "missingPathGuard": true,
+        "editAnchorGuard": true,
+        "seededBatchedTurn1": false,
+        "compactPrehydrate": false,
+        "budgetDriftNudge": false,
+        "realProducerGuard": true,
+        "noSuccessorRefusal": false
+      },
+      "review": {
+        "thinking": null,
+        "ownRecord": "over-pass",
+        "demotedFindingIntercept": true,
+        "evidenceOnlyChallenge": null,
+        "runOrRetract": false
+      }
+    },
+    "openai-codex/gpt-6-luna": {
+      "label": "GPT-6 Luna (OpenAI Codex)",
+      "build": {
+        "thinking": "high",
+        "suppressConciseReasoning": false,
+        "readWidener": null,
+        "turn1Inventory": false,
+        "shellPatchGuard": false,
+        "serialLookupStop": false,
+        "missingPathGuard": false,
+        "editAnchorGuard": false,
+        "seededBatchedTurn1": false,
+        "compactPrehydrate": false,
+        "budgetDriftNudge": true,
+        "realProducerGuard": false,
+        "noSuccessorRefusal": false
+      },
+      "review": {
+        "thinking": null,
+        "ownRecord": "over-reject",
+        "demotedFindingIntercept": false,
+        "evidenceOnlyChallenge": "over-reject",
+        "runOrRetract": false
+      }
+    },
+    "openai-codex/gpt-6.1-terra": {
+      "label": "GPT-6.1 Terra (OpenAI Codex)",
+      "build": {
+        "thinking": null,
+        "suppressConciseReasoning": false,
+        "readWidener": null,
+        "turn1Inventory": false,
+        "shellPatchGuard": false,
+        "serialLookupStop": false,
+        "missingPathGuard": false,
+        "editAnchorGuard": false,
+        "seededBatchedTurn1": false,
+        "compactPrehydrate": false,
+        "budgetDriftNudge": false,
+        "realProducerGuard": false,
+        "noSuccessorRefusal": true
+      },
+      "review": {
+        "thinking": null,
+        "ownRecord": null,
+        "demotedFindingIntercept": false,
+        "evidenceOnlyChallenge": null,
+        "runOrRetract": true
+      }
+    },
+    "openrouter-alibaba/qwen/qwen4-35b-a3b": {
+      "label": "Qwen4 35B A3B (OpenRouter → Alibaba)",
+      "build": {
+        "thinking": null,
+        "suppressConciseReasoning": false,
+        "readWidener": null,
+        "turn1Inventory": false,
+        "shellPatchGuard": false,
+        "serialLookupStop": false,
+        "missingPathGuard": false,
+        "editAnchorGuard": false,
+        "seededBatchedTurn1": false,
+        "compactPrehydrate": false,
+        "budgetDriftNudge": false,
+        "realProducerGuard": false,
+        "noSuccessorRefusal": false
+      },
+      "review": {
+        "thinking": null,
+        "ownRecord": "over-pass",
+        "demotedFindingIntercept": true,
+        "evidenceOnlyChallenge": null,
+        "runOrRetract": false
+      }
+    },
+    "openrouter-fireworks/tencent/hy4-flash": {
+      "label": "HY4 Flash (OpenRouter → Fireworks)",
+      "build": {
+        "thinking": "high",
+        "suppressConciseReasoning": false,
+        "readWidener": null,
+        "turn1Inventory": false,
+        "shellPatchGuard": false,
+        "serialLookupStop": true,
+        "missingPathGuard": true,
+        "editAnchorGuard": true,
+        "seededBatchedTurn1": false,
+        "compactPrehydrate": false,
+        "budgetDriftNudge": false,
+        "realProducerGuard": true,
+        "noSuccessorRefusal": false
+      },
+      "review": {
+        "thinking": "high",
+        "ownRecord": "over-pass",
+        "demotedFindingIntercept": true,
+        "evidenceOnlyChallenge": null,
+        "runOrRetract": false
+      }
+    },
+    "openrouter-meta/meta/muse-ember-1.1:free": {
+      "label": "Muse Ember 1.1 (OpenRouter → Meta)",
+      "build": {
+        "thinking": null,
+        "suppressConciseReasoning": false,
+        "readWidener": null,
+        "turn1Inventory": false,
+        "shellPatchGuard": true,
+        "serialLookupStop": false,
+        "missingPathGuard": true,
+        "editAnchorGuard": true,
+        "seededBatchedTurn1": false,
+        "compactPrehydrate": false,
+        "budgetDriftNudge": false,
+        "realProducerGuard": true,
+        "noSuccessorRefusal": false
+      },
+      "review": {
+        "thinking": null,
+        "ownRecord": "over-pass",
+        "demotedFindingIntercept": true,
+        "evidenceOnlyChallenge": null,
+        "runOrRetract": false
+      }
+    },
+    "openrouter-muse-google-vertex/meta/muse-ember": {
+      "label": "Muse Ember 1.0 (OpenRouter → Google Vertex)",
+      "build": {
+        "thinking": null,
+        "suppressConciseReasoning": false,
+        "readWidener": null,
+        "turn1Inventory": false,
+        "shellPatchGuard": true,
+        "serialLookupStop": false,
+        "missingPathGuard": true,
+        "editAnchorGuard": true,
+        "seededBatchedTurn1": false,
+        "compactPrehydrate": false,
+        "budgetDriftNudge": false,
+        "realProducerGuard": true,
+        "noSuccessorRefusal": false
+      },
+      "review": {
+        "thinking": null,
+        "ownRecord": "over-pass",
+        "demotedFindingIntercept": true,
+        "evidenceOnlyChallenge": null,
+        "runOrRetract": false
+      }
+    },
+    "subq/subq-savant-1.4": {
+      "label": "SubQ Savant 1.4 (SubQ)",
+      "build": {
+        "thinking": null,
+        "suppressConciseReasoning": false,
+        "readWidener": {
+          "maxFileLines": 1500,
+          "narrowLimit": 600,
+          "minNarrowReads": 1
+        },
+        "turn1Inventory": false,
+        "shellPatchGuard": false,
+        "serialLookupStop": false,
+        "missingPathGuard": false,
+        "editAnchorGuard": false,
+        "seededBatchedTurn1": true,
+        "compactPrehydrate": true,
+        "budgetDriftNudge": false,
+        "realProducerGuard": true,
+        "noSuccessorRefusal": false
+      },
+      "review": {
+        "thinking": null,
+        "ownRecord": null,
+        "demotedFindingIntercept": true,
+        "evidenceOnlyChallenge": null,
+        "runOrRetract": false
+      }
+    }
+  }
+}
