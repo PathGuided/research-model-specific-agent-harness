@@ -1,13 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/PathGuided/research-model-specific-agent-harness/data/schemas/structural-trace.schema.json",
-  "title": "Redacted Structural Event Trace (v1)",
-  "description": "Per-turn structural telemetry for one cell with zero proprietary source code, diffs, file paths, or prompts. Enables independent verification of turn counts, tool histograms, prefix-cache hit rates, compaction bursts, and L4/L5/L6 triggers.",
+  "title": "Redacted Structural Event Trace (v2, backwards-compatible with v1)",
+  "description": "Per-turn structural telemetry for one cell with zero proprietary source code, diffs, file paths, or prompts. Enables independent verification of turn counts, tool histograms, prefix-cache hit rates, compaction bursts, base completion gates, and v8 intervention triggers.",
   "type": "object",
   "required": ["cell_id", "arm", "model_key", "role", "events"],
   "properties": {
     "cell_id": { "type": "string" },
-    "arm": { "type": "string", "enum": ["v5", "v6"] },
+    "arm": { "type": "string", "enum": ["vanilla", "v7", "v8", "v8-mismatched", "v5", "v6"] },
+    "harness_mode": { "type": "string", "enum": ["vanilla", "pathguided"] },
     "model_key": { "type": "string" },
     "role": { "type": "string", "enum": ["build", "review"] },
     "events": {
@@ -29,6 +30,10 @@
           "compacted_before_turn": { "type": "boolean" },
           "l4_widened_count": { "type": "integer", "minimum": 0 },
           "l5_challenge_triggered": { "type": "boolean" },
+          "v8_intervention_triggers": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
           "tools": {
             "type": "array",
             "items": {

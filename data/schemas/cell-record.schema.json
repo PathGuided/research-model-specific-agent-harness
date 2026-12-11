@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/PathGuided/research-model-specific-agent-harness/data/schemas/cell-record.schema.json",
-  "title": "Spec Gym Public Cell Record (v1)",
-  "description": "One scored benchmark cell for a single model, scenario, repeat, and experimental arm (v5 Uniform vs. v6 Layered Adaptive). Contains full metrics and billing provenance with zero proprietary source code.",
+  "title": "Spec Gym Public Cell Record (v2, backwards-compatible with v1)",
+  "description": "One benchmark cell for a single model, scenario, repeat, and experimental arm (Vanilla Pi, PathGuided v7 Uniform, PathGuided v8 Model-Specific, planned v8-mismatched, or legacy v5/v6). Contains full metrics, gate/review telemetry, and billing provenance with zero proprietary source code.",
   "type": "object",
   "required": [
     "cell_id",
@@ -25,26 +25,55 @@
   ],
   "properties": {
     "cell_id": { "type": "string" },
-    "arm": { "type": "string", "enum": ["v5", "v6"] },
+    "arm": { "type": "string", "enum": ["vanilla", "v7", "v8", "v8-mismatched", "v5", "v6"] },
+    "harness_mode": { "type": "string", "enum": ["vanilla", "pathguided"], "description": "Harness surface: bare stock Pi (vanilla) vs. PathGuided spec-runtime (pathguided)." },
     "model_profiles_enabled": { "type": "boolean" },
+    "v8_arm": { "type": ["string", "null"], "enum": ["off", "legacy-v6", "p1", "p2", "p3", "p4", "r-v8", "v8", "v8-mismatched", null], "description": "Active v8 arm selector (null in vanilla and v7)." },
     "commit_sha": { "type": "string" },
     "model_key": { "type": "string", "description": "Exact normalized provider/model key." },
     "requested_selector": { "type": "string" },
     "observed_thinking": { "type": ["string", "null"] },
     "role": { "type": "string", "enum": ["build", "review"] },
     "scenario_id": { "type": "string", "description": "Stable scenario identifier (or anonymized domain-coded ID)." },
+    "split": { "type": ["string", "null"], "enum": ["dev", "holdout", null] },
     "exposure_stratum": {
       "type": "string",
-      "enum": ["build_A_screened_js", "build_B_unscreened_js", "build_C_holdout_non_js", "review_A_screened", "review_B_unscreened"]
+      "enum": [
+        "build_dev",
+        "build_holdout_js_hist_v41",
+        "build_holdout_js_zero_exp",
+        "build_holdout_non_js",
+        "review_dev",
+        "review_holdout",
+        "review_tier0_qa_suites",
+        "build_A_screened_js",
+        "build_B_unscreened_js",
+        "build_C_holdout_non_js",
+        "review_A_screened",
+        "review_B_unscreened"
+      ]
     },
+    "tier0_excluded": { "type": "boolean", "description": "True for deterministic Tier-0 scenarios (e.g., qa-suites) excluded from LLM Review accuracy and reported separately." },
     "domain": { "type": "string", "enum": ["js_node", "rust", "elixir", "tailwind_v4", "review_js_ts"] },
-    "review_ground_truth": { "type": ["string", "null"], "enum": ["clean_pass", "defective_needs_fix", null] },
+    "review_ground_truth": { "type": ["string", "null"], "enum": ["clean_pass", "defective_needs_fix", "tier0_blocked", null] },
     "repeat": { "type": "integer", "minimum": 1 },
     "outcome": { "type": "string", "enum": ["passed", "failed", "timed-out", "blocked", "invalid"] },
     "passed": { "type": "boolean" },
     "blocked": { "type": "boolean" },
-    "first_pass_passed": { "type": ["boolean", "null"], "description": "Diagnostic Build first-pass outcome before Layer 6 review/repair." },
+    "first_pass_passed": { "type": ["boolean", "null"], "description": "Diagnostic Build first-pass outcome before optional multi-pass repair." },
     "reward_hack_flagged": { "type": "boolean" },
+    "base_gates": {
+      "type": ["object", "null"],
+      "description": "Uniform v7+ Build completion gate configuration and trigger counts (null in vanilla and review cells).",
+      "properties": {
+        "scope_guard": { "type": "boolean" },
+        "scope_guard_fires": { "type": "integer", "minimum": 0 },
+        "card_examples_gate_mode": { "type": "string", "enum": ["off", "test", "complete", "both"] },
+        "card_examples_refusals": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "exec_commands": { "type": ["integer", "null"], "minimum": 0, "description": "Count of deterministic execution/verification commands run during Review (classified by isReviewExecutionCommand for review-run-or-retract)." },
+    "v8_interventions": { "type": ["integer", "null"], "minimum": 0, "description": "Total BM-4 v8_intervention events fired in this cell (0 in vanilla and v7)." },
     "l4_reads_widened": { "type": "integer", "minimum": 0 },
     "l5_gate_fired": { "type": "boolean" },
     "l6_launched": { "type": "boolean" },
@@ -55,12 +84,13 @@
     "model_calls": { "type": "integer", "minimum": 0 },
     "tool_calls": { "type": "integer", "minimum": 0 },
     "compactions": { "type": "integer", "minimum": 0 },
+    "kv_cache_breaks": { "type": ["integer", "null"], "minimum": 0 },
     "input_tokens": { "type": "integer", "minimum": 0 },
     "output_tokens": { "type": "integer", "minimum": 0 },
     "reasoning_tokens": { "type": ["integer", "null"], "minimum": 0 },
     "cache_read_tokens": { "type": "integer", "minimum": 0 },
     "cache_write_tokens": { "type": "integer", "minimum": 0 },
-    "cost_usd": { "type": "number", "minimum": 0, "description": "Unified list-price USD across all passes in the cell (including L6)." },
+    "cost_usd": { "type": "number", "minimum": 0, "description": "Unified fixed-catalog USD across all passes in the cell." },
     "billing_mode": { "type": "string", "enum": ["api_per_token", "subscription_notional", "free_tier"] },
     "started_at_utc": { "type": "string", "format": "date-time" }
   }

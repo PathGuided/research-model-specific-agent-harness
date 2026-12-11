@@ -1,25 +1,28 @@
-# Neither Cage Nor Bare Shell: Layered, Model-Specific Agent Harnesses for Workhorse Software Engineering
+# Neither Cage Nor Bare Shell: Universal vs. Model-Specific Agent Harnesses for Workhorse Software Engineering
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24994648.svg)](https://doi.org/10.5281/zenodo.24994648)
 
 **Companion Artifact Repository — PathGuided Research**  
 **Author:** Ryan Mahoney (`rmahoney@pathguided.com`)  
 **Repository:** `https://github.com/PathGuided/research-model-specific-agent-harness`  
-**Pre-Registration Archive (`v0.1-preregistration`):** `https://doi.org/10.5281/zenodo.24994648`  
-**Status:** `v0.1-preregistration` Locked (Confirmatory `v5` Uniform vs. `v6` Layered Adaptive datasets pending completion — see [PREREGISTRATION.md](./PREREGISTRATION.md))
+**Original Pre-Registration Archive (`v0.1-preregistration`):** `https://doi.org/10.5281/zenodo.24994648`  
+**Status:** `v0.2-preregistration` Locked (Commit `840684a80` — 3-Arm Confirmatory Ladder `Vanilla Pi → PathGuided v7 → PathGuided v8`, `3,267` scored cells pending completion — see [PREREGISTRATION.md](./PREREGISTRATION.md))
 
 ---
 
 ## Overview
 
-This repository accompanies our empirical study of coding-agent harness adaptation across **11 contemporary workhorse models** (`$0.00–$0.30/MTok` input plus mid-tier reference workhorses) executing real multi-file software implementation (**Build**) and pull-request verification (**Review**) tasks.
+This repository accompanies our empirical study of coding-agent harness design across **11 contemporary workhorse models** (`$0.00–$0.30/MTok` input plus mid-tier anchors) executing real multi-file software implementation (**Build**: `20` scenarios = `7` `dev` + `13` `holdout` across JavaScript/Node.js, Rust, Elixir/OTP, and HTML-to-Tailwind v4) and pull-request verification (**Review**: `13` LLM-evaluated scenarios = `6` `dev` + `7` `holdout`, plus `1` deterministic Tier-0 `qa-suites` gate reported separately) at `R = 3` repeats (**`3,267` scored confirmatory cells**, `3,366` total cells) along a single-commit interleaved **3-arm ladder**:
 
-Our central finding is that for workhorse models, **the primary failure mode is neither heavy scaffolding nor minimalism per se, but one-size-fits-all harness design**:
+1. **Arm A — `Vanilla Pi` (`harness_mode: "vanilla"`):** Bare stock Pi CLI (`1.9.1`) with built-in coding/review tools, zero `spec-runtime` extensions, and identical sandboxing and hidden graders.
+2. **Arm B — `PathGuided v7` (`SPEC_RUNTIME_MODEL_PROFILES=0`):** Lean, strictly model-agnostic uniform structured harness (4 universal pillars: scoped contracts + native `grep`/`find`/`ls`, `scopeGuard` + `card-examples-gate`, Tier-0 + SD-4 review integrity, and uniform edit/context/sandbox ergonomics).
+3. **Arm C — `PathGuided v8` (`SPEC_RUNTIME_MODEL_PROFILES=1`, `SPEC_RUNTIME_V8_ARM=v8`):** Identical commit (`840684a80`) and `v7` base gates plus thin, exact-`(provider, model)`-keyed reactive adaptations across five `dev`-validated families (deliberation calibration, context geometry & Turn-1 seeding, Track D zero-byte-when-silent `tool_result` habit guards, targeted Build completion guards, and directional/execution-backed Review calibration including `review-run-or-retract`).
 
-- Static Turn-1 behavioral shims (`MODEL GUIDANCE:` paragraphs, up-front checklists) consistently degrade accuracy (`-18.8` to `-37.5 pp`) and are retired.
-- Identical global choices—reasoning effort tier, a 3-sentence concise-reasoning prompt (`CONCISE REASONING:`), and commit-boundary verification—produce **opposite-sign effects** across model families and across Build vs. Review roles on the same model.
-- A single minor checkpoint release (`meta/muse-ember` 1.0 → `meta/muse-ember-1.1:free`) can invert profile optimality overnight (`48.7% → 89.7%` raw Review accuracy at `$0.00`), requiring **exact `provider/model` keying** rather than family wildcards.
-- Factoring per-model behavior into **six explicit, independently toggleable layers** behind a single binary flag (`SPEC_RUNTIME_MODEL_PROFILES=0|1`) lets practitioners keep their shared harness minimal while targeting each model's measured boundaries.
+Our central finding is that for workhorse models, **neither a bare shell nor a one-size-fits-all scaffold is Pareto-optimal**:
+
+- Static start-of-session behavioral prescriptions (`MODEL GUIDANCE:` shims `-18.8` to `-37.5 pp`; `A3` self-knowledge batching cards `0/8` counterfactual probes) fail and are retired in favor of zero-byte-when-silent reactive `tool_result` and commit-boundary guards.
+- Identical global choices—reasoning effort tier, a 3-sentence concise-reasoning prompt (`CONCISE REASONING:`), Turn-1 batched seeding (`DeepSeek`/`MAI` `-26%` wall vs. `HY4` `-25 pp` JS pass & `+44%` Rust wall), and Review verification levers (`Terra` `review-run-or-retract` vs. `MAI`/`Luna` `ownRecord`)—produce **opposite-sign effects** across model families, roles, checkpoint releases (`meta/muse-ember` 1.0 → `1.1:free`, `+41.0 pp` Review at `$0.00`), and even providers serving the same weights (`DeepSeek Official` vs. `Isoquant`).
+- Every model-specific override sits behind an explicit binary switch (`SPEC_RUNTIME_MODEL_PROFILES=0|1`) keyed strictly by exact `provider/model` (never family wildcards), paired with a pre-registered follow-on **`v8-mismatched`** permuted-profile negative control (`v8-matched > v7 > v8-mismatched`).
 
 ---
 
@@ -29,10 +32,10 @@ To maximize scientific verifiability and practitioner reuse **without leaking be
 
 | Category | Publicly Released Here | Held Private (Anti-Contamination) |
 | :--- | :--- | :--- |
-| **Harness Logic & Prompts** | Standalone 6-layer profile registry (`harness/model-profiles.mjs`), Layer 4 read widener (`harness/read-widener.mjs`), verbatim L2/L5/L6 prompts & retired L3 shims (`harness/prompts.md`), unit tests | Full proprietary PathGuided software-factory orchestration |
-| **Configuration & Pricing** | Complete run-conditions manifest (`config/run-conditions.json`) and unified fixed USD/MTok pricing catalog (`config/pricing-catalog.json`) | Private API credentials and internal host infrastructure |
-| **Benchmark Results & Traces** | Complete per-cell outcomes, timings, token/cache/cost records (`data/cells.jsonl`), **redacted structural event traces** (`data/traces.jsonl`: per-turn tool types, byte/line counts, tokens, cache hits, gate fires — zero source/diffs), and **2–3 redacted paired case studies** (`data/case-studies/`) | Scored Spec Gym repository fixtures, hidden unit/integration/Playwright graders, review oracle patterns, and unredacted raw transcripts |
-| **Statistics** | Zero-dependency statistical analysis & table generator (`analysis/stats.mjs`, `analysis/analyze.mjs`) | — |
+| **Harness Logic & Prompts** | Standalone `840684a80` `MODEL_PROFILES` registry (`harness/model-profiles.mjs`), Layer 4 read widener (`harness/read-widener.mjs`), verbatim `v7`/`v8`/Track D/Review prompts & retired shims (`harness/prompts.md`), unit tests | Full proprietary PathGuided software-factory orchestration |
+| **Configuration & Pricing** | Complete 3-arm run-conditions manifest (`config/run-conditions.json`) and unified fixed USD/MTok pricing catalog (`config/pricing-catalog.json`) | Private API credentials and internal host infrastructure |
+| **Benchmark Results & Traces** | Complete per-cell outcomes, timings, token/cache/cost & gate telemetry (`data/cells.jsonl`), **redacted structural event traces** (`data/traces.jsonl`: per-turn tool types, byte/line counts, tokens, cache hits, `v8_intervention` triggers — zero source/diffs), and **2–3 redacted paired case studies** (`data/case-studies/`) | Scored Spec Gym repository fixtures, hidden unit/integration/ExUnit/Cargo/Playwright graders, review oracle patterns, and unredacted raw transcripts |
+| **Statistics** | Zero-dependency 3-arm + negative-control statistical analysis & table generator (`analysis/stats.mjs`, `analysis/analyze.mjs`) | — |
 
 **Peer-Reviewer Access:** Qualified peer reviewers and academic researchers may request audited read-only inspection of the private Spec Gym scenarios, hidden graders, and unredacted transcripts under a non-redistribution / no-training agreement by contacting `rmahoney@pathguided.com`.
 
@@ -42,20 +45,20 @@ To maximize scientific verifiability and practitioner reuse **without leaking be
 
 ```text
 .
-├── PREREGISTRATION.md        # Timestamped pre-registration protocol locked before v5/v6 execution
-├── harness/                  # Standalone 6-layer reference implementation + verbatim prompts + unit tests
-│   ├── model-profiles.mjs    # Exact provider/model registry (L1–L6) behind SPEC_RUNTIME_MODEL_PROFILES=0|1
+├── PREREGISTRATION.md        # Protocol Amendment v0.2 (840684a80) + preserved v0.1 record
+├── harness/                  # Standalone 840684a80 reference implementation + verbatim prompts + tests
+│   ├── model-profiles.mjs    # Exact (provider, model) registry, v7 base gates, v8 Build/Review & run-or-retract
 │   ├── read-widener.mjs      # Layer 4 workspace-confined small-file read widener
-│   ├── prompts.md            # Verbatim L2, L5, L6 prompts and retired L3 Turn-1 shims
+│   ├── prompts.md            # Verbatim v7/v8 prompts, Track D guards, Review calibration & retired shims
 │   └── model-profiles.test.mjs
-├── config/                   # Frozen run parameters & unified fixed USD/MTok pricing catalog
+├── config/                   # Frozen 3-arm run conditions & unified fixed USD/MTok pricing catalog
 │   ├── pricing-catalog.json
 │   └── run-conditions.json
-├── analysis/                 # Pre-registered statistical pipeline (cluster bootstrap, permutation, Holm, TOST)
+├── analysis/                 # Pre-registered statistical pipeline (cluster bootstrap, permutation, Holm F1-F4, TOST)
 │   ├── stats.mjs
 │   ├── analyze.mjs
 │   └── stats.test.mjs
-└── data/                     # Public release schemas (populated with v5/v6 confirmatory records post-run)
+└── data/                     # Public release schemas (populated with confirmatory 3-arm records post-run)
     ├── README.md
     ├── schemas/
     └── case-studies/
@@ -71,10 +74,10 @@ Run all harness reference and statistical tests immediately:
 node --test harness/model-profiles.test.mjs analysis/stats.test.mjs
 ```
 
-Once `data/cells.jsonl` is populated from the confirmatory `v5` vs. `v6` runs, regenerate all fleet-wide, per-model, exposure-stratum, and cost tables deterministically:
+Once `data/cells.jsonl` is populated from the confirmatory 3-arm (`vanilla`, `v7`, `v8`) and optional `v8-mismatched` runs, regenerate all `F1`–`F4` fleet-wide, per-model, split/domain, Tier-0, and cost tables deterministically:
 
 ```bash
-node analysis/analyze.mjs --cells data/cells.jsonl --pricing config/pricing-catalog.json
+node analysis/analyze.mjs --cells data/cells.jsonl --json analysis/report.json
 ```
 
 ---
@@ -88,14 +91,14 @@ See [LICENSE](./LICENSE) for full terms.
 
 ## Citation
 
-If you use the six-layer model-profile reference harness, pre-registered protocol, or statistical pipeline, please cite the Zenodo archive:
+If you use the model-profile reference harness, pre-registered protocol, or statistical pipeline, please cite the Zenodo archive (original `v0.1-preregistration` DOI; `v0.2-preregistration` successor archive pending tag minting):
 
 ```bibtex
 @misc{mahoney2026workhorse_harness_prereg,
   author       = {Mahoney, Ryan},
-  title        = {Neither Cage Nor Bare Shell: Pre-Registration Protocol and Six-Layer Reference Harness for Workhorse Software Engineering (v0.1-preregistration)},
+  title        = {Neither Cage Nor Bare Shell: Pre-Registration Protocol and Reference Harness for Workhorse Software Engineering (v0.1-preregistration; amended v0.2-preregistration)},
   month        = dec,
-  year         = 2026,
+  year         = {2026},
   publisher    = {Zenodo},
   version      = {v0.1-preregistration},
   doi          = {10.5281/zenodo.24994648},

@@ -1,8 +1,10 @@
 // Zero-dependency pre-registered statistical primitives for paired multi-repeat
-// coding-agent benchmark evaluation (v5 Uniform vs. v6 Layered Adaptive).
+// coding-agent benchmark evaluation (v0.2: Vanilla Pi / PathGuided v7 / PathGuided v8
+// + follow-on v8-mismatched; backwards-compatible with v0.1 v5/v6).
 import { createHash } from 'node:crypto';
 
-export const DEFAULT_SEED = 'spec-gym-v5v6-bootstrap-20261209';
+export const DEFAULT_SEED = 'spec-gym-v7v8-bootstrap-20261211';
+export const LEGACY_V01_SEED = 'spec-gym-v5v6-bootstrap-20261209';
 
 export function seedToUint32(seed = DEFAULT_SEED) {
   return createHash('sha256').update(String(seed)).digest().readUInt32BE(0);

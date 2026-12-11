@@ -1,15 +1,15 @@
 # Public Data Release Layout & Anti-Contamination Boundary
 
-This directory will be populated upon completion of the confirmatory `v5` (`SPEC_RUNTIME_MODEL_PROFILES=0`) vs. `v6` (`SPEC_RUNTIME_MODEL_PROFILES=1`) full-fleet evaluation (`11` models × `99` scored cells/arm = `2,178` cells).
+This directory will be populated upon completion of the 3-arm confirmatory full-fleet evaluation pinned to commit `840684a80` (**Arm A: `Vanilla Pi`**, **Arm B: `PathGuided v7` Uniform**, **Arm C: `PathGuided v8` Model-Specific** — `11` models × `3` arms × `99` scored cells = **`3,267` scored cells**, **`3,366` total cells** including deterministic Tier-0 `qa-suites`), followed by the pre-registered **`v8-mismatched`** negative control.
 
 ## What Will Be Published Here
 
 1. **`data/cells.jsonl`** (conforming to [schemas/cell-record.schema.json](./schemas/cell-record.schema.json))  
-   One JSON object per scored cell across all 11 models and both arms (`v5` and `v6`), recording outcome (`passed` / `failed` / `timed-out` / `blocked` / `invalid`), diagnostic first-pass outcome (for Layer 6 builds), review verdict class, requested vs. observed thinking effort, Layer 5 & Layer 6 trigger/adoption flags, turn counts, wall-clock duration, token/cache counts, unified list-price USD cost, and UTC timestamps.
+   One JSON object per benchmark cell across all 11 models and arms (`vanilla`, `v7`, `v8`, and follow-on `v8-mismatched`), recording `harness_mode`, `v8_arm`, `base_gates` (`scopeGuard` / `card-examples-gate`), `exec_commands` (for Review `review-run-or-retract` telemetry), `v8_interventions`, outcome (`passed` / `failed` / `timed-out` / `blocked` / `invalid`), review verdict class, requested vs. observed thinking effort, turn counts, wall-clock duration, token/cache counts, KV-cache breaks, unified fixed-catalog USD cost, and UTC timestamps.
 2. **`data/traces.jsonl`** (conforming to [schemas/structural-trace.schema.json](./schemas/structural-trace.schema.json))  
-   Per-turn **redacted structural event traces** for every cell: turn index, pass role (`owner` / `reviewer` / `second-opinion` / `repair`), tool names called, byte/line counts returned, per-turn input/output/reasoning/cached tokens, latency, compaction events, and decision-boundary challenge triggers—with proprietary source code, file diffs, and scenario prompts stripped.
+   Per-turn **redacted structural event traces** for every cell: turn index, pass role, tool names called, byte/line counts returned, per-turn input/output/reasoning/cached tokens, latency, compaction events, and `v8_intervention_triggers` — with proprietary source code, file diffs, and scenario prompts stripped.
 3. **`data/case-studies/`**  
-   2–3 curated, redacted paired `v5` vs. `v6` transcripts illustrating key behavioral mechanisms (decision-boundary calibration, Layer 6 fresh-context rescue/overhead, and 4M-context Turn-0 pre-hydration).
+   2–3 curated, redacted paired `vanilla` / `v7` / `v8` transcripts illustrating key behavioral mechanisms (`review-run-or-retract` vs. `ownRecord`, Track D zero-byte-when-silent `tool_result` habit guards, and SubQ `<80k` card-ranked `compactPrehydrate`).
 
 ## What Stays Private (and Why)
 

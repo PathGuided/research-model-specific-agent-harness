@@ -1,62 +1,114 @@
 {
-  "schema": "workhorse-run-conditions/v1",
-  "study": "Neither Cage Nor Bare Shell: Layered, Model-Specific Agent Harnesses for Workhorse Software Engineering",
-  "status": "pre_confirmatory",
-  "confirmatory_commit_sha": "PENDING_CONFIRMATORY_FREEZE",
+  "schema": "workhorse-run-conditions/v2",
+  "protocol_version": "v0.2-preregistration",
+  "prior_preregistration_doi": "10.5281/zenodo.24994648",
+  "study": "Neither Cage Nor Bare Shell: Universal vs. Model-Specific Agent Harnesses for Workhorse Software Engineering",
+  "status": "pre_confirmatory_v0_2_locked",
+  "confirmatory_commit_sha": "840684a80",
   "arms": {
-    "v5": {
-      "label": "Uniform Control",
-      "env": { "SPEC_RUNTIME_MODEL_PROFILES": "0" },
-      "description": "Common base harness with all six MODEL_PROFILES layers disabled."
+    "vanilla": {
+      "label": "Arm A: Vanilla Pi (Stock Minimal Harness)",
+      "harness_mode": "vanilla",
+      "env": {},
+      "description": "Stock Pi CLI (1.9.1, --print --mode json --no-extensions --no-mcp --no-skills --no-prompt-templates) with built-in coding/review tools, zero spec-runtime extensions, zero pre-hydration, and zero SPEC_RUNTIME_* variables, graded by identical hidden graders."
     },
-    "v6": {
-      "label": "Layered Adaptive Treatment",
-      "env": { "SPEC_RUNTIME_MODEL_PROFILES": "1" },
-      "description": "Identical commit and base harness with exact provider/model-keyed L1-L6 profiles active."
+    "v7": {
+      "label": "Arm B: PathGuided v7 (Uniform Structured Base)",
+      "harness_mode": "pathguided",
+      "env": {
+        "SPEC_RUNTIME_MODEL_PROFILES": "0",
+        "SPEC_RUNTIME_SCOPE_GUARD": "1",
+        "SPEC_RUNTIME_CARD_EXAMPLES_GATE": "complete",
+        "SPEC_RUNTIME_CARD_EXAMPLES_MAX_REFUSALS": "1"
+      },
+      "description": "Uniform model-agnostic structured harness: scoped contracts, native discovery tools (+grep,+find,+ls) + stripped YAML frontmatter, baseBuildCompletionGatesFor (scopeGuard + card-examples-gate max 1 refusal), Tier-0 + SD-4 review integrity, and uniform edit/context/sandbox ergonomics. Zero model-specific overrides and zero Memcached dependency."
+    },
+    "v8": {
+      "label": "Arm C: PathGuided v8 (Model-Specific Adaptive)",
+      "harness_mode": "pathguided",
+      "env": {
+        "SPEC_RUNTIME_MODEL_PROFILES": "1",
+        "SPEC_RUNTIME_V8_ARM": "v8",
+        "SPEC_RUNTIME_SCOPE_GUARD": "1",
+        "SPEC_RUNTIME_CARD_EXAMPLES_GATE": "complete",
+        "SPEC_RUNTIME_CARD_EXAMPLES_MAX_REFUSALS": "1"
+      },
+      "description": "Identical commit (840684a80) and v7 uniform base gates with exact (provider, model)-keyed MODEL_PROFILES active across five dev-validated mechanism families (deliberation calibration, context geometry & Turn-1 seeding, Track D zero-byte-when-silent tool_result habit guards, targeted Build completion guards + passive shadow trajectory, and directional/execution-backed Review calibration under Design Rule #8). All Track 2 flags off."
     }
+  },
+  "planned_follow_on_negative_control": {
+    "arm": "v8-mismatched",
+    "label": "Permuted-Profile Negative Control",
+    "hypothesis": "v8-matched > v7 > v8-mismatched (Family F4)",
+    "description": "Applies the exact same 840684a80 v8 mechanisms under deliberately inverted model assignments (over-pass ownRecord on Luna/MAI + runOrRetract replacing ownRecord on MAI/Luna; over-reject ownRecord on Ember 1.0/HY4/Qwen4/GLM; seededBatchedTurn1 + turn1Inventory swapped onto HY4; suppressBoundedReasoningBuild swapped onto HY4/Ember 1.0) to isolate the causal Model x Intervention interaction."
   },
   "execution_environment": {
     "host_profile": "Dedicated multi-core Linux benchmark server (wired network)",
-    "sandbox": "Linux Landlock LSM filesystem allowlist + pre-launch canary probe + ephemeral systemd-run cgroupv2 (TasksMax=1024)",
+    "runtime_versions": {
+      "pi": "1.9.1",
+      "node": "24.21.0",
+      "fd": "10.5.2",
+      "mergiraf": "0.20.0",
+      "memcached": "127.0.0.1:11211 (v8 passive shadow trajectory only; unused in vanilla and v7)"
+    },
+    "sandbox": "Linux Landlock LSM filesystem allowlist + pre-launch canary probe + ephemeral systemd-run cgroupv2 (TasksMax=1024) + isolated private grader HOME (XDG_CONFIG_HOME unset)",
+    "openrouter_allow_fallbacks": false,
     "web_search_enabled": false,
     "nested_subagents_enabled": false,
     "interactive_permission_prompts": "bypassed_inside_isolated_sandbox",
     "cell_timeout_ms": 1800000,
-    "layer6_min_remaining_ms": 60000,
     "grader_timeouts_sec": {
       "js_node": 60,
       "rust_elixir_playwright": "120-180"
     },
     "repeats_per_scenario": 3,
-    "pair_ordering": "counterbalanced_same_time_window"
+    "pair_ordering": "interleaved_single_turnstile_vanilla_v7_v8_across_9_provider_lanes"
   },
   "corpus_summary": {
+    "models": 11,
+    "arms_confirmatory": 3,
     "build_scenarios": 20,
-    "build_strata": {
-      "A_screened_js": { "scenarios": 6, "exposure": "in_sample_v4_1_dev_slice", "domains": ["JavaScript/Node.js"] },
-      "B_unscreened_js": { "scenarios": 8, "exposure": "out_of_sample_in_domain", "domains": ["JavaScript/Node.js"] },
-      "C_cross_domain_holdout": { "scenarios": 6, "exposure": "zero_exposure_out_of_distribution", "domains": ["Rust (2)", "Elixir/OTP (2)", "HTML-to-Tailwind v4 (2)"] }
+    "build_splits": {
+      "dev": { "scenarios": 7, "exposure": "in_sample_v8_dev_pilots", "domains": ["JavaScript/Node.js (6)", "Rust (1)"] },
+      "holdout_js_hist_v41": { "scenarios": 4, "exposure": "zero_v8_exposure_historical_v4_1_screened", "domains": ["JavaScript/Node.js (4)"] },
+      "holdout_js_zero_exp": { "scenarios": 4, "exposure": "strict_zero_exposure", "domains": ["JavaScript/Node.js (4)"] },
+      "holdout_non_js_cross_domain": { "scenarios": 5, "exposure": "strict_zero_exposure_out_of_distribution", "domains": ["Rust Tokio async (1)", "Elixir/OTP (2)", "HTML-to-Tailwind v4 (2)"] }
     },
     "review_scenarios_llm_scored": 13,
-    "review_strata": {
-      "A_screened_review": { "scenarios": 8, "exposure": "in_sample_v4_1_dev_slice" },
-      "B_unscreened_review": { "scenarios": 5, "exposure": "out_of_sample_in_domain" }
+    "review_splits": {
+      "dev": { "scenarios": 6, "clean_pass": 1, "defective_needs_fix": 5, "exposure": "in_sample_v8_dev_pilots_and_design_rule_8" },
+      "holdout": { "scenarios": 7, "clean_pass": 3, "defective_needs_fix": 4, "exposure": "zero_v8_exposure" }
     },
     "review_class_balance": { "clean_pass": 4, "defective_needs_fix": 9 },
-    "review_excluded_deterministic_tier0": 1,
+    "review_excluded_deterministic_tier0": {
+      "scenarios": 1,
+      "id": "qa-suites",
+      "split": "holdout",
+      "requires_llm": false,
+      "reporting": "reported_separately_from_llm_review_accuracy"
+    },
     "scored_cells_per_model_per_arm": 99,
-    "total_confirmatory_scored_cells": 2178
+    "total_confirmatory_scored_cells": 3267,
+    "total_confirmatory_cells_including_tier0": 3366
   },
   "statistical_protocol": {
     "bootstrap_replicates": 20000,
     "permutation_assignments": 50000,
-    "prng_seed": "spec-gym-v5v6-bootstrap-20261209",
+    "prng_seed": "spec-gym-v7v8-bootstrap-20261211",
+    "prior_v0_1_prng_seed": "spec-gym-v5v6-bootstrap-20261209",
     "multiple_comparison_correction": "Holm-Bonferroni",
+    "holm_families": [
+      "F1_fleet_pooled_v7_vs_vanilla_v8_vs_v7_v8_vs_vanilla",
+      "F2_per_model_k11_build_and_review",
+      "F3_split_and_domain_generalization",
+      "F4_v8_matched_vs_v8_mismatched_negative_control"
+    ],
     "tost_equivalence_margins": { "accuracy_pp": 3.0, "cost_relative_pct": 10.0 },
-    "no_op_drift_controls": [
-      "isoquant/glm-5.3-flash",
-      "openrouter-meta/meta/muse-ember-1.1:free"
-    ]
+    "build_near_control": "openrouter-alibaba/qwen/qwen4-35b-a3b",
+    "provisional_non_inferiority_checks": [
+      "deepseek_build_high_vs_max_holdout"
+    ],
+    "design_rule_8_own_record_source": "frozen_v7_dev_review_baseline_only_zero_holdout"
   },
   "confirmatory_run_window_utc": {
     "started_at": null,

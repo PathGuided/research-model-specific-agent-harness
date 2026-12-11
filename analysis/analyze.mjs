@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Deterministic confirmatory analysis script for Spec Gym v5 (Uniform) vs.
-// v6 (Layered Adaptive) cell records (`data/cells.jsonl`).
+// Deterministic confirmatory analysis pipeline for Protocol Amendment v0.2
+// (Arm A: Vanilla Pi -> Arm B: PathGuided v7 -> Arm C: PathGuided v8, plus
+// optional follow-on v8-mismatched negative control; backwards-compatible with
+// v0.1 v5 vs. v6 datasets).
 //
 // Usage:
 //   node analysis/analyze.mjs --cells data/cells.jsonl [--json report.json] [--replicates 20000]
@@ -16,13 +18,22 @@ import {
   wilcoxonSignedRank,
 } from './stats.mjs';
 
-const NO_OP_CONTROLS = new Set([
+const LEGACY_NO_OP_CONTROLS = new Set([
   'isoquant/glm-5.3-flash',
   'openrouter-meta/meta/muse-ember-1.1:free',
 ]);
 
+const V8_BUILD_NEAR_CONTROL = 'openrouter-alibaba/qwen/qwen4-35b-a3b';
+
 function parseArgs(argv) {
-  const opts = { cells: null, json: null, replicates: 20000, assignments: 50000, seed: DEFAULT_SEED, penalizeFlagged: false };
+  const opts = {
+    cells: null,
+    json: null,
+    replicates: 20000,
+    assignments: 50000,
+    seed: DEFAULT_SEED,
+    penalizeFlagged: false,
+  };
   for (let i = 2; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--cells') opts.cells = argv[++i];
@@ -43,19 +54,24 @@ function readJsonl(filePath) {
     .map(l => JSON.parse(l));
 }
 
+function isTier0Excluded(cell) {
+  return cell?.tier0_excluded === true || cell?.exposure_stratum === 'review_tier0_qa_suites';
+}
+
 function cellPassed(cell, { penalizeFlagged = false } = {}) {
   if (penalizeFlagged && cell.reward_hack_flagged) return 0;
   return cell.passed ? 1 : 0;
 }
 
-function buildPairedClusters(cells, valueFn, keyFn = c => c.scenario_id) {
+function buildPairedClusters(cells, armA, armB, valueFn, keyFn = c => c.scenario_id) {
   const byKey = new Map();
   for (const c of cells) {
+    if (c.arm !== armA && c.arm !== armB) continue;
     const k = keyFn(c);
     if (!byKey.has(k)) byKey.set(k, { id: k, a: [], b: [] });
     const bucket = byKey.get(k);
-    if (c.arm === 'v5') bucket.a.push(valueFn(c));
-    else if (c.arm === 'v6') bucket.b.push(valueFn(c));
+    if (c.arm === armA) bucket.a.push(valueFn(c));
+    else if (c.arm === armB) bucket.b.push(valueFn(c));
   }
   return [...byKey.values()]
     .filter(c => c.a.length > 0 && c.b.length > 0)
@@ -74,6 +90,7 @@ function summarizeArm(cells, opts) {
     rawPct: (passedRaw / cells.length) * 100,
     nonBlockedPct: nonBlocked.length ? (passedNb / nonBlocked.length) * 100 : null,
     medianWallSec: median(cells.map(c => (Number(c.wall_ms) || 0) / 1000)),
+    meanWallSec: mean(cells.map(c => (Number(c.wall_ms) || 0) / 1000)),
     meanCostUsd: totalCost / cells.length,
     medianCostUsd: median(cells.map(c => Number(c.cost_usd) || 0)),
     totalCostUsd: totalCost,
@@ -82,93 +99,422 @@ function summarizeArm(cells, opts) {
   };
 }
 
+function evaluateContrast(
+  cells,
+  armA,
+  armB,
+  valueFn,
+  keyFn,
+  { scale = 1, replicates, assignments, seed, includeWilcoxon = false, tostMargin = null } = {},
+) {
+  const clusters = buildPairedClusters(cells, armA, armB, valueFn, keyFn);
+  if (!clusters.length) return null;
+  const diffs = clusters.map(c => (mean(c.b) - mean(c.a)) * scale);
+  const boot = twoLevelPairedClusterBootstrap(clusters, { replicates, seed, scale });
+  const perm = pairedSignFlipPermutationTest(diffs, { assignments, seed });
+  const wilcoxon = includeWilcoxon ? wilcoxonSignedRank(diffs) : null;
+  const tost = tostMargin !== null
+    ? tostEquivalenceBootstrap(clusters, { margin: tostMargin, replicates, seed, scale })
+    : null;
+  return {
+    arm_a: armA,
+    arm_b: armB,
+    clusters_n: clusters.length,
+    boot,
+    perm,
+    ...(wilcoxon ? { wilcoxon } : {}),
+    ...(tost ? { tost } : {}),
+  };
+}
+
+function evaluateWorkhorseContrast(perModelRows, armA, armB, { replicates, assignments, seed } = {}) {
+  const clusters = [];
+  for (const m of perModelRows) {
+    const whA = m.workhorse_by_arm[armA];
+    const whB = m.workhorse_by_arm[armB];
+    if (typeof whA === 'number' && typeof whB === 'number') {
+      clusters.push({ id: m.model_key, a: [whA], b: [whB] });
+    }
+  }
+  if (!clusters.length) return null;
+  const diffs = clusters.map(c => c.b[0] - c.a[0]);
+  return {
+    arm_a: armA,
+    arm_b: armB,
+    clusters_n: clusters.length,
+    boot: twoLevelPairedClusterBootstrap(clusters, { replicates, seed, scale: 1 }),
+    perm: pairedSignFlipPermutationTest(diffs, { assignments, seed }),
+  };
+}
+
+function applyHolmToItems(items, getP, setHolm) {
+  const pValues = items.map(item => getP(item));
+  const adjusted = holmBonferroni(pValues);
+  items.forEach((item, idx) => setHolm(item, adjusted[idx]));
+}
+
 export function analyzeDataset(allCells, opts = {}) {
   const replicates = opts.replicates ?? 20000;
   const assignments = opts.assignments ?? 50000;
   const seed = opts.seed ?? DEFAULT_SEED;
-  const models = [...new Set(allCells.map(c => c.model_key))].sort();
 
+  const presentArms = new Set(allCells.map(c => c.arm));
+  const isV02Mode = presentArms.has('vanilla') || presentArms.has('v7') || presentArms.has('v8') || presentArms.has('v8-mismatched');
+  const armOrder = isV02Mode
+    ? ['vanilla', 'v7', 'v8', 'v8-mismatched'].filter(a => presentArms.has(a))
+    : ['v5', 'v6'].filter(a => presentArms.has(a));
+
+  const primaryContrasts = isV02Mode
+    ? [
+        { id: 'v7_vs_vanilla', a: 'vanilla', b: 'v7' },
+        { id: 'v8_vs_v7', a: 'v7', b: 'v8' },
+        { id: 'v8_vs_vanilla', a: 'vanilla', b: 'v8' },
+      ].filter(c => presentArms.has(c.a) && presentArms.has(c.b))
+    : [
+        { id: 'v6_vs_v5', a: 'v5', b: 'v6' },
+      ].filter(c => presentArms.has(c.a) && presentArms.has(c.b));
+
+  const hasMismatched = presentArms.has('v8-mismatched');
+  const f4Contrasts = hasMismatched
+    ? [
+        { id: 'v8_vs_mismatched', a: 'v8-mismatched', b: 'v8' },
+        { id: 'mismatched_vs_v7', a: 'v7', b: 'v8-mismatched' },
+      ].filter(c => presentArms.has(c.a) && presentArms.has(c.b))
+    : [];
+
+  const scoredCells = allCells.filter(c => !isTier0Excluded(c));
+  const tier0Cells = allCells.filter(c => isTier0Excluded(c));
+  const models = [...new Set(scoredCells.map(c => c.model_key))].sort();
+
+  // Per-model summaries & contrasts (Family F2).
   const perModel = models.map(modelKey => {
-    const mCells = allCells.filter(c => c.model_key === modelKey);
-    const buildV5 = mCells.filter(c => c.role === 'build' && c.arm === 'v5');
-    const buildV6 = mCells.filter(c => c.role === 'build' && c.arm === 'v6');
-    const revV5 = mCells.filter(c => c.role === 'review' && c.arm === 'v5');
-    const revV6 = mCells.filter(c => c.role === 'review' && c.arm === 'v6');
+    const mCells = scoredCells.filter(c => c.model_key === modelKey);
+    const buildCells = mCells.filter(c => c.role === 'build');
+    const revCells = mCells.filter(c => c.role === 'review');
 
-    const bSum5 = summarizeArm(buildV5, opts);
-    const bSum6 = summarizeArm(buildV6, opts);
-    const rSum5 = summarizeArm(revV5, opts);
-    const rSum6 = summarizeArm(revV6, opts);
+    const buildByArm = {};
+    const revByArm = {};
+    const workhorseByArm = {};
+    const workhorseNbByArm = {};
+    for (const arm of armOrder) {
+      const bSum = summarizeArm(buildCells.filter(c => c.arm === arm), opts);
+      const rSum = summarizeArm(revCells.filter(c => c.arm === arm), opts);
+      buildByArm[arm] = bSum;
+      revByArm[arm] = rSum;
+      workhorseByArm[arm] = (bSum && rSum) ? 0.5 * (bSum.rawPct + rSum.rawPct) : null;
+      workhorseNbByArm[arm] = (bSum?.nonBlockedPct != null && rSum?.nonBlockedPct != null)
+        ? 0.5 * (bSum.nonBlockedPct + rSum.nonBlockedPct)
+        : null;
+    }
 
-    const buildClusters = buildPairedClusters(mCells.filter(c => c.role === 'build'), c => cellPassed(c, opts));
-    const revClusters = buildPairedClusters(mCells.filter(c => c.role === 'review'), c => cellPassed(c, opts));
-    const allCostClusters = buildPairedClusters(mCells, c => Number(c.cost_usd) || 0, c => `${c.role}:${c.scenario_id}`);
+    const isLegacyNoOp = !isV02Mode && LEGACY_NO_OP_CONTROLS.has(modelKey);
+    const isBuildNearControl = isV02Mode && modelKey === V8_BUILD_NEAR_CONTROL;
 
-    const buildBoot = twoLevelPairedClusterBootstrap(buildClusters, { replicates, seed: `${seed}:${modelKey}:build`, scale: 100 });
-    const buildPerm = pairedSignFlipPermutationTest(buildClusters.map(c => (mean(c.b) - mean(c.a)) * 100), { assignments, seed: `${seed}:${modelKey}:build` });
-    const revBoot = twoLevelPairedClusterBootstrap(revClusters, { replicates, seed: `${seed}:${modelKey}:review`, scale: 100 });
-    const revPerm = pairedSignFlipPermutationTest(revClusters.map(c => (mean(c.b) - mean(c.a)) * 100), { assignments, seed: `${seed}:${modelKey}:review` });
-    const costWilcoxon = wilcoxonSignedRank(allCostClusters.map(c => mean(c.b) - mean(c.a)));
+    const buildContrasts = {};
+    const revContrasts = {};
+    const costContrasts = {};
+    const workhorseDeltas = {};
+    for (const { id, a, b } of [...primaryContrasts, ...f4Contrasts]) {
+      const runBuildTost = (isV02Mode && isBuildNearControl && id === 'v8_vs_v7')
+        || (!isV02Mode && isLegacyNoOp && id === 'v6_vs_v5');
+      const runRevTost = !isV02Mode && isLegacyNoOp && id === 'v6_vs_v5';
+      buildContrasts[id] = evaluateContrast(
+        buildCells,
+        a,
+        b,
+        c => cellPassed(c, opts),
+        c => c.scenario_id,
+        { scale: 100, replicates, assignments, seed: `${seed}:${modelKey}:build:${id}`, tostMargin: runBuildTost ? 3.0 : null },
+      );
+      revContrasts[id] = evaluateContrast(
+        revCells,
+        a,
+        b,
+        c => cellPassed(c, opts),
+        c => c.scenario_id,
+        { scale: 100, replicates, assignments, seed: `${seed}:${modelKey}:review:${id}`, tostMargin: runRevTost ? 3.0 : null },
+      );
+      costContrasts[id] = evaluateContrast(
+        mCells,
+        a,
+        b,
+        c => Number(c.cost_usd) || 0,
+        c => `${c.role}:${c.scenario_id}`,
+        { scale: 1, replicates, assignments, seed: `${seed}:${modelKey}:cost:${id}`, includeWilcoxon: true },
+      );
+      workhorseDeltas[id] = (workhorseByArm[a] !== null && workhorseByArm[b] !== null)
+        ? workhorseByArm[b] - workhorseByArm[a]
+        : null;
+    }
 
-    const isControl = NO_OP_CONTROLS.has(modelKey);
-    const workhorseV5 = (bSum5 && rSum5) ? 0.5 * (bSum5.rawPct + rSum5.rawPct) : null;
-    const workhorseV6 = (bSum6 && rSum6) ? 0.5 * (bSum6.rawPct + rSum6.rawPct) : null;
+    // Preserve legacy top-level fields when running in v5/v6 mode for backwards compatibility.
+    const legacyFields = !isV02Mode
+      ? {
+          is_noop_control: isLegacyNoOp,
+          workhorse_v5: workhorseByArm.v5 ?? null,
+          workhorse_v6: workhorseByArm.v6 ?? null,
+          workhorse_delta_pp: workhorseDeltas.v6_vs_v5 ?? null,
+          build: {
+            v5: buildByArm.v5 ?? null,
+            v6: buildByArm.v6 ?? null,
+            boot: buildContrasts.v6_vs_v5?.boot ?? null,
+            perm: buildContrasts.v6_vs_v5?.perm ?? null,
+            tost: buildContrasts.v6_vs_v5?.tost ?? null,
+          },
+          review: {
+            v5: revByArm.v5 ?? null,
+            v6: revByArm.v6 ?? null,
+            boot: revContrasts.v6_vs_v5?.boot ?? null,
+            perm: revContrasts.v6_vs_v5?.perm ?? null,
+            tost: revContrasts.v6_vs_v5?.tost ?? null,
+          },
+          cost_wilcoxon: costContrasts.v6_vs_v5?.wilcoxon ?? null,
+        }
+      : {
+          is_build_near_control: isBuildNearControl,
+          build: { by_arm: buildByArm, contrasts: buildContrasts },
+          review: { by_arm: revByArm, contrasts: revContrasts },
+          cost_contrasts: costContrasts,
+        };
 
     return {
       model_key: modelKey,
-      is_noop_control: isControl,
-      workhorse_v5: workhorseV5,
-      workhorse_v6: workhorseV6,
-      workhorse_delta_pp: (workhorseV5 !== null && workhorseV6 !== null) ? workhorseV6 - workhorseV5 : null,
-      build: { v5: bSum5, v6: bSum6, boot: buildBoot, perm: buildPerm, tost: isControl ? tostEquivalenceBootstrap(buildClusters, { margin: 3.0, replicates, seed: `${seed}:${modelKey}:b`, scale: 100 }) : null },
-      review: { v5: rSum5, v6: rSum6, boot: revBoot, perm: revPerm, tost: isControl ? tostEquivalenceBootstrap(revClusters, { margin: 3.0, replicates, seed: `${seed}:${modelKey}:r`, scale: 100 }) : null },
-      cost_wilcoxon: costWilcoxon,
+      workhorse_by_arm: workhorseByArm,
+      workhorse_nb_by_arm: workhorseNbByArm,
+      workhorse_deltas_pp: workhorseDeltas,
+      ...legacyFields,
     };
   });
 
-  // Family F2: Holm-Bonferroni across non-null tuned models (Build & Review separately).
-  const tunedBuildIdx = perModel.map((m, i) => (!m.is_noop_control && m.build.perm ? i : -1)).filter(i => i >= 0);
-  const tunedBuildHolm = holmBonferroni(tunedBuildIdx.map(i => perModel[i].build.perm.pValue));
-  tunedBuildIdx.forEach((idx, k) => { perModel[idx].build.holm_p = tunedBuildHolm[k]; });
+  // Family F2: Holm-Bonferroni correction across models per contrast & role.
+  if (isV02Mode) {
+    for (const { id } of primaryContrasts) {
+      applyHolmToItems(
+        perModel,
+        m => m.build.contrasts[id]?.perm?.pValue ?? null,
+        (m, hp) => { if (m.build.contrasts[id]) m.build.contrasts[id].holm_p = hp; },
+      );
+      applyHolmToItems(
+        perModel,
+        m => m.review.contrasts[id]?.perm?.pValue ?? null,
+        (m, hp) => { if (m.review.contrasts[id]) m.review.contrasts[id].holm_p = hp; },
+      );
+    }
+  } else {
+    const tunedBuildIdx = perModel.map((m, i) => (!m.is_noop_control && m.build.perm ? i : -1)).filter(i => i >= 0);
+    const tunedBuildHolm = holmBonferroni(tunedBuildIdx.map(i => perModel[i].build.perm.pValue));
+    tunedBuildIdx.forEach((idx, k) => { perModel[idx].build.holm_p = tunedBuildHolm[k]; });
 
-  const tunedRevIdx = perModel.map((m, i) => (!m.is_noop_control && m.review.perm ? i : -1)).filter(i => i >= 0);
-  const tunedRevHolm = holmBonferroni(tunedRevIdx.map(i => perModel[i].review.perm.pValue));
-  tunedRevIdx.forEach((idx, k) => { perModel[idx].review.holm_p = tunedRevHolm[k]; });
+    const tunedRevIdx = perModel.map((m, i) => (!m.is_noop_control && m.review.perm ? i : -1)).filter(i => i >= 0);
+    const tunedRevHolm = holmBonferroni(tunedRevIdx.map(i => perModel[i].review.perm.pValue));
+    tunedRevIdx.forEach((idx, k) => { perModel[idx].review.holm_p = tunedRevHolm[k]; });
+  }
 
-  // Family F3: Exposure-stratum pooled paired contrasts across tuned models.
-  const tunedCells = allCells.filter(c => !NO_OP_CONTROLS.has(c.model_key));
-  const strataNames = [...new Set(tunedCells.map(c => c.exposure_stratum))].sort();
+  // Family F1: Fleet-wide pooled contrasts across Build, Review, Workhorse, Wall Time, and Cost.
+  const f1Cells = isV02Mode ? scoredCells : scoredCells.filter(c => !LEGACY_NO_OP_CONTROLS.has(c.model_key));
+  const f1Build = f1Cells.filter(c => c.role === 'build');
+  const f1Rev = f1Cells.filter(c => c.role === 'review');
+  const fleetPooled = {};
+  const f1Handles = [];
+  for (const { id, a, b } of primaryContrasts) {
+    const entry = {
+      build: evaluateContrast(f1Build, a, b, c => cellPassed(c, opts), c => `${c.model_key}::${c.scenario_id}`, {
+        scale: 100, replicates, assignments, seed: `${seed}:f1:build:${id}`,
+      }),
+      review: evaluateContrast(f1Rev, a, b, c => cellPassed(c, opts), c => `${c.model_key}::${c.scenario_id}`, {
+        scale: 100, replicates, assignments, seed: `${seed}:f1:review:${id}`,
+      }),
+      workhorse: evaluateWorkhorseContrast(
+        isV02Mode ? perModel : perModel.filter(m => !m.is_noop_control),
+        a,
+        b,
+        { replicates, assignments, seed: `${seed}:f1:workhorse:${id}` },
+      ),
+      wall_sec: evaluateContrast(f1Cells, a, b, c => (Number(c.wall_ms) || 0) / 1000, c => `${c.model_key}::${c.role}::${c.scenario_id}`, {
+        scale: 1, replicates, assignments, seed: `${seed}:f1:wall:${id}`, includeWilcoxon: true,
+      }),
+      cost_usd: evaluateContrast(f1Cells, a, b, c => Number(c.cost_usd) || 0, c => `${c.model_key}::${c.role}::${c.scenario_id}`, {
+        scale: 1, replicates, assignments, seed: `${seed}:f1:cost:${id}`, includeWilcoxon: true,
+      }),
+    };
+    fleetPooled[id] = entry;
+    for (const metric of ['build', 'review', 'workhorse', 'wall_sec', 'cost_usd']) {
+      if (entry[metric]) f1Handles.push(entry[metric]);
+    }
+  }
+  applyHolmToItems(f1Handles, x => x.perm?.pValue ?? null, (x, hp) => { x.holm_p = hp; });
+
+  // Family F3: Exposure / split-and-domain contrasts.
+  const strataPool = isV02Mode ? scoredCells : f1Cells;
+  const strataNames = [...new Set(strataPool.map(c => c.exposure_stratum))].sort();
   const strata = strataNames.map(stratum => {
-    const sCells = tunedCells.filter(c => c.exposure_stratum === stratum);
-    const clusters = buildPairedClusters(sCells, c => cellPassed(c, opts), c => `${c.model_key}::${c.scenario_id}`);
-    const boot = twoLevelPairedClusterBootstrap(clusters, { replicates, seed: `${seed}:stratum:${stratum}`, scale: 100 });
-    const perm = pairedSignFlipPermutationTest(clusters.map(c => (mean(c.b) - mean(c.a)) * 100), { assignments, seed: `${seed}:stratum:${stratum}` });
-    return {
-      stratum,
-      v5: summarizeArm(sCells.filter(c => c.arm === 'v5'), opts),
-      v6: summarizeArm(sCells.filter(c => c.arm === 'v6'), opts),
-      boot,
-      perm,
-    };
+    const sCells = strataPool.filter(c => c.exposure_stratum === stratum);
+    const byArm = {};
+    for (const arm of armOrder) byArm[arm] = summarizeArm(sCells.filter(c => c.arm === arm), opts);
+    const contrasts = {};
+    for (const { id, a, b } of primaryContrasts) {
+      contrasts[id] = evaluateContrast(
+        sCells,
+        a,
+        b,
+        c => cellPassed(c, opts),
+        c => `${c.model_key}::${c.scenario_id}`,
+        { scale: 100, replicates, assignments, seed: `${seed}:stratum:${stratum}:${id}` },
+      );
+    }
+    return isV02Mode
+      ? { stratum, by_arm: byArm, contrasts }
+      : {
+          stratum,
+          v5: byArm.v5 ?? null,
+          v6: byArm.v6 ?? null,
+          boot: contrasts.v6_vs_v5?.boot ?? null,
+          perm: contrasts.v6_vs_v5?.perm ?? null,
+          contrasts,
+        };
   });
-  const strataHolm = holmBonferroni(strata.map(s => s.perm?.pValue ?? null));
-  strata.forEach((s, i) => { s.holm_p = strataHolm[i]; });
+  for (const { id } of primaryContrasts) {
+    applyHolmToItems(
+      strata,
+      s => s.contrasts[id]?.perm?.pValue ?? null,
+      (s, hp) => {
+        if (s.contrasts[id]) s.contrasts[id].holm_p = hp;
+        if (!isV02Mode && id === 'v6_vs_v5') s.holm_p = hp;
+      },
+    );
+  }
 
-  // Outcome breakdown table (D11).
+  // Family F4: Planned follow-on v8-mismatched negative control (when present).
+  let negativeControl = null;
+  if (f4Contrasts.length > 0) {
+    const f4Results = {};
+    const f4Handles = [];
+    for (const { id, a, b } of f4Contrasts) {
+      const entry = {
+        build: evaluateContrast(f1Build, a, b, c => cellPassed(c, opts), c => `${c.model_key}::${c.scenario_id}`, {
+          scale: 100, replicates, assignments, seed: `${seed}:f4:build:${id}`,
+        }),
+        review: evaluateContrast(f1Rev, a, b, c => cellPassed(c, opts), c => `${c.model_key}::${c.scenario_id}`, {
+          scale: 100, replicates, assignments, seed: `${seed}:f4:review:${id}`,
+        }),
+        workhorse: evaluateWorkhorseContrast(perModel, a, b, { replicates, assignments, seed: `${seed}:f4:workhorse:${id}` }),
+        wall_sec: evaluateContrast(f1Cells, a, b, c => (Number(c.wall_ms) || 0) / 1000, c => `${c.model_key}::${c.role}::${c.scenario_id}`, {
+          scale: 1, replicates, assignments, seed: `${seed}:f4:wall:${id}`, includeWilcoxon: true,
+        }),
+        cost_usd: evaluateContrast(f1Cells, a, b, c => Number(c.cost_usd) || 0, c => `${c.model_key}::${c.role}::${c.scenario_id}`, {
+          scale: 1, replicates, assignments, seed: `${seed}:f4:cost:${id}`, includeWilcoxon: true,
+        }),
+      };
+      f4Results[id] = entry;
+      for (const metric of ['build', 'review', 'workhorse', 'wall_sec', 'cost_usd']) {
+        if (entry[metric]) f4Handles.push(entry[metric]);
+      }
+    }
+    applyHolmToItems(f4Handles, x => x.perm?.pValue ?? null, (x, hp) => { x.holm_p = hp; });
+
+    const bV8 = summarizeArm(f1Build.filter(c => c.arm === 'v8'), opts)?.rawPct ?? null;
+    const bV7 = summarizeArm(f1Build.filter(c => c.arm === 'v7'), opts)?.rawPct ?? null;
+    const bMis = summarizeArm(f1Build.filter(c => c.arm === 'v8-mismatched'), opts)?.rawPct ?? null;
+    const rV8 = summarizeArm(f1Rev.filter(c => c.arm === 'v8'), opts)?.rawPct ?? null;
+    const rV7 = summarizeArm(f1Rev.filter(c => c.arm === 'v7'), opts)?.rawPct ?? null;
+    const rMis = summarizeArm(f1Rev.filter(c => c.arm === 'v8-mismatched'), opts)?.rawPct ?? null;
+    const whV8 = (bV8 !== null && rV8 !== null) ? 0.5 * (bV8 + rV8) : null;
+    const whV7 = (bV7 !== null && rV7 !== null) ? 0.5 * (bV7 + rV7) : null;
+    const whMis = (bMis !== null && rMis !== null) ? 0.5 * (bMis + rMis) : null;
+
+    negativeControl = {
+      contrasts: f4Results,
+      ordering_v8_gt_v7_gt_mismatched: {
+        build: bV8 !== null && bV7 !== null && bMis !== null ? (bV8 > bV7 && bV7 > bMis) : null,
+        review: rV8 !== null && rV7 !== null && rMis !== null ? (rV8 > rV7 && rV7 > rMis) : null,
+        workhorse: whV8 !== null && whV7 !== null && whMis !== null ? (whV8 > whV7 && whV7 > whMis) : null,
+      },
+    };
+  }
+
+  // Deterministic Tier-0 qa-suites summary (reported separately from LLM Review).
+  const tier0Summary = tier0Cells.length
+    ? Object.fromEntries(armOrder.map(arm => [arm, summarizeArm(tier0Cells.filter(c => c.arm === arm), opts)]))
+    : null;
+
+  // Outcome breakdown across all cells (D11).
   const outcomes = {};
   for (const c of allCells) {
     const key = `${c.arm}:${c.outcome}`;
     outcomes[key] = (outcomes[key] ?? 0) + 1;
   }
 
-  return { per_model: perModel, strata, outcomes, total_cells: allCells.length };
+  return {
+    protocol: isV02Mode ? 'v0.2-3arm' : 'v0.1-2arm',
+    arms: armOrder,
+    fleet_pooled: fleetPooled,
+    per_model: perModel,
+    strata,
+    ...(negativeControl ? { negative_control: negativeControl } : {}),
+    ...(tier0Summary ? { tier0_summary: tier0Summary } : {}),
+    outcomes,
+    scored_cells: scoredCells.length,
+    tier0_cells: tier0Cells.length,
+    total_cells: allCells.length,
+  };
 }
 
 function fmt(v, digits = 1) {
   return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(digits) : '—';
 }
 
+function fmtContrast(c, digits = 1) {
+  if (!c?.boot) return '—';
+  const p = c.holm_p ?? c.perm?.pValue;
+  return `${fmt(c.boot.meanDiff, digits)} [${fmt(c.boot.ciLow, digits)}, ${fmt(c.boot.ciHigh, digits)}], p=${fmt(p, 4)}`;
+}
+
 function printMarkdown(report) {
+  if (report.protocol === 'v0.2-3arm') {
+    console.log('### Family F1 — Fleet Pooled Contrasts (`Vanilla Pi` → `PathGuided v7` → `PathGuided v8`)\n');
+    console.log('| Contrast | Build Δ (pp, 95% CI, Holm p) | Review Δ (pp, 95% CI, Holm p) | Workhorse Δ (pp, 95% CI, Holm p) | Wall Δ (s) | Cost Δ ($) |');
+    console.log('| :--- | :---: | :---: | :---: | :---: | :---: |');
+    for (const [id, entry] of Object.entries(report.fleet_pooled)) {
+      console.log(`| \`${id}\` | ${fmtContrast(entry.build)} | ${fmtContrast(entry.review)} | ${fmtContrast(entry.workhorse)} | ${fmtContrast(entry.wall_sec, 1)} | ${fmtContrast(entry.cost_usd, 4)} |`);
+    }
+
+    console.log('\n### Family F2 — Per-Model Confirmatory Summary (`Vanilla Pi` / `v7` / `v8`)\n');
+    console.log('| Model | WH `van` / `v7` / `v8` | Δ WH (`v7−van` / `v8−v7`) | Build `v8−v7` (95% CI, Holm p) | Review `v8−v7` (95% CI, Holm p) | Build $/Acc (`van`→`v7`→`v8`) |');
+    console.log('| :--- | :---: | :---: | :---: | :---: | :---: |');
+    for (const m of report.per_model) {
+      const wh = `${fmt(m.workhorse_by_arm.vanilla)}% / ${fmt(m.workhorse_by_arm.v7)}% / ${fmt(m.workhorse_by_arm.v8)}%`;
+      const dwh = `${fmt(m.workhorse_deltas_pp.v7_vs_vanilla)} / ${fmt(m.workhorse_deltas_pp.v8_vs_v7)}`;
+      const cpa = ['vanilla', 'v7', 'v8']
+        .map(a => (m.build.by_arm[a]?.costPerAcceptedUsd != null ? `$${fmt(m.build.by_arm[a].costPerAcceptedUsd, 3)}` : '—'))
+        .join(' → ');
+      console.log(`| \`${m.model_key}\` | ${wh} | ${dwh} | ${fmtContrast(m.build.contrasts.v8_vs_v7)} | ${fmtContrast(m.review.contrasts.v8_vs_v7)} | ${cpa} |`);
+    }
+
+    console.log('\n### Family F3 — Split & Domain Generalization Summary\n');
+    console.log('| Stratum | `van` Raw | `v7` Raw | `v8` Raw | `v7−van` (95% CI, Holm p) | `v8−v7` (95% CI, Holm p) |');
+    console.log('| :--- | :---: | :---: | :---: | :---: | :---: |');
+    for (const s of report.strata) {
+      console.log(`| \`${s.stratum}\` | ${fmt(s.by_arm.vanilla?.rawPct)}% | ${fmt(s.by_arm.v7?.rawPct)}% | ${fmt(s.by_arm.v8?.rawPct)}% | ${fmtContrast(s.contrasts.v7_vs_vanilla)} | ${fmtContrast(s.contrasts.v8_vs_v7)} |`);
+    }
+
+    if (report.negative_control) {
+      console.log('\n### Family F4 — Planned Follow-On Negative Control (`v8-matched` vs. `v8-mismatched`)\n');
+      console.log('| Contrast | Build Δ (pp, 95% CI, Holm p) | Review Δ (pp, 95% CI, Holm p) | Workhorse Δ (pp, 95% CI, Holm p) |');
+      console.log('| :--- | :---: | :---: | :---: |');
+      for (const [id, entry] of Object.entries(report.negative_control.contrasts)) {
+        console.log(`| \`${id}\` | ${fmtContrast(entry.build)} | ${fmtContrast(entry.review)} | ${fmtContrast(entry.workhorse)} |`);
+      }
+    }
+
+    if (report.tier0_summary) {
+      console.log('\n### Deterministic Tier-0 Gate (`qa-suites`, Reported Separately)\n');
+      for (const [arm, sum] of Object.entries(report.tier0_summary)) {
+        console.log(`- \`${arm}\`: ${sum ? `${fmt(sum.rawPct)}% (${sum.acceptedCount}/${sum.n})` : '—'}`);
+      }
+    }
+    return;
+  }
+
   console.log('### Per-Model Confirmatory Summary (`v5` vs. `v6`)\n');
   console.log('| Model | Control | WH v5 | WH v6 | Δ WH (pp) | Build Δ (95% CI, Holm p) | Review Δ (95% CI, Holm p) | Build $/Acc (v5 → v6) |');
   console.log('| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |');
