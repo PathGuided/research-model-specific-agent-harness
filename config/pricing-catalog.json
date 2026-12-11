@@ -14,7 +14,7 @@
       "effort_map": ["low", "medium", "high", "max"],
       "v8_effort": { "build": "high", "review": "high" },
       "long_context_cliff": null,
-      "notes": "OpenAI Codex subscription route priced at published API catalog notional rates (272k+ context; verify exact cap from logged session metadata)."
+      "notes": "OpenAI Codex subscription route priced at published API catalog notional rates (272k+ nominal context; snapshot runs observed up to 131k turn tokens without hitting a hard cap)."
     },
     "isoquant/deepseek-v4.1-flash-1017-fast": {
       "billing_mode": "api_per_token",
@@ -47,14 +47,14 @@
       "notes": "OpenRouter pinned to google-vertex/global with allow_fallbacks=false."
     },
     "openrouter-meta/meta/muse-ember-1.1:free": {
-      "billing_mode": "free_tier",
-      "rates_per_mtok": { "input": 0.0, "output": 0.0, "cache_read": 0.0, "cache_write": 0.0 },
+      "billing_mode": "api_per_token_published_list",
+      "rates_per_mtok": { "input": 0.07, "output": 0.35, "cache_read": 0.002, "cache_write": 0.0 },
       "context_window": 1048576,
       "max_output_tokens": 943718,
       "effort_map": ["minimal", "low", "medium", "high", "xhigh", "max"],
       "v8_effort": { "build": "max", "review": "max" },
       "long_context_cliff": null,
-      "notes": "OpenRouter pinned to meta endpoint with allow_fallbacks=false; rate-limited at 20 RPM / 1,000 RPD. Active v8 profile in v0.2."
+      "notes": "OpenRouter pinned to meta endpoint with allow_fallbacks=false; rate-limited at 20 RPM / 1,000 RPD. Priced at published post-promo list rates ($0.07 input / $0.35 output / $0.002 cache_read per MTok) for fair cross-model economics. Active v8 profile in v0.2."
     },
     "openrouter-fireworks/tencent/hy4-flash": {
       "billing_mode": "api_per_token",

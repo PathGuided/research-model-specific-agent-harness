@@ -16,11 +16,29 @@ This directory implements the exact statistical protocol pre-registered for the 
   - **F4 (Optional Negative Control):** `v8-matched − v8-mismatched` and `v8-mismatched − v7` across Build, Review, Workhorse, Wall Time, and Cost, plus the directional `v8-matched > v7 > v8-mismatched` interaction check.
 - **TOST Equivalence via 90% Cluster Bootstrap (`tostEquivalenceBootstrap`):** Evaluates whether the 90% two-level cluster-bootstrap CI lies strictly inside `[-margin, +margin]` (`±3.0 pp` for accuracy, `±10%` relative for cost) on the `v8` Build near-control (`openrouter-alibaba/qwen/qwen4-35b-a3b`), provisional `DeepSeek :high` `holdout` non-inferiority, and no-regression claims.
 
+## Independent Cross-Verification (`verify_independent.py`)
+
+`analysis/verify_independent.py` is a pure-Python, zero-shared-code verifier that enforces 8 fail-closed anti-retraction gates before publication:
+
+1. **Schema & Required-Field Validation:** validates every row of `cells.jsonl` against `data/schemas/cell-record.schema.json`.
+2. **Completeness & Pairing Matrix Gate:** rejects any duplicate cell key; enforces the full 3-arm confirmatory matrix unless `--allow-partial` is explicitly passed for in-flight dry runs.
+3. **Dual-Engine Arithmetic Parity Gate:** independently recomputes every per-model and fleet-pooled metric (`Build`, `Review`, `Workhorse`, `Clean Specificity`, `Buggy Recall`, `p50/Mean Wall`, `Mean Cost`, `Cost/Accepted Build`, `v7−van`, `v8−v7`, `v8−van`, `v8−mismatched`) directly from `cells.jsonl` and fails closed on drift `> 0.01 pp`, `> 0.05 s`, or `> $0.00005`.
+4. **Override Non-Cherry-Picking Gate:** verifies zero `"8.1"`/`"v8.1"` labels in public artifacts and confirms no `(model, role, scenario)` mixes commits across repeats in the compile audit ledger.
+5. **Pricing Parity Gate:** independently recomputes `cost_usd` from raw token counts and `config/pricing-catalog.json`, enforcing `< 0.1%` drift and zero `$0.00` priced Ember 1.1 cells.
+6. **Tier-0 & Split Quarantine Gate:** confirms `qa-suites` is excluded from LLM Review denominators and `dev`/`holdout` counts match protocol (`7/13` Build, `6/7` Review).
+7. **Zero-Leak Hygiene Gate:** scans all generated data and figure outputs for host paths, secrets/tokens, hidden grader markers, or attribution leaks.
+8. **SHA-256 Checksum & Determinism Gate:** verifies `checksums.sha256` and byte-for-byte deterministic bootstrap output across repeated runs of `analyze.mjs`.
+
+## Visualization Pipeline (`build-viz-data.mjs` & `render-figures.mjs`)
+
+Builds structured JSON datasets (`viz-data.json`) and renders 7 standalone publication SVGs (`fig1-three-arm-ladder.svg` through `fig7-efficiency-mechanics.svg`) plus a self-contained `figures-preview.html` gallery.
+
 ## Usage
 
-Run unit tests on synthetic paired fixtures:
+Run all unit tests:
 ```bash
-node --test analysis/stats.test.mjs
+node --test analysis/stats.test.mjs analysis/build-viz-data.test.mjs scripts/compile-study-data.test.mjs
+python3 -m unittest discover -s analysis -p "*_test.py" -v
 ```
 
 Regenerate confirmatory Markdown tables & JSON report from `data/cells.jsonl`:

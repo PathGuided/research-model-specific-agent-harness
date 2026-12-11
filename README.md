@@ -12,9 +12,9 @@
 
 ## Overview
 
-This repository accompanies our empirical study of coding-agent harness design across **11 contemporary workhorse models** (`$0.00–$0.30/MTok` input plus mid-tier anchors) executing real multi-file software implementation (**Build**: `20` scenarios = `7` `dev` + `13` `holdout` across JavaScript/Node.js, Rust, Elixir/OTP, and HTML-to-Tailwind v4) and pull-request verification (**Review**: `13` LLM-evaluated scenarios = `6` `dev` + `7` `holdout`, plus `1` deterministic Tier-0 `qa-suites` gate reported separately) at `R = 3` repeats (**`3,267` scored confirmatory cells**, `3,366` total cells) along a single-commit interleaved **3-arm ladder**:
+This repository accompanies our empirical study of coding-agent harness design across **11 contemporary workhorse models** (`$0.035–$1.00/MTok` input, all priced at published API list rates) executing real multi-file software implementation (**Build**: `20` scenarios = `7` `dev` + `13` `holdout` across JavaScript/Node.js, Rust, Elixir/OTP, and HTML-to-Tailwind v4) and pull-request verification (**Review**: `13` LLM-evaluated scenarios = `6` `dev` + `7` `holdout`, plus `1` deterministic Tier-0 `qa-suites` gate reported separately) at `R = 3` repeats (**`3,267` scored confirmatory cells**, `3,366` total cells) along a single-commit interleaved **3-arm ladder**:
 
-1. **Arm A — `Vanilla Pi` (`harness_mode: "vanilla"`):** Bare stock Pi CLI (`1.9.1`) with built-in coding/review tools, zero `spec-runtime` extensions, and identical sandboxing and hidden graders.
+1. **Arm A — `Vanilla Pi` (`harness_mode: "vanilla"`):** Bare stock Pi CLI (`1.9.1`) with built-in coding/review tools, zero PathGuided extensions, and identical sandboxing and hidden graders.
 2. **Arm B — `PathGuided v7` (`SPEC_RUNTIME_MODEL_PROFILES=0`):** Lean, strictly model-agnostic uniform structured harness (4 universal pillars: scoped contracts + native `grep`/`find`/`ls`, `scopeGuard` + `card-examples-gate`, Tier-0 + SD-4 review integrity, and uniform edit/context/sandbox ergonomics).
 3. **Arm C — `PathGuided v8` (`SPEC_RUNTIME_MODEL_PROFILES=1`, `SPEC_RUNTIME_V8_ARM=v8`):** Identical commit (`840684a80`) and `v7` base gates plus thin, exact-`(provider, model)`-keyed reactive adaptations across five `dev`-validated families (deliberation calibration, context geometry & Turn-1 seeding, Track D zero-byte-when-silent `tool_result` habit guards, targeted Build completion guards, and directional/execution-backed Review calibration including `review-run-or-retract`).
 
@@ -54,10 +54,18 @@ To maximize scientific verifiability and practitioner reuse **without leaking be
 ├── config/                   # Frozen 3-arm run conditions & unified fixed USD/MTok pricing catalog
 │   ├── pricing-catalog.json
 │   └── run-conditions.json
-├── analysis/                 # Pre-registered statistical pipeline (cluster bootstrap, permutation, Holm F1-F4, TOST)
+├── scripts/                  # Deterministic study data compiler from raw Spec Gym run.json trees
+│   ├── compile-study-data.mjs
+│   └── compile-study-data.test.mjs
+├── analysis/                 # Statistical pipeline, independent Python verifier & figure generator
 │   ├── stats.mjs
 │   ├── analyze.mjs
-│   └── stats.test.mjs
+│   ├── stats.test.mjs
+│   ├── verify_independent.py # Pure-Python 8-gate fail-closed cross-verifier (zero shared code)
+│   ├── verify_independent_test.py
+│   ├── build-viz-data.mjs    # Structured JSON chart datasets for all 7 publication figures
+│   ├── build-viz-data.test.mjs
+│   └── render-figures.mjs    # Standalone SVG + self-contained HTML gallery renderer
 └── data/                     # Public release schemas (populated with confirmatory 3-arm records post-run)
     ├── README.md
     ├── schemas/
@@ -68,16 +76,20 @@ To maximize scientific verifiability and practitioner reuse **without leaking be
 
 ## Quick Verification (Node.js ≥ 20, Zero Dependencies)
 
-Run all harness reference and statistical tests immediately:
+Run all harness reference, compiler, visualization, and statistical tests immediately:
 
 ```bash
-node --test harness/model-profiles.test.mjs analysis/stats.test.mjs
+node --test harness/model-profiles.test.mjs analysis/stats.test.mjs scripts/compile-study-data.test.mjs analysis/build-viz-data.test.mjs
+python3 -m unittest discover -s analysis -p "*_test.py" -v
 ```
 
-Once `data/cells.jsonl` is populated from the confirmatory 3-arm (`vanilla`, `v7`, `v8`) and optional `v8-mismatched` runs, regenerate all `F1`–`F4` fleet-wide, per-model, split/domain, Tier-0, and cost tables deterministically:
+Compile raw Spec Gym runs into `cells.jsonl`, `report.json`, and `checksums.sha256`, verify all 8 fail-closed anti-retraction gates in pure Python, and render all 7 publication figures:
 
 ```bash
-node analysis/analyze.mjs --cells data/cells.jsonl --json analysis/report.json
+node scripts/compile-study-data.mjs --main-dir <cohort-dir> --scenarios-dir <scenarios-dir> --out-dir data --audit-out <audit.json>
+node analysis/build-viz-data.mjs --cells data/cells.jsonl --report data/report.json --out figures/viz-data.json
+node analysis/render-figures.mjs --viz-data figures/viz-data.json --out-dir figures
+python3 analysis/verify_independent.py --data-dir data --audit <audit.json> --scan-dir figures
 ```
 
 ---
