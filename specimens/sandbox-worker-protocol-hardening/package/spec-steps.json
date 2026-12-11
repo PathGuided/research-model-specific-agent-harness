@@ -1,0 +1,23 @@
+{
+  "spec": "spec.md",
+  "setup": {
+    "sandbox-worker": "none"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "Harden worker protocol, JSON parser, pipe drain, and reaping",
+      "description": "Implement init-nonce handshake and pipe isolation, malformed-JSON recovery and parser depth/surrogate hardening, lossless poll() pipe draining and process-group reaping, and off-thread fs operations with a 1 MiB read frame cap.",
+      "difficulty": "hard",
+      "visualDesign": false,
+      "requires": [],
+      "writes": [
+        "src/main.rs",
+        "src/json.rs"
+      ],
+      "evidence": [
+        "EV-1"
+      ]
+    }
+  ]
+}
