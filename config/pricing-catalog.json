@@ -4,7 +4,7 @@
   "currency": "USD",
   "unit": "per_1m_tokens",
   "reasoning_token_billing": "billed_at_output_rate",
-  "notes": "Single fixed public list-price schedule used to price all Vanilla Pi, PathGuided v7, PathGuided v8, and v8-mismatched runs from raw token counts so provider price changes and subscription quotas never confound cross-arm comparisons. Subscription-accessed models (openai-codex/*, github-copilot/*) use published API catalog notional rates.",
+  "notes": "Post-promotion schedule (Ember 1.1 differs from the free-tier rate in the public v0.2-preregistration tag) used to price all Vanilla Pi, PathGuided v7, PathGuided v8, and v8-mismatched runs from raw token counts so provider price changes and subscription quotas never confound cross-arm comparisons. Subscription-accessed models (openai-codex/*, github-copilot/*) use published API catalog notional rates.",
   "models": {
     "openai-codex/gpt-6.1-terra": {
       "billing_mode": "subscription_notional",

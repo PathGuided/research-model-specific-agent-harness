@@ -22,12 +22,12 @@ This directory implements the exact statistical protocol pre-registered for the 
 
 1. **Schema & Required-Field Validation:** validates every row of `cells.jsonl` against `data/schemas/cell-record.schema.json`.
 2. **Completeness & Pairing Matrix Gate:** rejects any duplicate cell key; enforces the full 3-arm confirmatory matrix unless `--allow-partial` is explicitly passed for in-flight dry runs.
-3. **Dual-Engine Arithmetic Parity Gate:** independently recomputes every per-model and fleet-pooled metric (`Build`, `Review`, `Workhorse`, `Clean Specificity`, `Buggy Recall`, `p50/Mean Wall`, `Mean Cost`, `Cost/Accepted Build`, `v7−van`, `v8−v7`, `v8−van`, `v8−mismatched`) directly from `cells.jsonl` and fails closed on drift `> 0.01 pp`, `> 0.05 s`, or `> $0.00005`.
-4. **Override Non-Cherry-Picking Gate:** verifies zero `"8.1"`/`"v8.1"` labels in public artifacts and confirms no `(model, role, scenario)` mixes commits across repeats in the compile audit ledger.
-5. **Pricing Parity Gate:** independently recomputes `cost_usd` from raw token counts and `config/pricing-catalog.json`, enforcing `< 0.1%` drift and zero `$0.00` priced Ember 1.1 cells.
+3. **Dual-Engine Arithmetic Parity Gate:** independently checks summary counts, point estimates and paired mean differences (`Build`, `Review`, `Workhorse`, `Clean Specificity`, `Buggy Recall`, `p50/Mean Wall`, `Mean Cost`, `Cost/Accepted Build`, `v7−van`, `v8−v7`, `v8−van`, `v8−mismatched`) directly from `cells.jsonl` and fails closed on drift `> 0.01 pp`, `> 0.05 s`, or `> $0.00005`.
+4. **Override Non-Cherry-Picking Gate:** verifies zero `"8.1"`/`"v8.1"` labels in public cells and report strings. When a provenance ledger is supplied it confirms no `(model, role, scenario)` mixes commits across repeats in the compile audit ledger.
+5. **Pricing Parity Gate:** independently recomputes `cost_usd` from raw token counts and `config/pricing-catalog.json`, enforcing `< 0.1%` drift for positive expected costs under the selected schedule.
 6. **Tier-0 & Split Quarantine Gate:** confirms `qa-suites` is excluded from LLM Review denominators and `dev`/`holdout` counts match protocol (`7/13` Build, `6/7` Review).
 7. **Zero-Leak Hygiene Gate:** scans all generated data and figure outputs for host paths, secrets/tokens, hidden grader markers, or attribution leaks.
-8. **SHA-256 Checksum & Determinism Gate:** verifies `checksums.sha256` and byte-for-byte deterministic bootstrap output across repeated runs of `analyze.mjs`.
+8. **SHA-256 Checksum & Determinism Gate:** verifies the release manifest and reproduces the published report byte for byte at the locked seed, bootstrap count and permutation count. Partial verification checks determinism across two reduced runs.
 
 ## Visualization Pipeline (`build-viz-data.mjs` & `render-figures.mjs`)
 
@@ -45,3 +45,17 @@ Regenerate confirmatory Markdown tables & JSON report from `data/cells.jsonl`:
 ```bash
 node analysis/analyze.mjs --cells data/cells.jsonl --json analysis/report.json
 ```
+
+The public verifier reads the release cells, report, checksums and repository configuration. Pass `--public-only` to verify these artifacts. Full provenance verification at compilation time also requires the compiler's external audit ledger. The public results omit source run IDs.
+
+### Cost basis
+
+The current catalog prices Ember 1.1 at post-promotion list rates. This changes cost estimates for every arm using that route. The preregistered catalog priced it at zero. To reproduce the locked schedule, extract the catalog from the public tag and pass the same file to the compiler and verifier with `--pricing`.
+
+```sh
+git show v0.2-preregistration:config/pricing-catalog.json > pricing-preregistered.json
+```
+
+### Compiler inputs
+
+For a cohort you supply, pass the input run directory with `--main-dir` and scenario metadata with `--scenarios-dir`. Each finished scenario needs an explicit dev or holdout split. For JavaScript holdouts, pass historical scenario IDs as a comma-separated list with `--hist-v41-scenarios` (an empty string declares an empty historical set). A v8 override cohort also requires `--override-commit-sha`. Store the provenance ledger outside the public output directory. The compiler test builds a complete example of these inputs from synthetic records.

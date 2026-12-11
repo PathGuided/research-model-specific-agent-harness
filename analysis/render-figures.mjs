@@ -199,7 +199,7 @@ export function renderFig1ThreeArmLadder(viz) {
  */
 export function renderFig2CausalMismatched(viz) {
   const f2 = viz.fig2_causal_mismatched;
-  const width = 980;
+  const width = 1130;
   const height = 470;
   if (!f2?.available) {
     return svgDoc(
@@ -207,7 +207,7 @@ export function renderFig2CausalMismatched(viz) {
       260,
       'Figure 2. Causal Model × Intervention Negative Control (Family F4)',
       'v8-mismatched arm not yet present in dataset',
-      `<text x="${width / 2}" y="150" text-anchor="middle" class="axis-label">Run --mismatched-dir to populate Family F4 causal interaction plot.</text>`,
+      `<text x="${width / 2}" y="150" text-anchor="middle" class="axis-label">The negative-control comparison requires observations from the mismatched arm.</text>`,
     );
   }
 
@@ -287,7 +287,7 @@ export function renderFig2CausalMismatched(viz) {
   const modelColors = [PALETTE.v8, PALETTE.teal, PALETTE.purple, PALETTE.v7, PALETTE.pos, PALETTE.mismatched];
   const pmRows = f2.per_model || [];
   // Track label y positions to avoid collisions on the right side
-  const usedLabelYs = [];
+  const endLabels = [];
   pmRows.forEach((pm, idx) => {
     const col = modelColors[idx % modelColors.length];
     const pts = arms
@@ -301,13 +301,16 @@ export function renderFig2CausalMismatched(viz) {
       parts.push(`<circle cx="${p.x}" cy="${py}" r="5" fill="${col}" stroke="#ffffff" stroke-width="1.5"/>`);
     }
     const last = pts[pts.length - 1];
-    let lyLabel = ry + rh - (last.v / 100) * rh + 4;
-    for (const prev of usedLabelYs) {
-      if (Math.abs(lyLabel - prev) < 16) lyLabel = prev + 16;
-    }
-    usedLabelYs.push(lyLabel);
-    const deltaStr = pm.review?.delta_v8_minus_mis != null ? ` (${fmtDelta(pm.review.delta_v8_minus_mis, 1, 'pp')})` : '';
-    parts.push(`<text x="${last.x + 10}" y="${lyLabel}" class="val" style="fill:${col}">${esc(pm.label + deltaStr)}</text>`);
+    const delta = pm.review?.delta_v8_minus_mis;
+    const text = delta == null ? pm.label : `${pm.label} (${fmtDelta(delta, 1, 'pp')})`;
+    endLabels.push({ x: last.x + 10, y: ry + rh - last.v * rh / 100 + 4, text, col });
+  });
+  endLabels.sort((a, b) => a.y - b.y);
+  let previousY = ry - 16;
+  endLabels.forEach((label, i) => {
+    const roomForRest = ry + rh - (endLabels.length - 1 - i) * 16;
+    previousY = Math.min(roomForRest, Math.max(label.y, previousY + 16));
+    parts.push(`<text x="${label.x}" y="${previousY}" class="val" style="fill:${label.col}">${esc(label.text)}</text>`);
   });
 
   const revDelta = f2.contrasts?.v8_vs_mismatched?.review_pp;
@@ -320,8 +323,8 @@ export function renderFig2CausalMismatched(viz) {
   return svgDoc(
     width,
     height,
-    'Figure 2. Causal Model × Intervention Interaction: v8-matched > v7 > v8-mismatched',
-    'Applying identical v8 mechanisms to inverted model assignments degrades accuracy below uniform v7',
+    'Figure 2. Accuracy by Profile Assignment',
+    'Matched scenarios and repeats under the uniform, model-specific and permuted profiles',
     parts.join('\n'),
   );
 }
@@ -485,9 +488,9 @@ export function renderFig4NaturalExperiments(viz) {
   const parts = [];
 
   function drawPairPanel({ x, y, w, h, title, modelA, modelB, colorA, colorB, metrics }) {
-    parts.push(`<text x="${x}" y="${y - 26}" class="panel-title">${esc(title)}</text>`);
-    parts.push(legendItem(x + 6, y - 9, colorA, modelA?.label || 'Model A', 'square'));
-    parts.push(legendItem(x + 225, y - 9, colorB, modelB?.label || 'Model B', 'square'));
+    parts.push(`<text x="${x}" y="${y - 44}" class="panel-title">${esc(title)}</text>`);
+    parts.push(legendItem(x + 6, y - 24, colorA, modelA?.label || 'Model A', 'square'));
+    parts.push(legendItem(x + 225, y - 24, colorB, modelB?.label || 'Model B', 'square'));
     parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PALETTE.panelBg}" rx="4"/>`);
 
     for (const pct of [0, 25, 50, 75, 100]) {
@@ -535,9 +538,9 @@ export function renderFig4NaturalExperiments(viz) {
 
   drawPairPanel({
     x: 58,
-    y: 112,
+    y: 130,
     w: 440,
-    h: 280,
+    h: 262,
     title: 'A. Natural Exp. #1 — Single Minor Version Bump',
     modelA: f4.generational_ember?.baseline,
     modelB: f4.generational_ember?.successor,
@@ -556,10 +559,10 @@ export function renderFig4NaturalExperiments(viz) {
 
   drawPairPanel({
     x: 560,
-    y: 112,
+    y: 130,
     w: 440,
-    h: 280,
-    title: 'B. Natural Exp. #2 — Provider Twin Divergence',
+    h: 262,
+    title: 'B. DeepSeek by Provider',
     modelA: f4.provider_twins_deepseek?.official,
     modelB: f4.provider_twins_deepseek?.isoquant,
     colorA: PALETTE.purple,
@@ -577,8 +580,8 @@ export function renderFig4NaturalExperiments(viz) {
   return svgDoc(
     width,
     height,
-    'Figure 4. Natural Experiments: Minor Checkpoint Leap & Cross-Provider Twin Divergence',
-    'Behavioral profiles diverge across a single minor version bump and across providers serving the same model family',
+    'Figure 4. Accuracy by Model Version and Provider',
+    'Build and Review measurements for the Ember versions and DeepSeek providers',
     parts.join('\n'),
   );
 }

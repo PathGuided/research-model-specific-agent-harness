@@ -170,6 +170,60 @@ class VerifyIndependentTest(unittest.TestCase):
             self.assertEqual(res["gates"]["gate3_arithmetic_parity"]["info"]["mismatches"], 0)
             self.assertTrue(res["gates"]["gate8_checksums_and_determinism"]["info"]["determinism_byte_identical"])
 
+    def test_public_checks_require_requested_inputs_and_report_coverage(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            cells_path, report_path, _ = build_synthetic_dataset(d, include_audit=False)
+            rows = [json.loads(line) for line in cells_path.read_text().splitlines()]
+            report = json.loads(report_path.read_text())
+            report["duration"] = 8.1
+            self.assertTrue(vi.gate4_override_non_cherry_picking(rows, report, None)[0])
+            args = dict(data_dir=d, schema_path=SCHEMA_PATH, pricing_path=PRICING_PATH,
+                        allow_partial=True, check_determinism=False)
+            self.assertTrue(vi.run_all_gates(**args, public_only=True)["ok"])
+            self.assertFalse(vi.run_all_gates(**args)["ok"])
+            self.assertFalse(vi.run_all_gates(**args, public_only=True, audit_path=d / "missing")["ok"])
+            for key in ("arms", "fleet_by_arm", "strata", "negative_control"):
+                incomplete = {k: v for k, v in report.items() if k != key}
+                self.assertFalse(vi.gate3_arithmetic_parity(rows, incomplete)[0], key)
+            rows[0]["repeat"] = 4
+            self.assertFalse(vi.gate2_completeness(rows, json.loads(PRICING_PATH.read_text()), None, True)[0])
+
+    def test_leak_diagnostics_redact_matches_and_require_scan_inputs(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            secret = "ghp_" + "x" * 32
+            (d / "example.txt").write_text(secret)
+            ok, errors, _ = vi.gate7_zero_leak_hygiene([d, d / "missing"])
+            self.assertFalse(ok)
+            self.assertEqual(len(errors), 2)
+            self.assertIn("github_pat", errors[0])
+            self.assertNotIn(secret, str(errors))
+
+    def test_release_replay_detects_changed_confidence_interval_with_matching_checksum(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            cells, report_path, _ = build_synthetic_dataset(d)
+            protocol = dict(json.loads(RUN_CONDITIONS_PATH.read_text())["statistical_protocol"],
+                            bootstrap_replicates=200, permutation_assignments=400)
+            args = (d, cells, ANALYZE_SCRIPT, True, 10, 20, protocol)
+            self.assertTrue(vi.gate8_checksums_and_determinism(*args)[0])
+            report = json.loads(report_path.read_text())
+            report["fleet_pooled"]["v8_vs_v7"]["build"]["boot"]["ciHigh"] += 1
+            report_path.write_text(json.dumps(report, indent=2) + "\n")
+            manifest = d / "checksums.sha256"
+            manifest.write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
+                                        for p in (cells, report_path)))
+            ok, errors, info = vi.gate8_checksums_and_determinism(*args)
+            self.assertFalse(ok)
+            self.assertEqual(info["verified_checksum_files"], ["cells.jsonl", "report.json"])
+            self.assertIn("locked analysis differs from report.json", errors)
+            with manifest.open("a") as f:
+                f.write(f"{'0' * 64}  ../outside\n{'0' * 64}  cells.jsonl\n")
+            _, errors, _ = vi.gate8_checksums_and_determinism(d, cells, None, False, 10, 20)
+            self.assertTrue(any("outside release" in e for e in errors))
+            self.assertTrue(any("duplicate entry" in e for e in errors))
+
     def test_gate2_fails_closed_on_incomplete_full_publish_and_on_duplicates(self):
         with tempfile.TemporaryDirectory() as td:
             d = Path(td)
@@ -251,7 +305,7 @@ class VerifyIndependentTest(unittest.TestCase):
                 allow_partial=True,
                 check_determinism=False,
             )
-            self.assertFalse(res2["gates"]["gate4_override_non_cherry_picking"]["ok"])
+            self.assertTrue(any("version label" in e for e in res2["gates"]["gate4_override_non_cherry_picking"]["errors"]))
 
     def test_gate5_catches_zero_cost_ember11_and_pricing_drift(self):
         with tempfile.TemporaryDirectory() as td:

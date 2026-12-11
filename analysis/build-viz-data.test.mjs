@@ -118,3 +118,13 @@ test('buildVizData and renderAllFigures generate all 7 clean SVGs and self-conta
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('unpaired scenarios and repeats do not change Family F4 slopes or Workhorse', () => {
+  const cells = makeSyntheticCohort().filter(c => c.model_key === 'deepseek/deepseek-flash');
+  const opts = { replicates: 20, assignments: 40 };
+  const baseline = analyzeDataset(cells, opts);
+  const extra = { ...cells.find(c => c.arm === 'v8' && c.role === 'review'), scenario_id: 'unpaired', passed: false };
+  const report = analyzeDataset([...cells, extra, { ...extra, scenario_id: 'r-clean', repeat: 4 }], opts);
+  assert.notEqual(report.per_model[0].review.by_arm.v8.rawPct, baseline.per_model[0].review.by_arm.v8.rawPct);
+  assert.deepEqual(report.negative_control, baseline.negative_control);
+});

@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/PathGuided/research-model-specific-agent-harness/data/schemas/structural-trace.schema.json",
+  "$comment": "Public schema source: https://raw.githubusercontent.com/PathGuided/research-model-specific-agent-harness/main/data/schemas/structural-trace.schema.json",
   "title": "Redacted Structural Event Trace (v2, backwards-compatible with v1)",
   "description": "Per-turn structural telemetry for one cell with zero proprietary source code, diffs, file paths, or prompts. Enables independent verification of turn counts, tool histograms, prefix-cache hit rates, compaction bursts, base completion gates, and v8 intervention triggers.",
   "type": "object",

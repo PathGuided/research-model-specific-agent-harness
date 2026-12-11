@@ -111,6 +111,12 @@ def summarize_cells(cells: Sequence[Dict[str, Any]]) -> Optional[Dict[str, Any]]
     }
 
 
+def workhorse(cells, arm):
+    build = summarize_cells([c for c in cells if c["arm"] == arm and c["role"] == "build"])
+    review = summarize_cells([c for c in cells if c["arm"] == arm and c["role"] == "review"])
+    return (build["rawPct"] + review["rawPct"]) / 2 if build and review else None
+
+
 def paired_cluster_mean_diff(
     cells: Sequence[Dict[str, Any]],
     arm_a: str,
@@ -254,6 +260,12 @@ def gate2_completeness(
         else 1
     )
 
+    for c in cells:
+        if c["repeat"] not in range(1, expected_repeats + 1):
+            errors.append(f"repeat outside 1..{expected_repeats} for {c['cell_id']}")
+        if c["arm"] not in (*CONFIRMATORY_ARMS, "v8-mismatched"):
+            errors.append(f"unexpected study arm {c['arm']!r}")
+
     by_arm_counts: Dict[str, int] = defaultdict(int)
     models_present = set()
     scenarios_by_role: Dict[str, set] = {"build": set(), "review": set()}
@@ -303,7 +315,10 @@ def compare_float(label: str, actual: Optional[float], expected: Optional[float]
     if actual is None or expected is None:
         mismatches.append(f"{label}: report={actual!r} vs python={expected!r}")
         return
-    diff = abs(float(actual) - float(expected))
+    if not check_type(actual, "number"):
+        mismatches.append(f"{label}: expected a finite numeric value")
+        return
+    diff = abs(actual - expected)
     if diff > tol:
         mismatches.append(f"{label}: report={actual:.6f} vs python={expected:.6f} (diff={diff:.6f} > tol={tol})")
 
@@ -340,10 +355,29 @@ def gate3_arithmetic_parity(cells: List[Dict[str, Any]], report: Dict[str, Any])
     compare_exact("tier0_cells", report.get("tier0_cells"), len(tier0), mismatches)
     compare_exact("total_cells", report.get("total_cells"), len(cells), mismatches)
 
-    arms = report.get("arms", [])
+    present = {c["arm"] for c in cells}
+    arms = [arm for arm in (*CONFIRMATORY_ARMS, "v8-mismatched") if arm in present]
+    compare_exact("arms", report.get("arms"), arms, mismatches)
+    compare_exact("fleet_by_arm keys", sorted(report.get("fleet_by_arm", {})), sorted(arms), mismatches)
+    expected_strata = sorted({c["exposure_stratum"] for c in scored})
+    compare_exact("strata", sorted(r["stratum"] for r in report.get("strata", [])), expected_strata, mismatches)
+
+    def pair_key(cell):
+        return (cell["model_key"], cell["role"], cell["scenario_id"], cell["repeat"])
+
+    matched = []
+    has_control = "v8-mismatched" in arms and ("v7" in arms or "v8" in arms)
+    if has_control:
+        keys = [{pair_key(c) for c in scored if c["arm"] == arm}
+                for arm in ("v7", "v8", "v8-mismatched") if arm in arms]
+        common = set.intersection(*keys)
+        matched = [c for c in scored if pair_key(c) in common]
+        if "negative_control" not in report:
+            mismatches.append("missing negative_control")
+
     models = sorted({c["model_key"] for c in scored})
     rep_per_model = {m["model_key"]: m for m in report.get("per_model", [])}
-    compare_exact("model_list", sorted(rep_per_model.keys()), models, mismatches)
+    compare_exact("model_list", sorted(m["model_key"] for m in report.get("per_model", [])), models, mismatches)
 
     # 1. Per-model summaries + contrasts (Build, Review, Clean Specificity, Buggy Recall, Workhorse, Cost)
     py_model_wh: Dict[str, Dict[str, Optional[float]]] = {}
@@ -365,12 +399,9 @@ def gate3_arithmetic_parity(cells: List[Dict[str, Any]], report: Dict[str, Any])
 
             compare_summary_block(f"per_model[{mk}].build.{arm}", rep_m.get("build", {}).get("by_arm", {}).get(arm), b_sum, mismatches)
             compare_summary_block(f"per_model[{mk}].review.{arm}", rep_m.get("review", {}).get("by_arm", {}).get(arm), r_sum, mismatches)
-            if "clean_specificity_by_arm" in rep_m.get("review", {}):
-                compare_summary_block(f"per_model[{mk}].clean_spec.{arm}", rep_m["review"]["clean_specificity_by_arm"].get(arm), clean_sum, mismatches)
-            if "buggy_recall_by_arm" in rep_m.get("review", {}):
-                compare_summary_block(f"per_model[{mk}].buggy_recall.{arm}", rep_m["review"]["buggy_recall_by_arm"].get(arm), buggy_sum, mismatches)
-            if "all_scored_by_arm" in rep_m:
-                compare_summary_block(f"per_model[{mk}].all_scored.{arm}", rep_m["all_scored_by_arm"].get(arm), all_sum, mismatches)
+            compare_summary_block(f"per_model[{mk}].clean_spec.{arm}", rep_m.get("review", {}).get("clean_specificity_by_arm", {}).get(arm), clean_sum, mismatches)
+            compare_summary_block(f"per_model[{mk}].buggy_recall.{arm}", rep_m.get("review", {}).get("buggy_recall_by_arm", {}).get(arm), buggy_sum, mismatches)
+            compare_summary_block(f"per_model[{mk}].all_scored.{arm}", rep_m.get("all_scored_by_arm", {}).get(arm), all_sum, mismatches)
 
             wh = 0.5 * (b_sum["rawPct"] + r_sum["rawPct"]) if (b_sum and r_sum) else None
             wh_nb = (
@@ -394,7 +425,9 @@ def gate3_arithmetic_parity(cells: List[Dict[str, Any]], report: Dict[str, Any])
         for cid, a, b in contrast_defs:
             if a not in arms or b not in arms:
                 continue
-            bn, bdiff = paired_cluster_mean_diff(b_cells, a, b, lambda c: 1.0 if c["passed"] else 0.0, lambda c: c["scenario_id"], 100.0)
+            contrast_cells = ([c for c in matched if c["model_key"] == mk]
+                              if "v8-mismatched" in (a, b) else m_cells)
+            bn, bdiff = paired_cluster_mean_diff([c for c in contrast_cells if c["role"] == "build"], a, b, lambda c: 1.0 if c["passed"] else 0.0, lambda c: c["scenario_id"], 100.0)
             rep_bc = rep_m.get("build", {}).get("contrasts", {}).get(cid)
             if bn == 0:
                 compare_exact(f"per_model[{mk}].build.{cid}", rep_bc, None, mismatches)
@@ -402,7 +435,7 @@ def gate3_arithmetic_parity(cells: List[Dict[str, Any]], report: Dict[str, Any])
                 compare_exact(f"per_model[{mk}].build.{cid}.clusters_n", rep_bc.get("clusters_n") if rep_bc else None, bn, mismatches)
                 compare_float(f"per_model[{mk}].build.{cid}.meanDiff", rep_bc.get("boot", {}).get("meanDiff") if rep_bc else None, bdiff, TOL_PP, mismatches)
 
-            rn, rdiff = paired_cluster_mean_diff(r_cells, a, b, lambda c: 1.0 if c["passed"] else 0.0, lambda c: c["scenario_id"], 100.0)
+            rn, rdiff = paired_cluster_mean_diff([c for c in contrast_cells if c["role"] == "review"], a, b, lambda c: 1.0 if c["passed"] else 0.0, lambda c: c["scenario_id"], 100.0)
             rep_rc = rep_m.get("review", {}).get("contrasts", {}).get(cid)
             if rn == 0:
                 compare_exact(f"per_model[{mk}].review.{cid}", rep_rc, None, mismatches)
@@ -410,7 +443,7 @@ def gate3_arithmetic_parity(cells: List[Dict[str, Any]], report: Dict[str, Any])
                 compare_exact(f"per_model[{mk}].review.{cid}.clusters_n", rep_rc.get("clusters_n") if rep_rc else None, rn, mismatches)
                 compare_float(f"per_model[{mk}].review.{cid}.meanDiff", rep_rc.get("boot", {}).get("meanDiff") if rep_rc else None, rdiff, TOL_PP, mismatches)
 
-            cn, cdiff = paired_cluster_mean_diff(m_cells, a, b, lambda c: float(c.get("cost_usd", 0) or 0), lambda c: f"{c['role']}:{c['scenario_id']}", 1.0)
+            cn, cdiff = paired_cluster_mean_diff(contrast_cells, a, b, lambda c: float(c.get("cost_usd", 0) or 0), lambda c: f"{c['role']}:{c['scenario_id']}", 1.0)
             rep_cc = rep_m.get("cost_contrasts", {}).get(cid)
             if cn == 0:
                 compare_exact(f"per_model[{mk}].cost.{cid}", rep_cc, None, mismatches)
@@ -419,6 +452,9 @@ def gate3_arithmetic_parity(cells: List[Dict[str, Any]], report: Dict[str, Any])
 
             wh_a = py_model_wh[mk].get(a)
             wh_b = py_model_wh[mk].get(b)
+            if "v8-mismatched" in (a, b):
+                wh_a = workhorse(contrast_cells, a)
+                wh_b = workhorse(contrast_cells, b)
             wh_delta = (wh_b - wh_a) if (wh_a is not None and wh_b is not None) else None
             compare_float(f"per_model[{mk}].workhorse_delta.{cid}", rep_m.get("workhorse_deltas_pp", {}).get(cid), wh_delta, TOL_PP, mismatches)
             checks_run += 4
@@ -426,22 +462,22 @@ def gate3_arithmetic_parity(cells: List[Dict[str, Any]], report: Dict[str, Any])
     # 2. Fleet-by-arm & Family F1 pooled contrasts
     f1_build = [c for c in scored if c["role"] == "build"]
     f1_rev = [c for c in scored if c["role"] == "review"]
-    if "fleet_by_arm" in report:
-        for arm in arms:
-            rep_fa = report["fleet_by_arm"].get(arm, {})
-            b_sum = summarize_cells([c for c in f1_build if c["arm"] == arm])
-            r_sum = summarize_cells([c for c in f1_rev if c["arm"] == arm])
-            rc_sum = summarize_cells([c for c in f1_rev if c["arm"] == arm and is_clean_review(c)])
-            rb_sum = summarize_cells([c for c in f1_rev if c["arm"] == arm and is_buggy_review(c)])
-            all_sum = summarize_cells([c for c in scored if c["arm"] == arm])
-            compare_summary_block(f"fleet_by_arm[{arm}].build", rep_fa.get("build"), b_sum, mismatches)
-            compare_summary_block(f"fleet_by_arm[{arm}].review", rep_fa.get("review"), r_sum, mismatches)
-            compare_summary_block(f"fleet_by_arm[{arm}].review_clean", rep_fa.get("review_clean"), rc_sum, mismatches)
-            compare_summary_block(f"fleet_by_arm[{arm}].review_buggy", rep_fa.get("review_buggy"), rb_sum, mismatches)
-            compare_summary_block(f"fleet_by_arm[{arm}].all_scored", rep_fa.get("all_scored"), all_sum, mismatches)
-            wh = 0.5 * (b_sum["rawPct"] + r_sum["rawPct"]) if (b_sum and r_sum) else None
-            compare_float(f"fleet_by_arm[{arm}].workhorsePct", rep_fa.get("workhorsePct"), wh, TOL_PP, mismatches)
-            checks_run += 6
+    for arm in arms:
+        rep_fa = report.get("fleet_by_arm", {}).get(arm, {})
+        b_sum = summarize_cells([c for c in f1_build if c["arm"] == arm])
+        r_sum = summarize_cells([c for c in f1_rev if c["arm"] == arm])
+        rc_sum = summarize_cells([c for c in f1_rev if c["arm"] == arm and is_clean_review(c)])
+        rb_sum = summarize_cells([c for c in f1_rev if c["arm"] == arm and is_buggy_review(c)])
+        all_sum = summarize_cells([c for c in scored if c["arm"] == arm])
+        compare_summary_block(f"fleet_by_arm[{arm}].build", rep_fa.get("build"), b_sum, mismatches)
+        compare_summary_block(f"fleet_by_arm[{arm}].review", rep_fa.get("review"), r_sum, mismatches)
+        compare_summary_block(f"fleet_by_arm[{arm}].review_clean", rep_fa.get("review_clean"), rc_sum, mismatches)
+        compare_summary_block(f"fleet_by_arm[{arm}].review_buggy", rep_fa.get("review_buggy"), rb_sum, mismatches)
+        compare_summary_block(f"fleet_by_arm[{arm}].all_scored", rep_fa.get("all_scored"), all_sum, mismatches)
+        wh = 0.5 * (b_sum["rawPct"] + r_sum["rawPct"]) if (b_sum and r_sum) else None
+        compare_float(f"fleet_by_arm[{arm}].workhorsePct", rep_fa.get("workhorsePct"), wh, TOL_PP, mismatches)
+        checks_run += 6
+
 
     f1_defs = [
         ("v7_vs_vanilla", "vanilla", "v7"),
@@ -499,18 +535,25 @@ def gate3_arithmetic_parity(cells: List[Dict[str, Any]], report: Dict[str, Any])
             if a not in arms or b not in arms:
                 continue
             rep_f4 = nc.get("contrasts", {}).get(cid, {})
-            bn, bdiff = paired_cluster_mean_diff(f1_build, a, b, lambda c: 1.0 if c["passed"] else 0.0, lambda c: f"{c['model_key']}::{c['scenario_id']}", 100.0)
-            rn, rdiff = paired_cluster_mean_diff(f1_rev, a, b, lambda c: 1.0 if c["passed"] else 0.0, lambda c: f"{c['model_key']}::{c['scenario_id']}", 100.0)
+            bn, bdiff = paired_cluster_mean_diff([c for c in matched if c["role"] == "build"], a, b, lambda c: 1.0 if c["passed"] else 0.0, lambda c: f"{c['model_key']}::{c['scenario_id']}", 100.0)
+            rn, rdiff = paired_cluster_mean_diff([c for c in matched if c["role"] == "review"], a, b, lambda c: 1.0 if c["passed"] else 0.0, lambda c: f"{c['model_key']}::{c['scenario_id']}", 100.0)
             if bn > 0:
                 compare_float(f"negative_control.{cid}.build.meanDiff", rep_f4.get("build", {}).get("boot", {}).get("meanDiff"), bdiff, TOL_PP, mismatches)
             if rn > 0:
                 compare_float(f"negative_control.{cid}.review.meanDiff", rep_f4.get("review", {}).get("boot", {}).get("meanDiff"), rdiff, TOL_PP, mismatches)
-            checks_run += 2
+            wh_diffs = []
+            for mk in models:
+                group = [c for c in matched if c["model_key"] == mk]
+                wa, wb = workhorse(group, a), workhorse(group, b)
+                if wa is not None and wb is not None:
+                    wh_diffs.append(wb - wa)
+            compare_float(f"negative_control.{cid}.workhorse", (rep_f4.get("workhorse") or {}).get("boot", {}).get("meanDiff"), py_mean(wh_diffs), TOL_PP, mismatches)
+            checks_run += 3
 
         # Verify matched_subset_by_arm and ordering check
-        mis_pairs = {(c["model_key"], c["role"], c["scenario_id"]) for c in scored if c["arm"] == "v8-mismatched"}
-        matched = [c for c in scored if (c["model_key"], c["role"], c["scenario_id"]) in mis_pairs]
-        if "matched_subset_by_arm" in nc:
+        if "matched_subset_by_arm" not in nc:
+            mismatches.append("missing negative_control.matched_subset_by_arm")
+        else:
             for arm in [x for x in ("vanilla", "v7", "v8", "v8-mismatched") if x in arms]:
                 mb = summarize_cells([c for c in matched if c["role"] == "build" and c["arm"] == arm])
                 mr = summarize_cells([c for c in matched if c["role"] == "review" and c["arm"] == arm])
@@ -523,17 +566,25 @@ def gate3_arithmetic_parity(cells: List[Dict[str, Any]], report: Dict[str, Any])
 
 def gate4_override_non_cherry_picking(
     cells: List[Dict[str, Any]],
-    cells_raw_text: str,
-    report_raw_text: str,
+    report: Dict[str, Any],
     audit: Optional[Dict[str, Any]],
 ) -> Tuple[bool, List[str], Dict[str, Any]]:
     errors: List[str] = []
 
     # 1. Confirm ZERO "8.1" / "v8.1" labels leaked into cells.jsonl or report.json
-    if VERSION_81_PATTERN.search(cells_raw_text):
-        errors.append('Detected forbidden "8.1"/"v8.1" label inside cells.jsonl')
-    if VERSION_81_PATTERN.search(report_raw_text):
-        errors.append('Detected forbidden "8.1"/"v8.1" label inside report.json')
+    def has_label(value):
+        if isinstance(value, str):
+            return bool(VERSION_81_PATTERN.search(value))
+        if isinstance(value, dict):
+            return any(has_label(k) or has_label(v) for k, v in value.items())
+        if isinstance(value, list):
+            return any(has_label(v) for v in value)
+        return False
+
+    if has_label(cells):
+        errors.append('Detected forbidden version label inside cells.jsonl')
+    if has_label(report):
+        errors.append('Detected forbidden version label inside report.json')
 
     for idx, c in enumerate(cells):
         if c.get("arm") not in ("vanilla", "v7", "v8", "v8-mismatched", "v5", "v6"):
@@ -551,7 +602,18 @@ def gate4_override_non_cherry_picking(
     if audit is not None:
         audit_rows = audit.get("cells", [])
         audit_by_id = {r["cell_id"]: r for r in audit_rows}
-        cell_ids = {c["cell_id"] for c in cells}
+        if len(audit_by_id) != len(audit_rows):
+            errors.append("duplicate audit cell_id")
+        public_by_id = {c["cell_id"]: c for c in cells}
+        if len(public_by_id) != len(cells):
+            errors.append("duplicate public cell_id")
+        for cid in public_by_id.keys() & audit_by_id.keys():
+            row = audit_by_id[cid]
+            if any(row.get(key) != public_by_id[cid][key] for key in ("arm", "model_key", "scenario_id", "role", "repeat", "outcome")):
+                errors.append("audit cell identity or outcome disagrees with public row")
+            if not row.get("source_commit_sha") or not isinstance(row.get("override_applied"), bool):
+                errors.append("audit row missing revision or override status")
+        cell_ids = set(public_by_id)
         if cell_ids != set(audit_by_id.keys()):
             missing_in_audit = len(cell_ids - set(audit_by_id.keys()))
             extra_in_audit = len(set(audit_by_id.keys()) - cell_ids)
@@ -588,9 +650,12 @@ def gate5_pricing_parity(cells: List[Dict[str, Any]], pricing: Dict[str, Any]) -
         errors.append(f"pricing catalog missing {EMBER_11_KEY}")
     else:
         r = ember_cfg.get("rates_per_mtok", {})
-        if ember_cfg.get("billing_mode") != "api_per_token_published_list":
+        if ember_cfg.get("billing_mode") == "free_tier":
+            if any(r.get(k) != 0 for k in ("input", "output", "cache_read", "cache_write")):
+                errors.append("free-tier Ember rates must be zero")
+        elif ember_cfg.get("billing_mode") != "api_per_token_published_list":
             errors.append(f"{EMBER_11_KEY} billing_mode={ember_cfg.get('billing_mode')!r}, expected 'api_per_token_published_list'")
-        if float(r.get("input", 0)) <= 0 or float(r.get("output", 0)) <= 0:
+        elif float(r.get("input", 0)) <= 0 or float(r.get("output", 0)) <= 0:
             errors.append(f"{EMBER_11_KEY} rates must be strictly positive published list rates, got {r}")
 
     ember_cells_checked = 0
@@ -631,7 +696,7 @@ def gate5_pricing_parity(cells: List[Dict[str, Any]], pricing: Dict[str, Any]) -
 
         if mk == EMBER_11_KEY:
             ember_cells_checked += 1
-            if (inp + out + cr + cw) > 0 and actual_usd <= 0.0:
+            if expected_usd > 0 and actual_usd <= 0.0:
                 ember_zero_cost += 1
                 errors.append(f"row {idx} ({c.get('cell_id')}): Ember 1.1 cell has $0.00 cost despite non-zero tokens")
 
@@ -712,8 +777,10 @@ def gate7_zero_leak_hygiene(scan_paths: List[Path]) -> Tuple[bool, List[str], Di
     files_scanned = 0
     for root in scan_paths:
         if not root.exists():
+            errors.append(f"missing requested scan target: {root.name}")
             continue
         targets = [root] if root.is_file() else sorted(p for p in root.rglob("*") if p.is_file())
+        scanned_before = files_scanned
         for fp in targets:
             if fp.suffix.lower() not in (".jsonl", ".json", ".sha256", ".svg", ".html", ".md", ".txt", ".csv"):
                 continue
@@ -722,8 +789,9 @@ def gate7_zero_leak_hygiene(scan_paths: List[Path]) -> Tuple[bool, List[str], Di
             for label, pat in FORBIDDEN_LEAK_PATTERNS:
                 m = pat.search(text)
                 if m:
-                    snippet = m.group(0)[:60]
-                    errors.append(f"leak [{label}] in {fp.name}: matched {snippet!r}")
+                    errors.append(f"leak [{label}] in {fp.name} at character {m.start()}")
+        if files_scanned == scanned_before:
+            errors.append(f"no supported files in requested scan target: {root.name}")
     return len(errors) == 0, errors, {"files_scanned": files_scanned, "leaks": len(errors)}
 
 
@@ -734,6 +802,7 @@ def gate8_checksums_and_determinism(
     check_determinism: bool,
     det_replicates: int,
     det_assignments: int,
+    release_protocol: Optional[Dict[str, Any]] = None,
 ) -> Tuple[bool, List[str], Dict[str, Any]]:
     errors: List[str] = []
     cs_path = data_dir / "checksums.sha256"
@@ -748,13 +817,20 @@ def gate8_checksums_and_determinism(
             if not line:
                 continue
             parts = line.split(None, 1)
-            if len(parts) != 2 or len(parts[0]) != 64:
+            if len(parts) != 2 or not re.fullmatch(r"[a-fA-F0-9]{64}", parts[0]):
                 errors.append(f"checksums.sha256 line {line_no}: malformed entry {raw!r}")
                 continue
             hex_digest, fname = parts[0].lower(), parts[1].strip()
+            name = Path(fname)
+            target = data_dir / name
+            if name.is_absolute() or ".." in name.parts or data_dir.resolve() not in target.resolve().parents:
+                errors.append(f"checksums.sha256 line {line_no}: path outside release")
+                continue
+            if fname != name.as_posix() or fname in listed:
+                errors.append(f"checksums.sha256 line {line_no}: noncanonical or duplicate entry")
+                continue
             listed[fname] = hex_digest
-            target = data_dir / fname
-            if not target.exists():
+            if not target.is_file():
                 errors.append(f"checksums.sha256 references missing file {fname}")
                 continue
             actual_hex = hashlib.sha256(target.read_bytes()).hexdigest()
@@ -766,6 +842,7 @@ def gate8_checksums_and_determinism(
             if req not in listed:
                 errors.append(f"checksums.sha256 missing required entry '{req}'")
 
+    release_reproduced: Optional[bool] = None
     determinism_ok: Optional[bool] = None
     if check_determinism:
         script = analyze_script or (REPO_ROOT / "analysis" / "analyze.mjs")
@@ -786,22 +863,37 @@ def gate8_checksums_and_determinism(
                     "--assignments",
                     str(det_assignments),
                 ]
+                if release_protocol is not None:
+                    cmd_base = ["node", str(script), "--cells", str(cells_path),
+                                "--replicates", str(release_protocol["bootstrap_replicates"]),
+                                "--assignments", str(release_protocol["permutation_assignments"]),
+                                "--seed", release_protocol["prng_seed"]]
                 r1 = subprocess.run(cmd_base + ["--json", str(out1)], capture_output=True, text=True)
-                r2 = subprocess.run(cmd_base + ["--json", str(out2)], capture_output=True, text=True)
-                if r1.returncode != 0 or r2.returncode != 0:
-                    errors.append(f"determinism run failed: rc1={r1.returncode}, rc2={r2.returncode}")
+                # The released report is the first run at the locked settings.
+                # Partial snapshots have no locked output and use two scratch runs.
+                if release_protocol is not None:
+                    out2 = data_dir / "report.json"
+                    second_rc = 0
+                else:
+                    second_rc = subprocess.run(cmd_base + ["--json", str(out2)], capture_output=True, text=True).returncode
+                if r1.returncode != 0 or second_rc != 0:
+                    errors.append(f"determinism run failed: rc1={r1.returncode}, rc2={second_rc}")
                     determinism_ok = False
                 else:
                     b1 = out1.read_bytes()
                     b2 = out2.read_bytes()
                     if b1 != b2:
-                        errors.append("bootstrap determinism failed: two runs of analyze.mjs differed byte-for-byte")
+                        errors.append("locked analysis differs from report.json" if release_protocol is not None else "bootstrap determinism failed")
                         determinism_ok = False
                     else:
                         determinism_ok = True
+                if release_protocol is not None:
+                    release_reproduced = determinism_ok
+
 
     return len(errors) == 0, errors, {
         "verified_checksum_files": verified_files,
+        "locked_report_reproduced": release_reproduced,
         "determinism_checked": check_determinism,
         "determinism_byte_identical": determinism_ok,
     }
@@ -815,6 +907,7 @@ def run_all_gates(
     run_conditions_path: Optional[Path] = None,
     audit_path: Optional[Path] = None,
     extra_scan_paths: Optional[List[Path]] = None,
+    public_only: bool = False,
     allow_partial: bool = False,
     check_determinism: bool = True,
     det_replicates: int = 500,
@@ -830,13 +923,17 @@ def run_all_gates(
     report = json.loads(report_raw_text)
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     pricing = json.loads(pricing_path.read_text(encoding="utf-8"))
-    run_conditions = json.loads(run_conditions_path.read_text(encoding="utf-8")) if (run_conditions_path and run_conditions_path.exists()) else None
+    conditions_file = run_conditions_path or REPO_ROOT / "config" / "run-conditions.json"
+    run_conditions = json.loads(conditions_file.read_text(encoding="utf-8"))
     audit = json.loads(audit_path.read_text(encoding="utf-8")) if (audit_path and audit_path.exists()) else None
 
     g1_ok, g1_err = gate1_schema(cells, schema)
     g2_ok, g2_err, g2_info = gate2_completeness(cells, pricing, run_conditions, allow_partial)
     g3_ok, g3_err, g3_info = gate3_arithmetic_parity(cells, report)
-    g4_ok, g4_err, g4_info = gate4_override_non_cherry_picking(cells, cells_raw_text, report_raw_text, audit)
+    g4_ok, g4_err, g4_info = gate4_override_non_cherry_picking(cells, report, audit)
+    if audit is None and (audit_path is not None or not public_only):
+        g4_ok = False
+        g4_err.append("missing audit ledger for provenance verification")
     g5_ok, g5_err, g5_info = gate5_pricing_parity(cells, pricing)
     g6_ok, g6_err, g6_info = gate6_tier0_and_splits(cells, report, allow_partial)
     scan_paths = [data_dir] + (extra_scan_paths or [])
@@ -845,9 +942,10 @@ def run_all_gates(
         data_dir,
         cells_path,
         analyze_script,
-        check_determinism,
+        check_determinism and g1_ok and g2_ok,
         det_replicates,
         det_assignments,
+        release_protocol=None if allow_partial else run_conditions["statistical_protocol"],
     )
 
     gates = {
@@ -870,7 +968,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--schema", default=str(REPO_ROOT / "data" / "schemas" / "cell-record.schema.json"))
     parser.add_argument("--pricing", default=str(REPO_ROOT / "config" / "pricing-catalog.json"))
     parser.add_argument("--run-conditions", default=str(REPO_ROOT / "config" / "run-conditions.json"))
-    parser.add_argument("--audit", default=None, help="Optional compile audit ledger JSON")
+    parser.add_argument("--audit", default=None, help="Compile audit ledger for provenance verification")
+    parser.add_argument("--public-only", action="store_true", help="Verify public artifacts without a private provenance ledger")
     parser.add_argument("--scan-dir", action="append", default=[], help="Additional directories/files to scan in Gate 7")
     parser.add_argument("--allow-partial", action="store_true", help="Allow incomplete matrix during live dry runs (still fails closed on duplicates/parity/leaks)")
     parser.add_argument("--skip-determinism", action="store_true", help="Skip two-run analyze.mjs determinism check in Gate 8")
@@ -885,6 +984,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         pricing_path=Path(args.pricing),
         run_conditions_path=Path(args.run_conditions) if args.run_conditions else None,
         audit_path=Path(args.audit) if args.audit else None,
+        public_only=args.public_only,
         extra_scan_paths=[Path(p) for p in args.scan_dir],
         allow_partial=args.allow_partial,
         check_determinism=not args.skip_determinism,
@@ -904,7 +1004,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             for err in gate["errors"][:15]:
                 print(f"       - {err}")
 
-    print(f"\nOVERALL: {'ALL 8 GATES PASSED' if result['ok'] else 'VERIFICATION FAILED (FAIL-CLOSED)'}")
+    scope = []
+    if not result["gates"]["gate4_override_non_cherry_picking"]["info"]["audit_checked"]:
+        scope.append("provenance unchecked")
+    if args.skip_determinism:
+        scope.append("determinism unchecked")
+    if args.allow_partial:
+        scope.append("incomplete matrix allowed")
+    success = "CHECKS PASSED (" + ", ".join(scope) + ")" if scope else "ALL 8 GATES PASSED"
+    print(f"\nOVERALL: {success if result['ok'] else 'VERIFICATION FAILED (FAIL-CLOSED)'}")
     return 0 if result["ok"] else 1
 
 

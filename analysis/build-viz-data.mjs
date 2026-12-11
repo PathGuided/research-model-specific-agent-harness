@@ -268,12 +268,12 @@ export function buildVizData(cells, report) {
 
   const fig4 = {
     generational_ember: {
-      title: 'Generational Leap: Muse Ember 1.0 (Vertex) vs. 1.1 (Meta)',
+      title: 'Muse Ember 1.0 (Vertex) vs. 1.1 (Meta)',
       baseline: extractModelCard('openrouter-muse-google-vertex/meta/muse-ember'),
       successor: extractModelCard('openrouter-meta/meta/muse-ember-1.1:free'),
     },
     provider_twins_deepseek: {
-      title: 'Cross-Provider Twin Divergence: DeepSeek Official vs. Isoquant',
+      title: 'DeepSeek Official vs. Isoquant',
       official: extractModelCard('deepseek/deepseek-flash'),
       isoquant: extractModelCard('isoquant/deepseek-v4.1-flash-1017-fast'),
     },

@@ -226,8 +226,7 @@ export function analyzeDataset(allCells, opts = {}) {
   const models = [...new Set(scoredCells.map(c => c.model_key))].sort();
 
   // Per-model summaries & contrasts (Family F2).
-  const perModel = models.map(modelKey => {
-    const mCells = scoredCells.filter(c => c.model_key === modelKey);
+  function summarizeModel(modelKey, mCells, contrasts) {
     const buildCells = mCells.filter(c => c.role === 'build');
     const revCells = mCells.filter(c => c.role === 'review');
 
@@ -261,7 +260,7 @@ export function analyzeDataset(allCells, opts = {}) {
     const revContrasts = {};
     const costContrasts = {};
     const workhorseDeltas = {};
-    for (const { id, a, b } of [...primaryContrasts, ...f4Contrasts]) {
+    for (const { id, a, b } of contrasts) {
       const runBuildTost = (isV02Mode && isBuildNearControl && id === 'v8_vs_v7')
         || (!isV02Mode && isLegacyNoOp && id === 'v6_vs_v5');
       const runRevTost = !isV02Mode && isLegacyNoOp && id === 'v6_vs_v5';
@@ -339,7 +338,8 @@ export function analyzeDataset(allCells, opts = {}) {
       workhorse_deltas_pp: workhorseDeltas,
       ...legacyFields,
     };
-  });
+  }
+  const perModel = models.map(mk => summarizeModel(mk, scoredCells.filter(c => c.model_key === mk), primaryContrasts));
 
   // Family F2: Holm-Bonferroni correction across models per contrast & role.
   if (isV02Mode) {
@@ -518,21 +518,37 @@ export function analyzeDataset(allCells, opts = {}) {
   // Family F4: Planned follow-on v8-mismatched negative control (when present).
   let negativeControl = null;
   if (f4Contrasts.length > 0) {
+    // Compare the same model, scenario and repeat across the available F4 arms.
+    const comparisonArms = ['v7', 'v8', 'v8-mismatched'].filter(arm => presentArms.has(arm));
+    const pairKey = c => JSON.stringify([c.model_key, c.role, c.scenario_id, c.repeat]);
+    const keysByArm = comparisonArms.map(arm => new Set(f1Cells.filter(c => c.arm === arm).map(pairKey)));
+    const matchedSubset = f1Cells.filter(c => keysByArm.every(keys => keys.has(pairKey(c))));
+    const matchedBuild = matchedSubset.filter(c => c.role === 'build');
+    const matchedRev = matchedSubset.filter(c => c.role === 'review');
+    const matchedModels = perModel.map(model => {
+      const rows = matchedSubset.filter(c => c.model_key === model.model_key);
+      const matched = summarizeModel(model.model_key, rows, f4Contrasts);
+      Object.assign(model.workhorse_deltas_pp, matched.workhorse_deltas_pp);
+      Object.assign(model.build.contrasts, matched.build.contrasts);
+      Object.assign(model.review.contrasts, matched.review.contrasts);
+      Object.assign(model.cost_contrasts, matched.cost_contrasts);
+      return matched;
+    });
     const f4Results = {};
     const f4Handles = [];
     for (const { id, a, b } of f4Contrasts) {
       const entry = {
-        build: evaluateContrast(f1Build, a, b, c => cellPassed(c, opts), c => `${c.model_key}::${c.scenario_id}`, {
+        build: evaluateContrast(matchedBuild, a, b, c => cellPassed(c, opts), c => `${c.model_key}::${c.scenario_id}`, {
           scale: 100, replicates, assignments, seed: `${seed}:f4:build:${id}`,
         }),
-        review: evaluateContrast(f1Rev, a, b, c => cellPassed(c, opts), c => `${c.model_key}::${c.scenario_id}`, {
+        review: evaluateContrast(matchedRev, a, b, c => cellPassed(c, opts), c => `${c.model_key}::${c.scenario_id}`, {
           scale: 100, replicates, assignments, seed: `${seed}:f4:review:${id}`,
         }),
-        workhorse: evaluateWorkhorseContrast(perModel, a, b, { replicates, assignments, seed: `${seed}:f4:workhorse:${id}` }),
-        wall_sec: evaluateContrast(f1Cells, a, b, c => (Number(c.wall_ms) || 0) / 1000, c => `${c.model_key}::${c.role}::${c.scenario_id}`, {
+        workhorse: evaluateWorkhorseContrast(matchedModels, a, b, { replicates, assignments, seed: `${seed}:f4:workhorse:${id}` }),
+        wall_sec: evaluateContrast(matchedSubset, a, b, c => (Number(c.wall_ms) || 0) / 1000, c => `${c.model_key}::${c.role}::${c.scenario_id}`, {
           scale: 1, replicates, assignments, seed: `${seed}:f4:wall:${id}`, includeWilcoxon: true,
         }),
-        cost_usd: evaluateContrast(f1Cells, a, b, c => Number(c.cost_usd) || 0, c => `${c.model_key}::${c.role}::${c.scenario_id}`, {
+        cost_usd: evaluateContrast(matchedSubset, a, b, c => Number(c.cost_usd) || 0, c => `${c.model_key}::${c.role}::${c.scenario_id}`, {
           scale: 1, replicates, assignments, seed: `${seed}:f4:cost:${id}`, includeWilcoxon: true,
         }),
       };
@@ -542,14 +558,6 @@ export function analyzeDataset(allCells, opts = {}) {
       }
     }
     applyHolmToItems(f4Handles, x => x.perm?.pValue ?? null, (x, hp) => { x.holm_p = hp; });
-
-    // Apples-to-apples subset restricted to (model_key, role, scenario_id) pairs tested in v8-mismatched.
-    const mismatchedPairs = new Set(
-      f1Cells.filter(c => c.arm === 'v8-mismatched').map(c => `${c.model_key}::${c.role}::${c.scenario_id}`),
-    );
-    const matchedSubset = f1Cells.filter(c => mismatchedPairs.has(`${c.model_key}::${c.role}::${c.scenario_id}`));
-    const matchedBuild = matchedSubset.filter(c => c.role === 'build');
-    const matchedRev = matchedSubset.filter(c => c.role === 'review');
 
     const matchedSubsetByArm = {};
     for (const arm of ['vanilla', 'v7', 'v8', 'v8-mismatched'].filter(a => presentArms.has(a))) {
@@ -578,7 +586,7 @@ export function analyzeDataset(allCells, opts = {}) {
 
     const mismatchedModels = [...new Set(f1Cells.filter(c => c.arm === 'v8-mismatched').map(c => c.model_key))].sort();
     const f4PerModel = mismatchedModels.map(mk => {
-      const row = perModel.find(m => m.model_key === mk);
+      const row = matchedModels.find(m => m.model_key === mk);
       return {
         model_key: mk,
         build: {

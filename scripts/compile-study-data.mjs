@@ -6,18 +6,18 @@
 // Usage:
 //   node scripts/compile-study-data.mjs \
 //     --main-dir <cohort-dir> \
-//     [--v8-override-dir <override-dir>] \
+//     [--v8-override-dir <override-dir> --override-commit-sha <sha>] \
 //     [--override-models <m1,m2,...>] \
 //     [--override-policy full-scenario|replace-all|cell] \
 //     [--mismatched-dir <mismatched-dir>] \
-//     [--scenarios-dir <scenarios-dir>] \
+//     --scenarios-dir <scenarios-dir> [--hist-v41-scenarios <ids>] \
 //     [--pricing config/pricing-catalog.json] \
 //     [--run-conditions config/run-conditions.json] \
 //     [--out-dir <out-dir>] \
 //     [--audit-out <audit.json>]
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, realpathSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { analyzeDataset } from '../analysis/analyze.mjs';
@@ -61,6 +61,14 @@ function walkFilesSorted(rootDir, predicate, out = []) {
     }
   }
   return out;
+}
+
+// Resolve existing ancestors too, so aliases of the public directory are covered.
+function canonicalDestination(path) {
+  const absolute = resolve(path);
+  return existsSync(absolute)
+    ? realpathSync(absolute)
+    : join(canonicalDestination(dirname(absolute)), basename(absolute));
 }
 
 /**
@@ -181,21 +189,21 @@ export function inferReviewGroundTruth(role, scenarioId, rawCell, scMeta) {
   return { review_ground_truth: null, review_class: null, tier0_excluded: false };
 }
 
-export function inferExposureStratum({ role, split, domain, scenarioId, stepDifficulty, tier0Excluded, histV41Set }) {
+export function inferExposureStratum({ role, split, domain, scenarioId, tier0Excluded, histV41Set }) {
   if (role === 'review') {
     if (tier0Excluded) return 'review_tier0_qa_suites';
     return split === 'dev' ? 'review_dev' : 'review_holdout';
   }
   if (split === 'dev') return 'build_dev';
   if (domain !== 'js_node') return 'build_holdout_non_js';
-  if (histV41Set && histV41Set.size > 0) {
+  if (histV41Set) {
     return histV41Set.has(scenarioId) ? 'build_holdout_js_hist_v41' : 'build_holdout_js_zero_exp';
   }
-  return stepDifficulty === 'hard' ? 'build_holdout_js_hist_v41' : 'build_holdout_js_zero_exp';
+  throw new Error('JS holdout exposure requires --hist-v41-scenarios (comma-separated historical scenario IDs)');
 }
 
 export function inferRoleFromRaw(relPath, rawCell) {
-  const normPath = relPath.replace(/\\/g, '/');
+  const normPath = '/' + relPath.replace(/\\/g, '/');
   if (normPath.includes('/spec-step-run/')) return 'build';
   if (normPath.includes('/spec-branch-review/')) return 'review';
 
@@ -227,7 +235,7 @@ export function inferArmFromRaw(relPath, runJson, rawCell, forcedArm = null) {
   if (forcedArm) return forcedArm;
   const candidate = rawCell?.arm || runJson?.arm_id || null;
   if (candidate && ARM_RANK.has(candidate)) return candidate;
-  const normPath = relPath.replace(/\\/g, '/');
+  const normPath = '/' + relPath.replace(/\\/g, '/');
   const m = normPath.match(/\/arm-(vanilla|v7|v8-mismatched|v8)\//);
   if (m) return m[1];
   throw new Error(`Unable to determine valid arm for cell ${rawCell?.id ?? rawCell?.scenario} at ${relPath}`);
@@ -318,6 +326,9 @@ function compareCandidatePrecedence(a, b) {
  * Scans a raw cohort directory of `run.json` files and collects all finished cells.
  */
 export function scanRawCohortDir(cohortDir, { forcedArm = null, sourceCohort = 'main', sourceCommitSha = null } = {}) {
+  if (!statSync(cohortDir, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new Error(`Missing ${sourceCohort} cohort directory`);
+  }
   const runFiles = walkFilesSorted(cohortDir, name => name === 'run.json');
   const rawRecords = [];
 
@@ -329,12 +340,13 @@ export function scanRawCohortDir(cohortDir, { forcedArm = null, sourceCohort = '
     for (const cell of cells) {
       if (cell?.state !== 'finished' || cell?.outcome == null) continue;
       const modelKey = normalizeModelKey(cell.model);
-      if (!modelKey) continue;
       const role = inferRoleFromRaw(relPath, cell);
       const arm = inferArmFromRaw(relPath, runJson, cell, forcedArm);
       const scenarioId = String(cell.scenario || '').trim();
       const repeat = Number(cell.repeat);
-      if (!scenarioId || !Number.isInteger(repeat) || repeat < 1) continue;
+      if (!scenarioId || !Number.isInteger(repeat) || repeat < 1 || !modelKey) {
+        throw new Error(`Invalid finished cell identity in ${sourceCohort} cohort`);
+      }
       const outcome = normalizeOutcome(cell.outcome, cell);
       const blocked = isBlockedOutcome(outcome);
 
@@ -397,6 +409,11 @@ export function applyV8Overrides(mainRecords, overrideRecords, {
   overrideModels = null,
   expectedRepeats = 3,
 } = {}) {
+  for (const rec of [...mainRecords, ...overrideRecords]) {
+    if (!Number.isInteger(rec.repeat) || rec.repeat < 1 || rec.repeat > expectedRepeats) {
+      throw new Error(`Repeat outside 1..${expectedRepeats} for ${rec.key}`);
+    }
+  }
   const allowedModels = overrideModels && overrideModels.size > 0 ? overrideModels : null;
   const eligibleOverrides = allowedModels
     ? overrideRecords.filter(r => allowedModels.has(r.model_key))
@@ -503,21 +520,15 @@ export function applyV8Overrides(mainRecords, overrideRecords, {
   };
 }
 
-function sanitizePublicCommitSha(sha, fallback = '840684a80') {
-  const s = typeof sha === 'string' && sha.trim() ? sha.trim() : fallback;
-  // Never leak any "8.1" / "v8.1" string into public cells.jsonl
-  if (/8\.1/i.test(s)) return fallback;
-  return s;
-}
-
 /**
  * Maps a deduplicated, override-resolved record into a strict schema-conforming
  * `cell-record.schema.json` public cell object with zero proprietary paths or text.
  */
-export function mapCellToSchema(rec, { scenarioMeta, pricingCatalog, histV41Set, publicCommitSha = '840684a80' }) {
+export function mapCellToSchema(rec, { scenarioMeta, pricingCatalog, histV41Set }) {
   const raw = rec.raw_cell;
   const scMeta = scenarioMeta?.[rec.role]?.get(rec.scenario_id) ?? null;
-  const split = scMeta?.split ?? 'holdout';
+  const split = scMeta?.split;
+  if (!split) throw new Error(`Missing dev/holdout split for ${rec.role} scenario ${rec.scenario_id}`);
   const domain = inferDomain(rec.role, rec.scenario_id, scMeta);
   const stepDifficulty = scMeta?.step_difficulty ?? null;
   const { review_ground_truth, review_class, tier0_excluded } = inferReviewGroundTruth(
@@ -531,7 +542,6 @@ export function mapCellToSchema(rec, { scenarioMeta, pricingCatalog, histV41Set,
     split,
     domain,
     scenarioId: rec.scenario_id,
-    stepDifficulty,
     tier0Excluded: tier0_excluded,
     histV41Set,
   });
@@ -622,7 +632,7 @@ export function mapCellToSchema(rec, { scenarioMeta, pricingCatalog, histV41Set,
     harness_mode: rec.arm === 'vanilla' ? 'vanilla' : 'pathguided',
     model_profiles_enabled: rec.arm === 'v8' || rec.arm === 'v8-mismatched',
     v8_arm: rec.arm === 'v8' ? 'v8' : rec.arm === 'v8-mismatched' ? 'v8-mismatched' : null,
-    commit_sha: sanitizePublicCommitSha(rec.source_commit_sha, publicCommitSha),
+    ...(/^[0-9a-f]{7,40}$/i.test(rec.source_commit_sha) ? { commit_sha: rec.source_commit_sha } : {}),
     model_key: rec.model_key,
     requested_selector: String(raw.model || rec.model_key),
     observed_thinking: observedThinking ?? null,
@@ -704,18 +714,27 @@ export function compileStudyData(options) {
     skipReport = false,
   } = options;
 
+  if (outDir && auditOut) {
+    for (const resolvePath of [resolve, canonicalDestination]) {
+      const within = relative(resolvePath(outDir), resolvePath(auditOut));
+      if (!isAbsolute(within) && within !== '..' && !within.startsWith(`..${sep}`)) {
+        throw new Error('--audit-out must be outside --out-dir');
+      }
+    }
+  }
   if (!mainDir) throw new Error('--main-dir is required');
   if (!['full-scenario', 'replace-all', 'cell'].includes(overridePolicy)) {
     throw new Error(`Invalid --override-policy "${overridePolicy}"; expected full-scenario, replace-all, or cell`);
   }
 
   const pricingCatalog = JSON.parse(readFileSync(pricingPath, 'utf8'));
-  const runConditions = existsSync(runConditionsPath)
-    ? JSON.parse(readFileSync(runConditionsPath, 'utf8'))
-    : null;
+  const runConditions = JSON.parse(readFileSync(runConditionsPath, 'utf8'));
   const expectedRepeats = runConditions?.execution_environment?.repeats_per_scenario ?? 3;
   const defaultMainSha = mainCommitSha || runConditions?.confirmatory_commit_sha || '840684a80';
-  const defaultOverrideSha = overrideCommitSha || 'v8-hard-refinement';
+  const defaultOverrideSha = overrideCommitSha;
+  if (v8OverrideDir && !/^[0-9a-f]{7,40}$/i.test(defaultOverrideSha)) {
+    throw new Error('--v8-override-dir requires a hexadecimal --override-commit-sha');
+  }
   const defaultMismatchedSha = mismatchedCommitSha || defaultMainSha;
 
   const scenarioMeta = loadScenarioMetadata(scenariosDir);
@@ -774,6 +793,14 @@ export function compileStudyData(options) {
     ...dedupedMismatched.records.map(r => ({ ...r, override_applied: false, replaced_run_id: null })),
   ]);
 
+  if (!combinedRecords.length) throw new Error('No finished study cells found');
+  const emittedKeys = new Set();
+  for (const rec of combinedRecords) {
+    if (rec.repeat > expectedRepeats) throw new Error(`Repeat outside 1..${expectedRepeats} for ${rec.key}`);
+    if (emittedKeys.has(rec.key)) throw new Error(`Overlapping cohort inputs for ${rec.key}`);
+    emittedKeys.add(rec.key);
+  }
+
   // 4. Map to strict public cell schema + build external provenance audit ledger.
   const publicCells = [];
   const auditCells = [];
@@ -782,7 +809,6 @@ export function compileStudyData(options) {
       scenarioMeta,
       pricingCatalog,
       histV41Set,
-      publicCommitSha: defaultMainSha,
     });
     publicCells.push(publicCell);
     auditCells.push({

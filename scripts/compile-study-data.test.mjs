@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { compileStudyData, computeCatalogCostUsd } from './compile-study-data.mjs';
+import { applyV8Overrides, compileStudyData, computeCatalogCostUsd, inferExposureStratum } from './compile-study-data.mjs';
 
 function writeJson(filePath, obj) {
   mkdirSync(join(filePath, '..'), { recursive: true });
@@ -195,7 +195,8 @@ test('compileStudyData deduplicates shards, seamlessly overrides v8 without leak
       v8OverrideDir: overrideDir,
       mismatchedDir,
       scenariosDir,
-      overrideCommitSha: 'commit-v8-hard-refinement',
+      overrideCommitSha: 'abcd1234',
+      histV41Scenarios: ['sc-hard-1'],
       outDir,
       auditOut: auditPath,
       replicates: 200,
@@ -241,4 +242,27 @@ test('compileStudyData deduplicates shards, seamlessly overrides v8 without leak
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('refuses audit output in the public release, including an existing directory alias', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'audit-boundary-'));
+  try {
+    const outDir = join(dir, 'release');
+    mkdirSync(outDir);
+    const alias = join(dir, 'alias');
+    symlinkSync(outDir, alias, 'dir');
+    for (const auditOut of [join(outDir, 'cells.jsonl'), join(alias, 'new', 'ledger.json')]) {
+      assert.throws(() => compileStudyData({ mainDir: dir, outDir, auditOut }), /outside --out-dir/);
+    }
+    assert.deepEqual(readdirSync(outDir), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('requires an explicit historical set and protocol repeat IDs', () => {
+  const scenario = { role: 'build', split: 'holdout', domain: 'js_node', scenarioId: 'example', stepDifficulty: 'hard' };
+  assert.throws(() => inferExposureStratum(scenario), /requires --hist-v41-scenarios/);
+  assert.equal(inferExposureStratum({ ...scenario, histV41Set: new Set() }), 'build_holdout_js_zero_exp');
+  assert.throws(() => applyV8Overrides([], [1, 2, 4].map(repeat => ({ repeat }))), /Repeat outside 1\.\.3/);
 });

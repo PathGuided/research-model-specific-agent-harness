@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/PathGuided/research-model-specific-agent-harness/data/schemas/cell-record.schema.json",
+  "$comment": "Public schema source: https://raw.githubusercontent.com/PathGuided/research-model-specific-agent-harness/main/data/schemas/cell-record.schema.json",
   "title": "Spec Gym Public Cell Record (v2, backwards-compatible with v1)",
   "description": "One benchmark cell for a single model, scenario, repeat, and experimental arm (Vanilla Pi, PathGuided v7 Uniform, PathGuided v8 Model-Specific, planned v8-mismatched, or legacy v5/v6). Contains full metrics, gate/review telemetry, and billing provenance with zero proprietary source code.",
   "type": "object",
