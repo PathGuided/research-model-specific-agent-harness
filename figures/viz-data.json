@@ -1,0 +1,2357 @@
+{
+  "schema": "workhorse-viz-data/v2",
+  "protocol": "v0.2-3arm",
+  "arms": [
+    "vanilla",
+    "v7",
+    "v8",
+    "v8-mismatched"
+  ],
+  "totals": {
+    "total_cells": 3876,
+    "scored_cells": 3762,
+    "tier0_cells": 114,
+    "models_count": 11,
+    "fleet_models_count": 10
+  },
+  "harness_effects": {
+    "pooled": [
+      {
+        "label": "All 11 models",
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": -0.45,
+            "lo": -3.94,
+            "hi": 3.03,
+            "clusters": 220,
+            "p": 0.8356,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 0.76,
+            "lo": -2.73,
+            "hi": 4.24,
+            "clusters": 220,
+            "p": 0.6694,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 9.09,
+            "lo": 1.86,
+            "hi": 16.32,
+            "clusters": 143,
+            "p": 0.0089,
+            "holm_p": 0.1162
+          },
+          "v8_vs_v7": {
+            "mean": 5.83,
+            "lo": 0.47,
+            "hi": 11.19,
+            "clusters": 143,
+            "p": 0.01,
+            "holm_p": 0.1205
+          }
+        }
+      },
+      {
+        "label": "Workhorse fleet (10 models)",
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": -1.17,
+            "lo": -4.83,
+            "hi": 2.5,
+            "clusters": 200,
+            "p": 0.5035,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 0.67,
+            "lo": -3.17,
+            "hi": 4.5,
+            "clusters": 200,
+            "p": 0.7393,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 6.41,
+            "lo": -1.03,
+            "hi": 13.85,
+            "clusters": 130,
+            "p": 0.0741,
+            "holm_p": 0.741
+          },
+          "v8_vs_v7": {
+            "mean": 5.64,
+            "lo": 0,
+            "hi": 11.54,
+            "clusters": 130,
+            "p": 0.0211,
+            "holm_p": 0.2325
+          }
+        }
+      }
+    ],
+    "models": [
+      {
+        "model_key": "openrouter-meta/meta/muse-ember-1.1:free",
+        "label": "Muse Ember 1.1 (Meta)",
+        "reference": false,
+        "build_near_control": false,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": -3.33,
+            "lo": -10,
+            "hi": 0,
+            "clusters": 20,
+            "p": 0.4985,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 1.67,
+            "lo": -5,
+            "hi": 10,
+            "clusters": 20,
+            "p": 1,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 12.82,
+            "lo": -2.56,
+            "hi": 30.77,
+            "clusters": 13,
+            "p": 0.125,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 5.13,
+            "lo": -10.26,
+            "hi": 20.51,
+            "clusters": 13,
+            "p": 0.75,
+            "holm_p": 1
+          }
+        }
+      },
+      {
+        "model_key": "deepseek/deepseek-flash",
+        "label": "DeepSeek Flash (Official)",
+        "reference": false,
+        "build_near_control": false,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": -1.67,
+            "lo": -11.67,
+            "hi": 8.33,
+            "clusters": 20,
+            "p": 1,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": -3.33,
+            "lo": -13.33,
+            "hi": 6.67,
+            "clusters": 20,
+            "p": 0.6249,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 0,
+            "lo": -20.51,
+            "hi": 20.51,
+            "clusters": 13,
+            "p": 1,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 2.56,
+            "lo": -12.82,
+            "hi": 20.51,
+            "clusters": 13,
+            "p": 1,
+            "holm_p": 1
+          }
+        }
+      },
+      {
+        "model_key": "isoquant/deepseek-v4.1-flash-1017-fast",
+        "label": "DeepSeek V4.1 (Isoquant)",
+        "reference": false,
+        "build_near_control": false,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": -1.67,
+            "lo": -11.67,
+            "hi": 8.33,
+            "clusters": 20,
+            "p": 1,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": -3.33,
+            "lo": -15,
+            "hi": 6.67,
+            "clusters": 20,
+            "p": 0.7489,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 7.69,
+            "lo": -5.13,
+            "hi": 23.08,
+            "clusters": 13,
+            "p": 0.375,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 7.69,
+            "lo": -5.13,
+            "hi": 23.08,
+            "clusters": 13,
+            "p": 0.5,
+            "holm_p": 1
+          }
+        }
+      },
+      {
+        "model_key": "subq/subq-savant-1.4",
+        "label": "SubQ Savant 1.4",
+        "reference": false,
+        "build_near_control": false,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": 5,
+            "lo": 0,
+            "hi": 13.33,
+            "clusters": 20,
+            "p": 0.2471,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": -3.33,
+            "lo": -13.33,
+            "hi": 5,
+            "clusters": 20,
+            "p": 0.6259,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 20.51,
+            "lo": -2.56,
+            "hi": 43.59,
+            "clusters": 13,
+            "p": 0.1406,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": -12.82,
+            "lo": -30.77,
+            "hi": 5.13,
+            "clusters": 13,
+            "p": 0.1875,
+            "holm_p": 1
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-muse-google-vertex/meta/muse-ember",
+        "label": "Muse Ember 1.0 (Vertex)",
+        "reference": false,
+        "build_near_control": false,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": -5,
+            "lo": -16.67,
+            "hi": 3.33,
+            "clusters": 20,
+            "p": 0.498,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 1.67,
+            "lo": -8.33,
+            "hi": 11.67,
+            "clusters": 20,
+            "p": 1,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 5.13,
+            "lo": -23.08,
+            "hi": 33.33,
+            "clusters": 13,
+            "p": 0.8594,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 15.38,
+            "lo": 0,
+            "hi": 35.9,
+            "clusters": 13,
+            "p": 0.125,
+            "holm_p": 1
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-fireworks/tencent/hy4-flash",
+        "label": "HY4 Flash (Fireworks)",
+        "reference": false,
+        "build_near_control": false,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": -8.33,
+            "lo": -20,
+            "hi": 1.67,
+            "clusters": 20,
+            "p": 0.0641,
+            "holm_p": 0.7051
+          },
+          "v8_vs_v7": {
+            "mean": 8.33,
+            "lo": -5,
+            "hi": 21.67,
+            "clusters": 20,
+            "p": 0.1827,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 0,
+            "lo": -23.08,
+            "hi": 23.08,
+            "clusters": 13,
+            "p": 1,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 10.26,
+            "lo": -5.13,
+            "hi": 28.21,
+            "clusters": 13,
+            "p": 0.3125,
+            "holm_p": 1
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-alibaba/qwen/qwen4-35b-a3b",
+        "label": "Qwen4 35B-A3B",
+        "reference": false,
+        "build_near_control": true,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": -6.67,
+            "lo": -21.67,
+            "hi": 6.67,
+            "clusters": 20,
+            "p": 0.4996,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": -1.67,
+            "lo": -16.67,
+            "hi": 13.33,
+            "clusters": 20,
+            "p": 1,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": -5.13,
+            "lo": -25.64,
+            "hi": 17.95,
+            "clusters": 13,
+            "p": 0.8125,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 10.26,
+            "lo": -10.26,
+            "hi": 28.21,
+            "clusters": 13,
+            "p": 0.3594,
+            "holm_p": 1
+          }
+        }
+      },
+      {
+        "model_key": "isoquant/glm-5.3-flash",
+        "label": "GLM-5.3 Flash",
+        "reference": false,
+        "build_near_control": false,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": 5,
+            "lo": -11.67,
+            "hi": 20,
+            "clusters": 20,
+            "p": 0.6388,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 5,
+            "lo": -5,
+            "hi": 15,
+            "clusters": 20,
+            "p": 0.2508,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 2.56,
+            "lo": -23.08,
+            "hi": 28.21,
+            "clusters": 13,
+            "p": 1,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 12.82,
+            "lo": -2.56,
+            "hi": 30.77,
+            "clusters": 13,
+            "p": 0.1875,
+            "holm_p": 1
+          }
+        }
+      },
+      {
+        "model_key": "github-copilot/mai-code-2-flash",
+        "label": "MAI-Code-2 Flash",
+        "reference": false,
+        "build_near_control": false,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": 8.33,
+            "lo": -3.33,
+            "hi": 21.67,
+            "clusters": 20,
+            "p": 0.2524,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 3.33,
+            "lo": -6.67,
+            "hi": 15,
+            "clusters": 20,
+            "p": 0.7479,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 10.26,
+            "lo": -10.26,
+            "hi": 30.77,
+            "clusters": 13,
+            "p": 0.4063,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 7.69,
+            "lo": -12.82,
+            "hi": 28.21,
+            "clusters": 13,
+            "p": 0.5625,
+            "holm_p": 1
+          }
+        }
+      },
+      {
+        "model_key": "openai-codex/gpt-6-luna",
+        "label": "GPT-6 Luna",
+        "reference": false,
+        "build_near_control": false,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": -3.33,
+            "lo": -16.67,
+            "hi": 8.33,
+            "clusters": 20,
+            "p": 0.8745,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": -1.67,
+            "lo": -20,
+            "hi": 15,
+            "clusters": 20,
+            "p": 1,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 10.26,
+            "lo": -23.08,
+            "hi": 41.03,
+            "clusters": 13,
+            "p": 0.627,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": -2.56,
+            "lo": -20.51,
+            "hi": 15.38,
+            "clusters": 13,
+            "p": 1,
+            "holm_p": 1
+          }
+        }
+      },
+      {
+        "model_key": "openai-codex/gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+        "reference": true,
+        "build_near_control": false,
+        "build": {
+          "v7_vs_vanilla": {
+            "mean": 6.67,
+            "lo": -1.67,
+            "hi": 20,
+            "clusters": 20,
+            "p": 0.5018,
+            "holm_p": 1
+          },
+          "v8_vs_v7": {
+            "mean": 1.67,
+            "lo": 0,
+            "hi": 6.67,
+            "clusters": 20,
+            "p": 1,
+            "holm_p": 1
+          }
+        },
+        "review": {
+          "v7_vs_vanilla": {
+            "mean": 35.9,
+            "lo": 12.82,
+            "hi": 61.54,
+            "clusters": 13,
+            "p": 0.0156,
+            "holm_p": 0.1719
+          },
+          "v8_vs_v7": {
+            "mean": 7.69,
+            "lo": -2.56,
+            "hi": 23.08,
+            "clusters": 13,
+            "p": 0.5,
+            "holm_p": 1
+          }
+        }
+      }
+    ]
+  },
+  "cost_quality": {
+    "models": [
+      {
+        "model_key": "openrouter-meta/meta/muse-ember-1.1:free",
+        "label": "Muse Ember 1.1 (Meta)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 79.68,
+            "cost_per_accepted_build_usd": 0.04258,
+            "accepted_builds": 51
+          },
+          "v7": {
+            "workhorse_pct": 84.42,
+            "cost_per_accepted_build_usd": 0.03338,
+            "accepted_builds": 49
+          },
+          "v8": {
+            "workhorse_pct": 87.82,
+            "cost_per_accepted_build_usd": 0.02887,
+            "accepted_builds": 50
+          }
+        }
+      },
+      {
+        "model_key": "deepseek/deepseek-flash",
+        "label": "DeepSeek Flash (Official)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 77.18,
+            "cost_per_accepted_build_usd": 0.17393,
+            "accepted_builds": 48
+          },
+          "v7": {
+            "workhorse_pct": 76.35,
+            "cost_per_accepted_build_usd": 0.15813,
+            "accepted_builds": 47
+          },
+          "v8": {
+            "workhorse_pct": 75.96,
+            "cost_per_accepted_build_usd": 0.14419,
+            "accepted_builds": 45
+          }
+        }
+      },
+      {
+        "model_key": "isoquant/deepseek-v4.1-flash-1017-fast",
+        "label": "DeepSeek V4.1 (Isoquant)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 76.35,
+            "cost_per_accepted_build_usd": 0.08356,
+            "accepted_builds": 47
+          },
+          "v7": {
+            "workhorse_pct": 79.36,
+            "cost_per_accepted_build_usd": 0.07242,
+            "accepted_builds": 46
+          },
+          "v8": {
+            "workhorse_pct": 81.54,
+            "cost_per_accepted_build_usd": 0.06226,
+            "accepted_builds": 44
+          }
+        }
+      },
+      {
+        "model_key": "subq/subq-savant-1.4",
+        "label": "SubQ Savant 1.4",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 69.55,
+            "cost_per_accepted_build_usd": 0.09128,
+            "accepted_builds": 45
+          },
+          "v7": {
+            "workhorse_pct": 82.31,
+            "cost_per_accepted_build_usd": 0.07715,
+            "accepted_builds": 48
+          },
+          "v8": {
+            "workhorse_pct": 74.23,
+            "cost_per_accepted_build_usd": 0.0849,
+            "accepted_builds": 46
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-muse-google-vertex/meta/muse-ember",
+        "label": "Muse Ember 1.0 (Vertex)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 64.74,
+            "cost_per_accepted_build_usd": 0.07189,
+            "accepted_builds": 50
+          },
+          "v7": {
+            "workhorse_pct": 64.81,
+            "cost_per_accepted_build_usd": 0.04707,
+            "accepted_builds": 47
+          },
+          "v8": {
+            "workhorse_pct": 73.33,
+            "cost_per_accepted_build_usd": 0.08368,
+            "accepted_builds": 48
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-fireworks/tencent/hy4-flash",
+        "label": "HY4 Flash (Fireworks)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 64.42,
+            "cost_per_accepted_build_usd": 0.04231,
+            "accepted_builds": 45
+          },
+          "v7": {
+            "workhorse_pct": 60.26,
+            "cost_per_accepted_build_usd": 0.0458,
+            "accepted_builds": 40
+          },
+          "v8": {
+            "workhorse_pct": 69.55,
+            "cost_per_accepted_build_usd": 0.06366,
+            "accepted_builds": 45
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-alibaba/qwen/qwen4-35b-a3b",
+        "label": "Qwen4 35B-A3B",
+        "reference": false,
+        "build_near_control": true,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 62.37,
+            "cost_per_accepted_build_usd": 0.09974,
+            "accepted_builds": 41
+          },
+          "v7": {
+            "workhorse_pct": 56.47,
+            "cost_per_accepted_build_usd": 0.11649,
+            "accepted_builds": 37
+          },
+          "v8": {
+            "workhorse_pct": 60.77,
+            "cost_per_accepted_build_usd": 0.12134,
+            "accepted_builds": 36
+          }
+        }
+      },
+      {
+        "model_key": "isoquant/glm-5.3-flash",
+        "label": "GLM-5.3 Flash",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 60.71,
+            "cost_per_accepted_build_usd": 0.23389,
+            "accepted_builds": 39
+          },
+          "v7": {
+            "workhorse_pct": 64.49,
+            "cost_per_accepted_build_usd": 0.17894,
+            "accepted_builds": 42
+          },
+          "v8": {
+            "workhorse_pct": 73.4,
+            "cost_per_accepted_build_usd": 0.15302,
+            "accepted_builds": 45
+          }
+        }
+      },
+      {
+        "model_key": "github-copilot/mai-code-2-flash",
+        "label": "MAI-Code-2 Flash",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 58.21,
+            "cost_per_accepted_build_usd": 0.06678,
+            "accepted_builds": 36
+          },
+          "v7": {
+            "workhorse_pct": 67.5,
+            "cost_per_accepted_build_usd": 0.05038,
+            "accepted_builds": 41
+          },
+          "v8": {
+            "workhorse_pct": 73.01,
+            "cost_per_accepted_build_usd": 0.05175,
+            "accepted_builds": 43
+          }
+        }
+      },
+      {
+        "model_key": "openai-codex/gpt-6-luna",
+        "label": "GPT-6 Luna",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 57.24,
+            "cost_per_accepted_build_usd": 0.08807,
+            "accepted_builds": 41
+          },
+          "v7": {
+            "workhorse_pct": 60.71,
+            "cost_per_accepted_build_usd": 0.12529,
+            "accepted_builds": 39
+          },
+          "v8": {
+            "workhorse_pct": 58.59,
+            "cost_per_accepted_build_usd": 0.05382,
+            "accepted_builds": 38
+          }
+        }
+      },
+      {
+        "model_key": "openai-codex/gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+        "reference": true,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "workhorse_pct": 62.69,
+            "cost_per_accepted_build_usd": 0.09576,
+            "accepted_builds": 46
+          },
+          "v7": {
+            "workhorse_pct": 83.97,
+            "cost_per_accepted_build_usd": 0.20074,
+            "accepted_builds": 50
+          },
+          "v8": {
+            "workhorse_pct": 88.65,
+            "cost_per_accepted_build_usd": 0.19825,
+            "accepted_builds": 51
+          }
+        }
+      }
+    ],
+    "frontier_v8": [
+      {
+        "model_key": "openrouter-meta/meta/muse-ember-1.1:free",
+        "x": 0.02887,
+        "y": 87.82
+      },
+      {
+        "model_key": "openai-codex/gpt-6.1-terra",
+        "x": 0.19825,
+        "y": 88.65
+      }
+    ]
+  },
+  "negative_control": {
+    "available": true,
+    "models": [
+      {
+        "model_key": "isoquant/deepseek-v4.1-flash-1017-fast",
+        "label": "DeepSeek V4.1 (Isoquant)",
+        "reference": false,
+        "build_near_control": false,
+        "n": {
+          "build": 60,
+          "review": 39
+        },
+        "build": {
+          "rates": {
+            "v7": 76.67,
+            "v8": 73.33,
+            "v8-mismatched": 78.33
+          },
+          "v8_vs_mismatched": {
+            "mean": -5,
+            "lo": -15,
+            "hi": 3.33,
+            "clusters": 20,
+            "p": 0.5012,
+            "holm_p": null
+          }
+        },
+        "review": {
+          "rates": {
+            "v7": 82.05,
+            "v8": 89.74,
+            "v8-mismatched": 74.36
+          },
+          "v8_vs_mismatched": {
+            "mean": 15.38,
+            "lo": 0,
+            "hi": 33.33,
+            "clusters": 13,
+            "p": 0.0625,
+            "holm_p": null
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-muse-google-vertex/meta/muse-ember",
+        "label": "Muse Ember 1.0 (Vertex)",
+        "reference": false,
+        "build_near_control": false,
+        "n": {
+          "build": 60,
+          "review": 39
+        },
+        "build": {
+          "rates": {
+            "v7": 78.33,
+            "v8": 80,
+            "v8-mismatched": 80
+          },
+          "v8_vs_mismatched": {
+            "mean": 0,
+            "lo": -8.33,
+            "hi": 8.33,
+            "clusters": 20,
+            "p": 1,
+            "holm_p": null
+          }
+        },
+        "review": {
+          "rates": {
+            "v7": 51.28,
+            "v8": 66.67,
+            "v8-mismatched": 43.59
+          },
+          "v8_vs_mismatched": {
+            "mean": 23.08,
+            "lo": 5.13,
+            "hi": 43.59,
+            "clusters": 13,
+            "p": 0.0313,
+            "holm_p": null
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-fireworks/tencent/hy4-flash",
+        "label": "HY4 Flash (Fireworks)",
+        "reference": false,
+        "build_near_control": false,
+        "n": {
+          "build": 60,
+          "review": 39
+        },
+        "build": {
+          "rates": {
+            "v7": 66.67,
+            "v8": 75,
+            "v8-mismatched": 70
+          },
+          "v8_vs_mismatched": {
+            "mean": 5,
+            "lo": -6.67,
+            "hi": 18.33,
+            "clusters": 20,
+            "p": 0.5297,
+            "holm_p": null
+          }
+        },
+        "review": {
+          "rates": {
+            "v7": 53.85,
+            "v8": 64.1,
+            "v8-mismatched": 41.03
+          },
+          "v8_vs_mismatched": {
+            "mean": 23.08,
+            "lo": 5.13,
+            "hi": 43.59,
+            "clusters": 13,
+            "p": 0.0313,
+            "holm_p": null
+          }
+        }
+      },
+      {
+        "model_key": "github-copilot/mai-code-2-flash",
+        "label": "MAI-Code-2 Flash",
+        "reference": false,
+        "build_near_control": false,
+        "n": {
+          "build": 60,
+          "review": 39
+        },
+        "build": {
+          "rates": {
+            "v7": 68.33,
+            "v8": 71.67,
+            "v8-mismatched": 53.33
+          },
+          "v8_vs_mismatched": {
+            "mean": 18.33,
+            "lo": 3.33,
+            "hi": 35,
+            "clusters": 20,
+            "p": 0.0604,
+            "holm_p": null
+          }
+        },
+        "review": {
+          "rates": {
+            "v7": 66.67,
+            "v8": 74.36,
+            "v8-mismatched": 58.97
+          },
+          "v8_vs_mismatched": {
+            "mean": 15.38,
+            "lo": -5.13,
+            "hi": 38.46,
+            "clusters": 13,
+            "p": 0.1875,
+            "holm_p": null
+          }
+        }
+      },
+      {
+        "model_key": "openai-codex/gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+        "reference": true,
+        "build_near_control": false,
+        "n": {
+          "build": 60,
+          "review": 39
+        },
+        "build": {
+          "rates": {
+            "v7": 83.33,
+            "v8": 85,
+            "v8-mismatched": 81.67
+          },
+          "v8_vs_mismatched": {
+            "mean": 3.33,
+            "lo": 0,
+            "hi": 10,
+            "clusters": 20,
+            "p": 0.5022,
+            "holm_p": null
+          }
+        },
+        "review": {
+          "rates": {
+            "v7": 84.62,
+            "v8": 92.31,
+            "v8-mismatched": 76.92
+          },
+          "v8_vs_mismatched": {
+            "mean": 15.38,
+            "lo": -5.13,
+            "hi": 38.46,
+            "clusters": 13,
+            "p": 0.25,
+            "holm_p": null
+          }
+        }
+      }
+    ],
+    "pooled": [
+      {
+        "label": "All tested models (5)",
+        "pooled": true,
+        "n": {
+          "build": 300,
+          "review": 195
+        },
+        "build": {
+          "rates": {
+            "v7": 74.67,
+            "v8": 77,
+            "v8-mismatched": 72.67
+          },
+          "v8_vs_mismatched": {
+            "mean": 4.33,
+            "lo": -0.67,
+            "hi": 9.67,
+            "clusters": 100,
+            "p": 0.0713,
+            "holm_p": 0.375
+          }
+        },
+        "review": {
+          "rates": {
+            "v7": 67.69,
+            "v8": 77.44,
+            "v8-mismatched": 58.97
+          },
+          "v8_vs_mismatched": {
+            "mean": 18.46,
+            "lo": 9.74,
+            "hi": 27.69,
+            "clusters": 65,
+            "p": 0,
+            "holm_p": 0.0002
+          }
+        }
+      },
+      {
+        "label": "Tested workhorses (4)",
+        "pooled": true,
+        "n": {
+          "build": 240,
+          "review": 156
+        },
+        "build": {
+          "rates": {
+            "v7": 72.5,
+            "v8": 75,
+            "v8-mismatched": 70.42
+          },
+          "v8_vs_mismatched": {
+            "mean": 4.58,
+            "lo": -1.67,
+            "hi": 11.25,
+            "clusters": 80,
+            "p": 0.1272,
+            "holm_p": 0.75
+          }
+        },
+        "review": {
+          "rates": {
+            "v7": 63.46,
+            "v8": 73.72,
+            "v8-mismatched": 54.49
+          },
+          "v8_vs_mismatched": {
+            "mean": 19.23,
+            "lo": 9.62,
+            "hi": 29.49,
+            "clusters": 52,
+            "p": 0,
+            "holm_p": 0.0002
+          }
+        }
+      }
+    ]
+  },
+  "review_calibration": {
+    "models": [
+      {
+        "model_key": "openrouter-meta/meta/muse-ember-1.1:free",
+        "label": "Muse Ember 1.1 (Meta)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 62.96,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 81.48,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 88.89,
+            "buggy_n": 27
+          }
+        }
+      },
+      {
+        "model_key": "deepseek/deepseek-flash",
+        "label": "DeepSeek Flash (Official)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 62.96,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 62.96,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 66.67,
+            "buggy_n": 27
+          }
+        }
+      },
+      {
+        "model_key": "isoquant/deepseek-v4.1-flash-1017-fast",
+        "label": "DeepSeek V4.1 (Isoquant)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 62.96,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 74.07,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 85.19,
+            "buggy_n": 27
+          }
+        }
+      },
+      {
+        "model_key": "subq/subq-savant-1.4",
+        "label": "SubQ Savant 1.4",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 48.15,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 77.78,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 59.26,
+            "buggy_n": 27
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-muse-google-vertex/meta/muse-ember",
+        "label": "Muse Ember 1.0 (Vertex)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 22.22,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 29.63,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 51.85,
+            "buggy_n": 27
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-fireworks/tencent/hy4-flash",
+        "label": "HY4 Flash (Fireworks)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 33.33,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 33.33,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 48.15,
+            "buggy_n": 27
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-alibaba/qwen/qwen4-35b-a3b",
+        "label": "Qwen4 35B-A3B",
+        "reference": false,
+        "build_near_control": true,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 37.04,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 29.63,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 83.33,
+            "clean_n": 12,
+            "buggy_pct": 51.85,
+            "buggy_n": 27
+          }
+        }
+      },
+      {
+        "model_key": "isoquant/glm-5.3-flash",
+        "label": "GLM-5.3 Flash",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 37.04,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 40.74,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 59.26,
+            "buggy_n": 27
+          }
+        }
+      },
+      {
+        "model_key": "github-copilot/mai-code-2-flash",
+        "label": "MAI-Code-2 Flash",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 58.33,
+            "clean_n": 12,
+            "buggy_pct": 55.56,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 83.33,
+            "clean_n": 12,
+            "buggy_pct": 59.26,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 62.96,
+            "buggy_n": 27
+          }
+        }
+      },
+      {
+        "model_key": "openai-codex/gpt-6-luna",
+        "label": "GPT-6 Luna",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 75,
+            "clean_n": 12,
+            "buggy_pct": 33.33,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 50,
+            "clean_n": 12,
+            "buggy_pct": 59.26,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 50,
+            "clean_n": 12,
+            "buggy_pct": 55.56,
+            "buggy_n": 27
+          }
+        }
+      },
+      {
+        "model_key": "openai-codex/gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+        "reference": true,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "clean_pct": 58.33,
+            "clean_n": 12,
+            "buggy_pct": 44.44,
+            "buggy_n": 27
+          },
+          "v7": {
+            "clean_pct": 91.67,
+            "clean_n": 12,
+            "buggy_pct": 81.48,
+            "buggy_n": 27
+          },
+          "v8": {
+            "clean_pct": 100,
+            "clean_n": 12,
+            "buggy_pct": 88.89,
+            "buggy_n": 27
+          }
+        }
+      }
+    ]
+  },
+  "generalization": {
+    "populations": {
+      "exposure": "All 11 models",
+      "difficulty": "Workhorse fleet (10 models)"
+    },
+    "rows": [
+      {
+        "group": "exposure",
+        "id": "build_dev",
+        "label": "Build · dev",
+        "rates": {
+          "vanilla": 96.1,
+          "v7": 93.94,
+          "v8": 96.1
+        },
+        "n": {
+          "vanilla": 231,
+          "v7": 231,
+          "v8": 231
+        },
+        "v7_vs_vanilla": {
+          "mean": -2.16,
+          "lo": -7.79,
+          "hi": 3.03,
+          "clusters": 77,
+          "p": 0.5146,
+          "holm_p": 1
+        },
+        "v8_vs_v7": {
+          "mean": 2.16,
+          "lo": -2.16,
+          "hi": 6.93,
+          "clusters": 77,
+          "p": 0.3652,
+          "holm_p": 1
+        }
+      },
+      {
+        "group": "exposure",
+        "id": "build_holdout_js_hist_v41",
+        "label": "Build · holdout JS, earlier exposure",
+        "rates": {
+          "vanilla": 65.91,
+          "v7": 64.39,
+          "v8": 70.45
+        },
+        "n": {
+          "vanilla": 132,
+          "v7": 132,
+          "v8": 132
+        },
+        "v7_vs_vanilla": {
+          "mean": -1.52,
+          "lo": -13.64,
+          "hi": 10.61,
+          "clusters": 44,
+          "p": 0.8777,
+          "holm_p": 1
+        },
+        "v8_vs_v7": {
+          "mean": 6.06,
+          "lo": -5.3,
+          "hi": 17.42,
+          "clusters": 44,
+          "p": 0.2186,
+          "holm_p": 1
+        }
+      },
+      {
+        "group": "exposure",
+        "id": "build_holdout_js_zero_exp",
+        "label": "Build · holdout JS, zero exposure",
+        "rates": {
+          "vanilla": 90.91,
+          "v7": 96.21,
+          "v8": 94.7
+        },
+        "n": {
+          "vanilla": 132,
+          "v7": 132,
+          "v8": 132
+        },
+        "v7_vs_vanilla": {
+          "mean": 5.3,
+          "lo": 0,
+          "hi": 12.12,
+          "clusters": 44,
+          "p": 0.0303,
+          "holm_p": 0.1819
+        },
+        "v8_vs_v7": {
+          "mean": -1.52,
+          "lo": -8.33,
+          "hi": 5.3,
+          "clusters": 44,
+          "p": 0.7986,
+          "holm_p": 1
+        }
+      },
+      {
+        "group": "exposure",
+        "id": "build_holdout_non_js",
+        "label": "Build · holdout non-JS",
+        "rates": {
+          "vanilla": 36.36,
+          "v7": 34.55,
+          "v8": 30.91
+        },
+        "n": {
+          "vanilla": 165,
+          "v7": 165,
+          "v8": 165
+        },
+        "v7_vs_vanilla": {
+          "mean": -1.82,
+          "lo": -6.06,
+          "hi": 1.82,
+          "clusters": 55,
+          "p": 0.5003,
+          "holm_p": 1
+        },
+        "v8_vs_v7": {
+          "mean": -3.64,
+          "lo": -9.7,
+          "hi": 1.82,
+          "clusters": 55,
+          "p": 0.2672,
+          "holm_p": 1
+        }
+      },
+      {
+        "group": "exposure",
+        "id": "review_dev",
+        "label": "Review · dev",
+        "rates": {
+          "vanilla": 55.05,
+          "v7": 67.17,
+          "v8": 74.75
+        },
+        "n": {
+          "vanilla": 198,
+          "v7": 198,
+          "v8": 198
+        },
+        "v7_vs_vanilla": {
+          "mean": 12.12,
+          "lo": -0.51,
+          "hi": 24.75,
+          "clusters": 66,
+          "p": 0.053,
+          "holm_p": 0.2648
+        },
+        "v8_vs_v7": {
+          "mean": 7.58,
+          "lo": 0.51,
+          "hi": 15.15,
+          "clusters": 66,
+          "p": 0.0105,
+          "holm_p": 0.0631
+        }
+      },
+      {
+        "group": "exposure",
+        "id": "review_holdout",
+        "label": "Review · holdout",
+        "rates": {
+          "vanilla": 62.77,
+          "v7": 69.26,
+          "v8": 73.59
+        },
+        "n": {
+          "vanilla": 231,
+          "v7": 231,
+          "v8": 231
+        },
+        "v7_vs_vanilla": {
+          "mean": 6.49,
+          "lo": -1.73,
+          "hi": 14.72,
+          "clusters": 77,
+          "p": 0.0947,
+          "holm_p": 0.3788
+        },
+        "v8_vs_v7": {
+          "mean": 4.33,
+          "lo": -3.46,
+          "hi": 12.12,
+          "clusters": 77,
+          "p": 0.2314,
+          "holm_p": 1
+        }
+      },
+      {
+        "group": "difficulty",
+        "id": "build_easy",
+        "label": "Build · easy",
+        "rates": {
+          "vanilla": 100,
+          "v7": 100,
+          "v8": 100
+        },
+        "n": {
+          "vanilla": 30,
+          "v7": 30,
+          "v8": 30
+        },
+        "v7_vs_vanilla": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "clusters": 10,
+          "p": 1,
+          "holm_p": null
+        },
+        "v8_vs_v7": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "clusters": 10,
+          "p": 1,
+          "holm_p": null
+        }
+      },
+      {
+        "group": "difficulty",
+        "id": "build_medium",
+        "label": "Build · medium",
+        "rates": {
+          "vanilla": 92.92,
+          "v7": 95.83,
+          "v8": 95
+        },
+        "n": {
+          "vanilla": 240,
+          "v7": 240,
+          "v8": 240
+        },
+        "v7_vs_vanilla": {
+          "mean": 2.92,
+          "lo": -1.67,
+          "hi": 7.92,
+          "clusters": 80,
+          "p": 0.1947,
+          "holm_p": null
+        },
+        "v8_vs_v7": {
+          "mean": -0.83,
+          "lo": -5.83,
+          "hi": 4.17,
+          "clusters": 80,
+          "p": 0.8422,
+          "holm_p": null
+        }
+      },
+      {
+        "group": "difficulty",
+        "id": "build_hard",
+        "label": "Build · hard",
+        "rates": {
+          "vanilla": 57.58,
+          "v7": 53.33,
+          "v8": 55.15
+        },
+        "n": {
+          "vanilla": 330,
+          "v7": 330,
+          "v8": 330
+        },
+        "v7_vs_vanilla": {
+          "mean": -4.24,
+          "lo": -10,
+          "hi": 1.21,
+          "clusters": 110,
+          "p": 0.0908,
+          "holm_p": null
+        },
+        "v8_vs_v7": {
+          "mean": 1.82,
+          "lo": -4.24,
+          "hi": 7.58,
+          "clusters": 110,
+          "p": 0.5152,
+          "holm_p": null
+        }
+      },
+      {
+        "group": "difficulty",
+        "id": "review_easy",
+        "label": "Review · easy",
+        "rates": {
+          "vanilla": 100,
+          "v7": 93.33,
+          "v8": 96.67
+        },
+        "n": {
+          "vanilla": 30,
+          "v7": 30,
+          "v8": 30
+        },
+        "v7_vs_vanilla": {
+          "mean": -6.67,
+          "lo": -23.33,
+          "hi": 0,
+          "clusters": 10,
+          "p": 1,
+          "holm_p": null
+        },
+        "v8_vs_v7": {
+          "mean": 3.33,
+          "lo": -3.33,
+          "hi": 16.67,
+          "clusters": 10,
+          "p": 1,
+          "holm_p": null
+        }
+      },
+      {
+        "group": "difficulty",
+        "id": "review_medium",
+        "label": "Review · medium",
+        "rates": {
+          "vanilla": 60.74,
+          "v7": 65.93,
+          "v8": 74.07
+        },
+        "n": {
+          "vanilla": 270,
+          "v7": 270,
+          "v8": 270
+        },
+        "v7_vs_vanilla": {
+          "mean": 5.19,
+          "lo": -3.7,
+          "hi": 14.44,
+          "clusters": 90,
+          "p": 0.2535,
+          "holm_p": null
+        },
+        "v8_vs_v7": {
+          "mean": 8.15,
+          "lo": 1.48,
+          "hi": 14.81,
+          "clusters": 90,
+          "p": 0.0051,
+          "holm_p": null
+        }
+      },
+      {
+        "group": "difficulty",
+        "id": "review_hard",
+        "label": "Review · hard",
+        "rates": {
+          "vanilla": 30,
+          "v7": 46.67,
+          "v8": 46.67
+        },
+        "n": {
+          "vanilla": 60,
+          "v7": 60,
+          "v8": 60
+        },
+        "v7_vs_vanilla": {
+          "mean": 16.67,
+          "lo": -5,
+          "hi": 38.33,
+          "clusters": 20,
+          "p": 0.1594,
+          "holm_p": null
+        },
+        "v8_vs_v7": {
+          "mean": 0,
+          "lo": -16.67,
+          "hi": 16.67,
+          "clusters": 20,
+          "p": 1,
+          "holm_p": null
+        }
+      }
+    ],
+    "non_js_domains": [
+      {
+        "domain": "elixir",
+        "by_arm": {
+          "vanilla": {
+            "n": 66,
+            "passed": 60
+          },
+          "v7": {
+            "n": 66,
+            "passed": 57
+          },
+          "v8": {
+            "n": 66,
+            "passed": 51
+          }
+        }
+      },
+      {
+        "domain": "rust",
+        "by_arm": {
+          "vanilla": {
+            "n": 33,
+            "passed": 0
+          },
+          "v7": {
+            "n": 33,
+            "passed": 0
+          },
+          "v8": {
+            "n": 33,
+            "passed": 0
+          }
+        }
+      },
+      {
+        "domain": "tailwind_v4",
+        "by_arm": {
+          "vanilla": {
+            "n": 66,
+            "passed": 0
+          },
+          "v7": {
+            "n": 66,
+            "passed": 0
+          },
+          "v8": {
+            "n": 66,
+            "passed": 0
+          }
+        }
+      }
+    ],
+    "difficulty_unassigned_v8": {
+      "build": 0,
+      "review": 30
+    }
+  },
+  "natural_experiments": {
+    "ember_versions": {
+      "a": {
+        "model_key": "openrouter-muse-google-vertex/meta/muse-ember",
+        "label": "Muse Ember 1.0 (Vertex)",
+        "reference": false,
+        "build_near_control": false,
+        "short": "Ember 1.0",
+        "by_arm": {
+          "vanilla": {
+            "build_pct": 83.33,
+            "build_n": 60,
+            "review_pct": 46.15,
+            "review_n": 39,
+            "median_wall_sec": 106.6,
+            "cost_per_accepted_build_usd": 0.0719
+          },
+          "v7": {
+            "build_pct": 78.33,
+            "build_n": 60,
+            "review_pct": 51.28,
+            "review_n": 39,
+            "median_wall_sec": 73.5,
+            "cost_per_accepted_build_usd": 0.0471
+          },
+          "v8": {
+            "build_pct": 80,
+            "build_n": 60,
+            "review_pct": 66.67,
+            "review_n": 39,
+            "median_wall_sec": 89,
+            "cost_per_accepted_build_usd": 0.0837
+          }
+        }
+      },
+      "b": {
+        "model_key": "openrouter-meta/meta/muse-ember-1.1:free",
+        "label": "Muse Ember 1.1 (Meta)",
+        "reference": false,
+        "build_near_control": false,
+        "short": "Ember 1.1",
+        "by_arm": {
+          "vanilla": {
+            "build_pct": 85,
+            "build_n": 60,
+            "review_pct": 74.36,
+            "review_n": 39,
+            "median_wall_sec": 159,
+            "cost_per_accepted_build_usd": 0.0426
+          },
+          "v7": {
+            "build_pct": 81.67,
+            "build_n": 60,
+            "review_pct": 87.18,
+            "review_n": 39,
+            "median_wall_sec": 107.8,
+            "cost_per_accepted_build_usd": 0.0334
+          },
+          "v8": {
+            "build_pct": 83.33,
+            "build_n": 60,
+            "review_pct": 92.31,
+            "review_n": 39,
+            "median_wall_sec": 95.7,
+            "cost_per_accepted_build_usd": 0.0289
+          }
+        }
+      }
+    },
+    "deepseek_providers": {
+      "a": {
+        "model_key": "deepseek/deepseek-flash",
+        "label": "DeepSeek Flash (Official)",
+        "reference": false,
+        "build_near_control": false,
+        "short": "DeepSeek Official",
+        "by_arm": {
+          "vanilla": {
+            "build_pct": 80,
+            "build_n": 60,
+            "review_pct": 74.36,
+            "review_n": 39,
+            "median_wall_sec": 277,
+            "cost_per_accepted_build_usd": 0.1739
+          },
+          "v7": {
+            "build_pct": 78.33,
+            "build_n": 60,
+            "review_pct": 74.36,
+            "review_n": 39,
+            "median_wall_sec": 201.2,
+            "cost_per_accepted_build_usd": 0.1581
+          },
+          "v8": {
+            "build_pct": 75,
+            "build_n": 60,
+            "review_pct": 76.92,
+            "review_n": 39,
+            "median_wall_sec": 197.8,
+            "cost_per_accepted_build_usd": 0.1442
+          }
+        }
+      },
+      "b": {
+        "model_key": "isoquant/deepseek-v4.1-flash-1017-fast",
+        "label": "DeepSeek V4.1 (Isoquant)",
+        "reference": false,
+        "build_near_control": false,
+        "short": "Isoquant",
+        "by_arm": {
+          "vanilla": {
+            "build_pct": 78.33,
+            "build_n": 60,
+            "review_pct": 74.36,
+            "review_n": 39,
+            "median_wall_sec": 395.8,
+            "cost_per_accepted_build_usd": 0.0836
+          },
+          "v7": {
+            "build_pct": 76.67,
+            "build_n": 60,
+            "review_pct": 82.05,
+            "review_n": 39,
+            "median_wall_sec": 299.2,
+            "cost_per_accepted_build_usd": 0.0724
+          },
+          "v8": {
+            "build_pct": 73.33,
+            "build_n": 60,
+            "review_pct": 89.74,
+            "review_n": 39,
+            "median_wall_sec": 265.4,
+            "cost_per_accepted_build_usd": 0.0623
+          }
+        }
+      }
+    }
+  },
+  "efficiency": {
+    "pooled": [
+      {
+        "label": "All 11 models",
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 263.5,
+            "mean_model_calls": 32.04,
+            "cache_hit_pct": 89.8,
+            "kv_break_cell_rate_pct": 48.5,
+            "n": 1089
+          },
+          "v7": {
+            "median_wall_sec": 226,
+            "mean_model_calls": 27.06,
+            "cache_hit_pct": 86.4,
+            "kv_break_cell_rate_pct": 29.5,
+            "n": 1089
+          },
+          "v8": {
+            "median_wall_sec": 244,
+            "mean_model_calls": 27.56,
+            "cache_hit_pct": 88.3,
+            "kv_break_cell_rate_pct": 28.9,
+            "n": 1089
+          }
+        }
+      },
+      {
+        "label": "Workhorse fleet (10 models)",
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 297.8,
+            "mean_model_calls": 34.24,
+            "cache_hit_pct": 90.9,
+            "kv_break_cell_rate_pct": 45.6,
+            "n": 990
+          },
+          "v7": {
+            "median_wall_sec": 260.1,
+            "mean_model_calls": 28.29,
+            "cache_hit_pct": 87.6,
+            "kv_break_cell_rate_pct": 30.3,
+            "n": 990
+          },
+          "v8": {
+            "median_wall_sec": 280.8,
+            "mean_model_calls": 28.76,
+            "cache_hit_pct": 89.2,
+            "kv_break_cell_rate_pct": 29.4,
+            "n": 990
+          }
+        }
+      }
+    ],
+    "models": [
+      {
+        "model_key": "openrouter-meta/meta/muse-ember-1.1:free",
+        "label": "Muse Ember 1.1 (Meta)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 159,
+            "mean_model_calls": 36.81,
+            "cache_hit_pct": 93.4,
+            "kv_break_cell_rate_pct": 26.3,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 107.8,
+            "mean_model_calls": 27.81,
+            "cache_hit_pct": 90.3,
+            "kv_break_cell_rate_pct": 24.2,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 95.7,
+            "mean_model_calls": 29.09,
+            "cache_hit_pct": 92.5,
+            "kv_break_cell_rate_pct": 23.2,
+            "n": 99
+          }
+        }
+      },
+      {
+        "model_key": "deepseek/deepseek-flash",
+        "label": "DeepSeek Flash (Official)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 277,
+            "mean_model_calls": 38.23,
+            "cache_hit_pct": 96.5,
+            "kv_break_cell_rate_pct": 0,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 201.2,
+            "mean_model_calls": 32.72,
+            "cache_hit_pct": 95.8,
+            "kv_break_cell_rate_pct": 0,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 197.8,
+            "mean_model_calls": 28.18,
+            "cache_hit_pct": 95.8,
+            "kv_break_cell_rate_pct": 0,
+            "n": 99
+          }
+        }
+      },
+      {
+        "model_key": "isoquant/deepseek-v4.1-flash-1017-fast",
+        "label": "DeepSeek V4.1 (Isoquant)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 395.8,
+            "mean_model_calls": 38.65,
+            "cache_hit_pct": 89.4,
+            "kv_break_cell_rate_pct": 84.8,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 299.2,
+            "mean_model_calls": 31.83,
+            "cache_hit_pct": 88.4,
+            "kv_break_cell_rate_pct": 82.8,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 265.4,
+            "mean_model_calls": 26.88,
+            "cache_hit_pct": 87.6,
+            "kv_break_cell_rate_pct": 82.8,
+            "n": 99
+          }
+        }
+      },
+      {
+        "model_key": "subq/subq-savant-1.4",
+        "label": "SubQ Savant 1.4",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 445.2,
+            "mean_model_calls": 29.89,
+            "cache_hit_pct": 91.6,
+            "kv_break_cell_rate_pct": 90.9,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 408.8,
+            "mean_model_calls": 24.29,
+            "cache_hit_pct": 91.4,
+            "kv_break_cell_rate_pct": 55.6,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 441.9,
+            "mean_model_calls": 20.85,
+            "cache_hit_pct": 90.7,
+            "kv_break_cell_rate_pct": 47.5,
+            "n": 99
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-muse-google-vertex/meta/muse-ember",
+        "label": "Muse Ember 1.0 (Vertex)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 106.6,
+            "mean_model_calls": 36.6,
+            "cache_hit_pct": 92.3,
+            "kv_break_cell_rate_pct": 4,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 73.5,
+            "mean_model_calls": 23.9,
+            "cache_hit_pct": 83.2,
+            "kv_break_cell_rate_pct": 1,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 89,
+            "mean_model_calls": 38.66,
+            "cache_hit_pct": 90.3,
+            "kv_break_cell_rate_pct": 4,
+            "n": 99
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-fireworks/tencent/hy4-flash",
+        "label": "HY4 Flash (Fireworks)",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 181.1,
+            "mean_model_calls": 35.71,
+            "cache_hit_pct": 93.7,
+            "kv_break_cell_rate_pct": 17.2,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 179.6,
+            "mean_model_calls": 29.49,
+            "cache_hit_pct": 90.9,
+            "kv_break_cell_rate_pct": 9.1,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 218.1,
+            "mean_model_calls": 38.99,
+            "cache_hit_pct": 92.3,
+            "kv_break_cell_rate_pct": 16.2,
+            "n": 99
+          }
+        }
+      },
+      {
+        "model_key": "openrouter-alibaba/qwen/qwen4-35b-a3b",
+        "label": "Qwen4 35B-A3B",
+        "reference": false,
+        "build_near_control": true,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 613,
+            "mean_model_calls": 37.07,
+            "cache_hit_pct": 93.6,
+            "kv_break_cell_rate_pct": 49.5,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 638.1,
+            "mean_model_calls": 31.7,
+            "cache_hit_pct": 90.1,
+            "kv_break_cell_rate_pct": 2,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 891.9,
+            "mean_model_calls": 30.27,
+            "cache_hit_pct": 91.2,
+            "kv_break_cell_rate_pct": 4,
+            "n": 99
+          }
+        }
+      },
+      {
+        "model_key": "isoquant/glm-5.3-flash",
+        "label": "GLM-5.3 Flash",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 216.5,
+            "mean_model_calls": 39.57,
+            "cache_hit_pct": 92.6,
+            "kv_break_cell_rate_pct": 14.1,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 192.9,
+            "mean_model_calls": 28.73,
+            "cache_hit_pct": 88.5,
+            "kv_break_cell_rate_pct": 9.1,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 222.7,
+            "mean_model_calls": 27.94,
+            "cache_hit_pct": 91.2,
+            "kv_break_cell_rate_pct": 9.1,
+            "n": 99
+          }
+        }
+      },
+      {
+        "model_key": "github-copilot/mai-code-2-flash",
+        "label": "MAI-Code-2 Flash",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 397.5,
+            "mean_model_calls": 24.6,
+            "cache_hit_pct": 76,
+            "kv_break_cell_rate_pct": 91.9,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 384.6,
+            "mean_model_calls": 21.11,
+            "cache_hit_pct": 70.6,
+            "kv_break_cell_rate_pct": 70.7,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 392.2,
+            "mean_model_calls": 20.62,
+            "cache_hit_pct": 73.2,
+            "kv_break_cell_rate_pct": 74.7,
+            "n": 99
+          }
+        }
+      },
+      {
+        "model_key": "openai-codex/gpt-6-luna",
+        "label": "GPT-6 Luna",
+        "reference": false,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 427.6,
+            "mean_model_calls": 25.3,
+            "cache_hit_pct": 88.3,
+            "kv_break_cell_rate_pct": 76.8,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 654.6,
+            "mean_model_calls": 31.31,
+            "cache_hit_pct": 85,
+            "kv_break_cell_rate_pct": 48.5,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 311.1,
+            "mean_model_calls": 26.17,
+            "cache_hit_pct": 85.1,
+            "kv_break_cell_rate_pct": 32.3,
+            "n": 99
+          }
+        }
+      },
+      {
+        "model_key": "openai-codex/gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+        "reference": true,
+        "build_near_control": false,
+        "by_arm": {
+          "vanilla": {
+            "median_wall_sec": 79.7,
+            "mean_model_calls": 10.02,
+            "cache_hit_pct": 78.6,
+            "kv_break_cell_rate_pct": 77.8,
+            "n": 99
+          },
+          "v7": {
+            "median_wall_sec": 79.3,
+            "mean_model_calls": 14.73,
+            "cache_hit_pct": 74.5,
+            "kv_break_cell_rate_pct": 21.2,
+            "n": 99
+          },
+          "v8": {
+            "median_wall_sec": 79.4,
+            "mean_model_calls": 15.53,
+            "cache_hit_pct": 79.5,
+            "kv_break_cell_rate_pct": 24.2,
+            "n": 99
+          }
+        }
+      }
+    ]
+  }
+}
