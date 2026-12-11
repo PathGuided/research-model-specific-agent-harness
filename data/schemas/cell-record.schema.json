@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/PathGuided/research-model-specific-agent-harness/data/schemas/cell-record.schema.json",
+  "$comment": "Public schema source: https://raw.githubusercontent.com/PathGuided/research-model-specific-agent-harness/main/data/schemas/cell-record.schema.json",
   "title": "Spec Gym Public Cell Record (v2, backwards-compatible with v1)",
   "description": "One benchmark cell for a single model, scenario, repeat, and experimental arm (Vanilla Pi, PathGuided v7 Uniform, PathGuided v8 Model-Specific, planned v8-mismatched, or legacy v5/v6). Contains full metrics, gate/review telemetry, and billing provenance with zero proprietary source code.",
   "type": "object",
@@ -55,7 +56,9 @@
     },
     "tier0_excluded": { "type": "boolean", "description": "True for deterministic Tier-0 scenarios (e.g., qa-suites) excluded from LLM Review accuracy and reported separately." },
     "domain": { "type": "string", "enum": ["js_node", "rust", "elixir", "tailwind_v4", "review_js_ts"] },
+    "step_difficulty": { "type": ["string", "null"], "enum": ["easy", "medium", "hard", null], "description": "Difficulty tier of the target spec step from scenario metadata." },
     "review_ground_truth": { "type": ["string", "null"], "enum": ["clean_pass", "defective_needs_fix", "tier0_blocked", null] },
+    "review_class": { "type": ["string", "null"], "enum": ["clean", "buggy", "tier0", null], "description": "Simplified Review ground-truth class for Clean Specificity and Buggy Recall stratification." },
     "repeat": { "type": "integer", "minimum": 1 },
     "outcome": { "type": "string", "enum": ["passed", "failed", "timed-out", "blocked", "invalid"] },
     "passed": { "type": "boolean" },
@@ -84,14 +87,17 @@
     "model_calls": { "type": "integer", "minimum": 0 },
     "tool_calls": { "type": "integer", "minimum": 0 },
     "compactions": { "type": "integer", "minimum": 0 },
+    "cache_comparable_calls": { "type": ["integer", "null"], "minimum": 0 },
     "kv_cache_breaks": { "type": ["integer", "null"], "minimum": 0 },
+    "kv_breaks": { "type": ["integer", "null"], "minimum": 0, "description": "Alias of kv_cache_breaks for downstream analysis and visualization parity." },
+    "cache_hit_rate": { "type": ["number", "null"], "minimum": 0, "maximum": 1, "description": "Prompt cache read fraction: cache_read_tokens / (input_tokens + cache_read_tokens)." },
     "input_tokens": { "type": "integer", "minimum": 0 },
     "output_tokens": { "type": "integer", "minimum": 0 },
     "reasoning_tokens": { "type": ["integer", "null"], "minimum": 0 },
     "cache_read_tokens": { "type": "integer", "minimum": 0 },
     "cache_write_tokens": { "type": "integer", "minimum": 0 },
     "cost_usd": { "type": "number", "minimum": 0, "description": "Unified fixed-catalog USD across all passes in the cell." },
-    "billing_mode": { "type": "string", "enum": ["api_per_token", "subscription_notional", "free_tier"] },
+    "billing_mode": { "type": "string", "enum": ["api_per_token", "api_per_token_published_list", "subscription_notional", "free_tier"] },
     "started_at_utc": { "type": "string", "format": "date-time" }
   }
 }
