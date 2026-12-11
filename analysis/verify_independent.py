@@ -11,7 +11,8 @@ Enforces 8 fail-closed anti-retraction gates:
   5. Pricing Parity Gate (recomputes cost_usd from raw tokens + pricing-catalog.json; zero $0 Ember 1.1)
   6. Tier-0 & Split Quarantine Gate (qa-suites excluded from LLM Review; dev/holdout counts)
   7. Zero-Leak Hygiene Gate (paths, secrets, hidden grader patterns, tool/model attribution)
-  8. SHA-256 Checksum & Determinism Gate (checksums.sha256 + two-run deterministic analyze.mjs check)
+  8. SHA-256 Checksum & Determinism Gate (checksums.sha256 + two-run deterministic analyze.mjs check;
+     a released report-workhorses.json must equal analyze.mjs on the released cells of the models it lists)
 """
 
 from __future__ import annotations
@@ -795,6 +796,22 @@ def gate7_zero_leak_hygiene(scan_paths: List[Path]) -> Tuple[bool, List[str], Di
     return len(errors) == 0, errors, {"files_scanned": files_scanned, "leaks": len(errors)}
 
 
+FLEET_REPORT = "report-workhorses.json"
+
+
+def _write_fleet_cells(cells_path: Path, report_path: Path, fleet_path: Path, out: Path) -> None:
+    """Copy the released cells, dropping each model that report.json covers and the fleet report omits."""
+
+    def model_keys(path: Path) -> set:
+        return {m["model_key"] for m in json.loads(path.read_text(encoding="utf-8")).get("per_model", [])}
+
+    excluded = model_keys(report_path) - model_keys(fleet_path)
+    with cells_path.open(encoding="utf-8") as src, out.open("w", encoding="utf-8") as dst:
+        for line in src:
+            if not line.strip() or json.loads(line).get("model_key") not in excluded:
+                dst.write(line)
+
+
 def gate8_checksums_and_determinism(
     data_dir: Path,
     cells_path: Path,
@@ -807,11 +824,11 @@ def gate8_checksums_and_determinism(
     errors: List[str] = []
     cs_path = data_dir / "checksums.sha256"
     verified_files: List[str] = []
+    listed: Dict[str, str] = {}
 
     if not cs_path.exists():
         errors.append(f"missing {cs_path}")
     else:
-        listed: Dict[str, str] = {}
         for line_no, raw in enumerate(cs_path.read_text(encoding="utf-8").splitlines(), start=1):
             line = raw.strip()
             if not line:
@@ -843,6 +860,7 @@ def gate8_checksums_and_determinism(
                 errors.append(f"checksums.sha256 missing required entry '{req}'")
 
     release_reproduced: Optional[bool] = None
+    fleet_reproduced: Optional[bool] = None
     determinism_ok: Optional[bool] = None
     if check_determinism:
         script = analyze_script or (REPO_ROOT / "analysis" / "analyze.mjs")
@@ -889,11 +907,23 @@ def gate8_checksums_and_determinism(
                         determinism_ok = True
                 if release_protocol is not None:
                     release_reproduced = determinism_ok
+                # A released fleet report is replayed at the locked settings like report.json.
+                fleet_path = data_dir / FLEET_REPORT
+                if release_protocol is not None and FLEET_REPORT in listed and fleet_path.is_file():
+                    fleet_cells = Path(tmpdir) / "fleet-cells.jsonl"
+                    fleet_out = Path(tmpdir) / "fleet.json"
+                    _write_fleet_cells(cells_path, data_dir / "report.json", fleet_path, fleet_cells)
+                    r3 = subprocess.run(["node", str(script), "--cells", str(fleet_cells), *cmd_base[4:],
+                                         "--json", str(fleet_out)], capture_output=True, text=True)
+                    fleet_reproduced = r3.returncode == 0 and fleet_out.read_bytes() == fleet_path.read_bytes()
+                    if not fleet_reproduced:
+                        errors.append(f"locked analysis differs from {FLEET_REPORT}")
 
 
     return len(errors) == 0, errors, {
         "verified_checksum_files": verified_files,
         "locked_report_reproduced": release_reproduced,
+        "fleet_report_reproduced": fleet_reproduced,
         "determinism_checked": check_determinism,
         "determinism_byte_identical": determinism_ok,
     }

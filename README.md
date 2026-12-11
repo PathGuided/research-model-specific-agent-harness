@@ -83,14 +83,12 @@ node --test harness/model-profiles.test.mjs analysis/stats.test.mjs scripts/comp
 python3 -m unittest discover -s analysis -p "*_test.py" -v
 ```
 
-The confirmatory cell release is pending. Once `data/cells.jsonl`, `data/report.json` and `data/checksums.sha256` are published, these commands render the figures and verify the public artifacts from the repository root. The figures separate the workhorse fleet from the reference model, so the commands first analyze the cells without the reference model.
+The confirmatory cell release is pending. Once `data/cells.jsonl`, `data/report.json`, `data/report-workhorses.json` and `data/checksums.sha256` are published, these commands render the figures and verify the public artifacts from the repository root. `report.json` analyzes all 11 pre-registered models. `report-workhorses.json` analyzes the 10 workhorse models without the reference model, the post-hoc split the paper reports beside it; the verifier rebuilds it from the released cells.
 
 ```bash
 mkdir -p figures
-grep -v '"model_key":"openai-codex/gpt-6.1-terra"' data/cells.jsonl > figures/cells-workhorses.jsonl
-node analysis/analyze.mjs --cells figures/cells-workhorses.jsonl --json figures/report-workhorses.json
 node analysis/build-viz-data.mjs --cells data/cells.jsonl --report data/report.json \
-  --fleet-report figures/report-workhorses.json --out figures/viz-data.json
+  --fleet-report data/report-workhorses.json --out figures/viz-data.json
 node analysis/render-figures.mjs --viz-data figures/viz-data.json --out-dir figures
 python3 analysis/verify_independent.py --data-dir data --public-only --scan-dir figures
 ```

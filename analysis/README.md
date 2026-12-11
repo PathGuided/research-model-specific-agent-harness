@@ -27,11 +27,11 @@ This directory implements the exact statistical protocol pre-registered for the 
 5. **Pricing Parity Gate:** independently recomputes `cost_usd` from raw token counts and `config/pricing-catalog.json`, enforcing `< 0.1%` drift for positive expected costs under the selected schedule.
 6. **Tier-0 & Split Quarantine Gate:** confirms `qa-suites` is excluded from LLM Review denominators and `dev`/`holdout` counts match protocol (`7/13` Build, `6/7` Review).
 7. **Zero-Leak Hygiene Gate:** scans all generated data and figure outputs for host paths, secrets/tokens, hidden grader markers, or attribution leaks.
-8. **SHA-256 Checksum & Determinism Gate:** verifies the release manifest and reproduces the published report byte for byte at the locked seed, bootstrap count and permutation count. Partial verification checks determinism across two reduced runs.
+8. **SHA-256 Checksum & Determinism Gate:** verifies the release manifest and reproduces the published report byte for byte at the locked seed, bootstrap count and permutation count. When the release includes `report-workhorses.json`, the gate also rebuilds it from the released cells of the models it lists and requires the same bytes. Partial verification checks determinism across two reduced runs.
 
 ## Figures (`build-viz-data.mjs` and `render-figures.mjs`)
 
-`build-viz-data.mjs` shapes `report.json` and `cells.jsonl` into `viz-data.json`. With `--fleet-report`, it also reads a report computed over the workhorse fleet alone. Models missing from that report are drawn as reference models, below a rule and apart from the fleet. Pooled views then show two rows: all models, from `--report`, and the workhorse fleet, from `--fleet-report`. Exposure-split rows pool all models, as the Family F3 table does; step-difficulty rows pool the fleet. Without the option, all models form one pool.
+`build-viz-data.mjs` shapes `report.json` and `cells.jsonl` into `viz-data.json`. With `--fleet-report`, it also reads a report computed over the workhorse fleet alone (`data/report-workhorses.json`). Models missing from that report are drawn as reference models, below a rule and apart from the fleet. Pooled views then show two rows: all models, from `--report`, and the workhorse fleet, from `--fleet-report`. Exposure-split rows pool all models, as the Family F3 table does; step-difficulty rows pool the fleet. Without the option, all models form one pool.
 
 `render-figures.mjs` writes one SVG per figure and `figures-preview.html`, which shows them in paper order. Each figure answers one question, and each two-panel figure shows the same rows on both panels.
 
@@ -70,13 +70,14 @@ Regenerate confirmatory Markdown tables & JSON report from `data/cells.jsonl`:
 node analysis/analyze.mjs --cells data/cells.jsonl --json analysis/report.json
 ```
 
-Regenerate the workhorse-fleet report by analyzing the cells without the reference model, then render the figures:
+Build the workhorse-fleet report by analyzing the cells without the reference model, list it in the checksums, then render the figures:
 ```bash
 mkdir -p figures
 grep -v '"model_key":"openai-codex/gpt-6.1-terra"' data/cells.jsonl > figures/cells-workhorses.jsonl
-node analysis/analyze.mjs --cells figures/cells-workhorses.jsonl --json figures/report-workhorses.json
+node analysis/analyze.mjs --cells figures/cells-workhorses.jsonl --json data/report-workhorses.json
+(cd data && shasum -a 256 cells.jsonl report.json report-workhorses.json > checksums.sha256)
 node analysis/build-viz-data.mjs --cells data/cells.jsonl --report data/report.json \
-  --fleet-report figures/report-workhorses.json --out figures/viz-data.json
+  --fleet-report data/report-workhorses.json --out figures/viz-data.json
 node analysis/render-figures.mjs --viz-data figures/viz-data.json --out-dir figures
 ```
 

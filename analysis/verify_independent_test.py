@@ -224,6 +224,41 @@ class VerifyIndependentTest(unittest.TestCase):
             self.assertTrue(any("outside release" in e for e in errors))
             self.assertTrue(any("duplicate entry" in e for e in errors))
 
+    def test_release_replay_rejects_fleet_report_not_derived_from_released_cells(self):
+        # Run alone: python3 -m unittest analysis.verify_independent_test -k fleet_report
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            cells, report_path, _ = build_synthetic_dataset(d)
+            fleet_cells = d / "fleet-input.jsonl"
+            fleet_cells.write_text("".join(line for line in cells.read_text().splitlines(keepends=True)
+                                           if "gpt-6.1-terra" not in line))
+            fleet = d / vi.FLEET_REPORT
+            subprocess.run(["node", str(ANALYZE_SCRIPT), "--cells", str(fleet_cells), "--json", str(fleet),
+                            "--replicates", "200", "--assignments", "400"], check=True, capture_output=True)
+            fleet_cells.unlink()
+            manifest = d / "checksums.sha256"
+
+            def write_manifest():
+                manifest.write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
+                                            for p in (cells, report_path, fleet)))
+
+            write_manifest()
+            protocol = dict(json.loads(RUN_CONDITIONS_PATH.read_text())["statistical_protocol"],
+                            bootstrap_replicates=200, permutation_assignments=400)
+            args = (d, cells, ANALYZE_SCRIPT, True, 10, 20, protocol)
+            ok, errors, info = vi.gate8_checksums_and_determinism(*args)
+            self.assertTrue(ok, errors)
+            self.assertTrue(info["fleet_report_reproduced"])
+
+            report = json.loads(fleet.read_text())
+            report["fleet_pooled"]["v8_vs_v7"]["review"]["boot"]["ciHigh"] += 1
+            fleet.write_text(json.dumps(report, indent=2) + "\n")
+            write_manifest()
+            ok, errors, info = vi.gate8_checksums_and_determinism(*args)
+            self.assertFalse(ok)
+            self.assertFalse(info["fleet_report_reproduced"])
+            self.assertIn(f"locked analysis differs from {vi.FLEET_REPORT}", errors)
+
     def test_gate2_fails_closed_on_incomplete_full_publish_and_on_duplicates(self):
         with tempfile.TemporaryDirectory() as td:
             d = Path(td)
