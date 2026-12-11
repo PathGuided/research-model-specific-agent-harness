@@ -187,24 +187,53 @@ export function buildVizData(cells, report) {
           },
         }
       : null,
-    per_model: (nc?.per_model || []).map(pm => ({
-      model_key: pm.model_key,
-      label: shortModelLabel(pm.model_key),
-      build: {
-        vanilla: roundOrNull(pm.build?.vanilla?.rawPct),
-        v7: roundOrNull(pm.build?.v7?.rawPct),
-        v8: roundOrNull(pm.build?.v8?.rawPct),
-        'v8-mismatched': roundOrNull(pm.build?.['v8-mismatched']?.rawPct),
-      },
-      review: {
-        vanilla: roundOrNull(pm.review?.vanilla?.rawPct),
-        v7: roundOrNull(pm.review?.v7?.rawPct),
-        v8: roundOrNull(pm.review?.v8?.rawPct),
-        'v8-mismatched': roundOrNull(pm.review?.['v8-mismatched']?.rawPct),
-        mismatched_n: pm.review?.['v8-mismatched']?.n ?? 0,
-        delta_v8_minus_mis: roundOrNull(pm.review?.v8_vs_mismatched?.boot?.meanDiff),
-      },
-    })),
+    per_model: (nc?.per_model || []).map(pm => {
+      // Compute exact common (scenario_id, repeat) matched-subset Review rates directly
+      // from `cells` across the available F4 arms so plotted slopes strictly match
+      // paired observations even when `report.json` comes from a partial snapshot.
+      const f4Arms = ['v7', 'v8', 'v8-mismatched'].filter(a => arms.includes(a));
+      const mkRev = scored.filter(c => c.model_key === pm.model_key && c.role === 'review');
+      const pairKey = c => `${c.scenario_id}::${c.repeat}`;
+      const keySets = f4Arms.map(a => new Set(mkRev.filter(c => c.arm === a).map(pairKey)));
+      const matchedRev = keySets.length
+        ? mkRev.filter(c => keySets.every(ks => ks.has(pairKey(c))))
+        : [];
+      const matchedArmPct = arm => {
+        const sub = matchedRev.filter(c => c.arm === arm);
+        return sub.length ? roundOrNull((sub.filter(c => c.passed).length / sub.length) * 100) : null;
+      };
+      const matchedN = matchedRev.filter(c => c.arm === 'v8-mismatched').length;
+      const mV8 = matchedArmPct('v8');
+      const mMis = matchedArmPct('v8-mismatched');
+      return {
+        model_key: pm.model_key,
+        label: shortModelLabel(pm.model_key),
+        build: {
+          vanilla: roundOrNull(pm.build?.vanilla?.rawPct),
+          v7: roundOrNull(pm.build?.v7?.rawPct),
+          v8: roundOrNull(pm.build?.v8?.rawPct),
+          'v8-mismatched': roundOrNull(pm.build?.['v8-mismatched']?.rawPct),
+        },
+        review: {
+          vanilla: roundOrNull(pm.review?.vanilla?.rawPct),
+          v7: roundOrNull(pm.review?.v7?.rawPct),
+          v8: roundOrNull(pm.review?.v8?.rawPct),
+          'v8-mismatched': roundOrNull(pm.review?.['v8-mismatched']?.rawPct),
+          mismatched_n: pm.review?.['v8-mismatched']?.n ?? 0,
+          delta_v8_minus_mis: roundOrNull(pm.review?.v8_vs_mismatched?.boot?.meanDiff),
+          matched: matchedN > 0
+            ? {
+                n: matchedN,
+                vanilla: matchedArmPct('vanilla'),
+                v7: matchedArmPct('v7'),
+                v8: mV8,
+                'v8-mismatched': mMis,
+                delta_v8_minus_mis_raw: (mV8 != null && mMis != null) ? roundOrNull(mV8 - mMis) : null,
+              }
+            : null,
+        },
+      };
+    }),
   };
 
   // Fig 3: Cost-Quality & Latency Pareto Frontier
@@ -335,10 +364,13 @@ export function buildVizData(cells, report) {
       vanilla_pct: roundOrNull(s.by_arm?.vanilla?.rawPct),
       v7_pct: roundOrNull(s.by_arm?.v7?.rawPct),
       v8_pct: roundOrNull(s.by_arm?.v8?.rawPct),
+      n_vanilla: s.by_arm?.vanilla?.n ?? 0,
+      n_v7: s.by_arm?.v7?.n ?? 0,
       n_v8: s.by_arm?.v8?.n ?? 0,
       delta_v7_van: roundOrNull(s.contrasts?.v7_vs_vanilla?.boot?.meanDiff),
       delta_v8_v7: roundOrNull(s.contrasts?.v8_vs_v7?.boot?.meanDiff),
       delta_v8_van: roundOrNull(s.contrasts?.v8_vs_vanilla?.boot?.meanDiff),
+      delta_source: 'paired_bootstrap',
     });
   }
 
@@ -360,10 +392,13 @@ export function buildVizData(cells, report) {
       vanilla_pct: van?.raw_pct ?? null,
       v7_pct: v7?.raw_pct ?? null,
       v8_pct: v8?.raw_pct ?? null,
+      n_vanilla: van?.n ?? 0,
+      n_v7: v7?.n ?? 0,
       n_v8: v8?.n ?? 0,
       delta_v7_van: (van && v7) ? roundOrNull(v7.raw_pct - van.raw_pct) : null,
       delta_v8_v7: (v7 && v8) ? roundOrNull(v8.raw_pct - v7.raw_pct) : null,
       delta_v8_van: (van && v8) ? roundOrNull(v8.raw_pct - van.raw_pct) : null,
+      delta_source: 'raw_diff',
     });
   }
 
@@ -385,10 +420,13 @@ export function buildVizData(cells, report) {
       vanilla_pct: roundOrNull(dRow.by_arm?.vanilla?.rawPct),
       v7_pct: roundOrNull(dRow.by_arm?.v7?.rawPct),
       v8_pct: roundOrNull(dRow.by_arm?.v8?.rawPct),
+      n_vanilla: dRow.by_arm?.vanilla?.n ?? 0,
+      n_v7: dRow.by_arm?.v7?.n ?? 0,
       n_v8: dRow.by_arm?.v8?.n ?? 0,
       delta_v7_van: roundOrNull(dRow.contrasts?.v7_vs_vanilla?.boot?.meanDiff),
       delta_v8_v7: roundOrNull(dRow.contrasts?.v8_vs_v7?.boot?.meanDiff),
       delta_v8_van: roundOrNull(dRow.contrasts?.v8_vs_vanilla?.boot?.meanDiff),
+      delta_source: 'paired_bootstrap',
     });
   }
 
