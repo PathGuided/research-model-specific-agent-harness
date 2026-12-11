@@ -1,0 +1,52 @@
+{
+  "name": "@pathguided/pi-workhorse",
+  "version": "0.1.0",
+  "description": "Pi package that applies the harness interventions from the study \"Neither Cage Nor Bare Shell\": universal tool-use guards for every model, plus exact per-model profiles for the models the study measured.",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "coding-agent",
+    "agent-harness",
+    "llm"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PathGuided/research-model-specific-agent-harness.git",
+    "directory": "pi-package"
+  },
+  "files": [
+    "extensions",
+    "src",
+    "profiles",
+    "demo",
+    "examples",
+    "scripts/ab.mjs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions/workhorse.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node demo/run-demo.mjs",
+    "ab": "node scripts/ab.mjs",
+    "profiles:check": "node scripts/build-profiles.mjs --check",
+    "smoke": "scripts/smoke-test.sh"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.9.1",
+    "@earendil-works/pi-ai": "1.9.1"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}

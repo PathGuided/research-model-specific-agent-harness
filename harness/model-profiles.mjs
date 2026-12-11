@@ -1214,7 +1214,7 @@ export function computeReviewOwnRecordsFromBaseline(baseline, { excludeScenarios
         ?? row.observed_primary_selector,
       );
       if (!key || !Object.hasOwn(MODEL_PROFILES, key)) continue;
-      // Support both flat row fields and `dataset-export.mjs` (`spec-gym-dataset/v1`)
+      // Support both flat row fields and dataset-export rows (`spec-gym-dataset/v1`)
       // cells where verdicts live under `checks[].review_grade.{expected_verdict,actual_verdict}`.
       const reviewGrade = (Array.isArray(row.checks)
         ? row.checks.find(ch => ch && typeof ch === 'object' && ch.review_grade && typeof ch.review_grade === 'object')?.review_grade
@@ -1283,7 +1283,7 @@ function warnReviewRecordsOnce(filePath, status, warning) {
   if (warnedReviewRecordsKeys.has(dedupKey)) return;
   warnedReviewRecordsKeys.add(dedupKey);
   try {
-    process.stderr.write(`[spec-runtime] WARNING: ${warning}\n`);
+    process.stderr.write(`[model-profiles] WARNING: ${warning}\n`);
   } catch { /* non-fatal */ }
 }
 

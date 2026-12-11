@@ -2,8 +2,8 @@
 
 This repository uses two standard open licenses to cover both executable code and research artifacts cleanly:
 
-1. **Software, Reference Harness Code, and Analysis Scripts** (`harness/*.mjs`, `analysis/*.mjs`): licensed under the **MIT License** below.
-2. **Documentation, Verbatim Prompts, Configuration Tables, Schemas, and Released Benchmark Data** (`*.md`, `config/*.json`, `data/**`): licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** — https://creativecommons.org/licenses/by/4.0/.
+1. **Software, Reference Harness Code, and Analysis Scripts** (`harness/*.mjs`, `analysis/*.mjs`, `scripts/*.mjs`, and the code in `pi-package/`): licensed under the **MIT License** below.
+2. **Documentation, Verbatim Prompts, Configuration Tables, Schemas, and Released Benchmark Data** (`*.md`, `config/*.json`, `data/**`, `specimens/**`): licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** — https://creativecommons.org/licenses/by/4.0/.
 
 ---
 

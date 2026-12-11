@@ -1,0 +1,17 @@
+{
+  "name": "research-model-specific-agent-harness",
+  "private": true,
+  "description": "Study materials for \"Neither Cage Nor Bare Shell\". Installing this repository with `pi install` loads the pi-workhorse package from pi-package/.",
+  "keywords": [
+    "pi-package"
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "pi": {
+    "extensions": [
+      "./pi-package/extensions/workhorse.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}

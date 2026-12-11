@@ -24,6 +24,11 @@ Our central finding is that for workhorse models, **neither a bare shell nor a o
 - Identical global choices—reasoning effort tier, a 3-sentence concise-reasoning prompt (`CONCISE REASONING:`), Turn-1 batched seeding (`DeepSeek`/`MAI` `-26%` wall vs. `HY4` `-25 pp` JS pass & `+44%` Rust wall), and Review verification levers (`Terra` `review-run-or-retract` vs. `MAI`/`Luna` `ownRecord`)—produce **opposite-sign effects** across model families, roles, checkpoint releases (`meta/muse-ember` 1.0 → `1.1:free`, `+41.0 pp` Review at `$0.00`), and even providers serving the same weights (`DeepSeek Official` vs. `Isoquant`).
 - Every model-specific override sits behind an explicit binary switch (`SPEC_RUNTIME_MODEL_PROFILES=0|1`) keyed strictly by exact `provider/model` (never family wildcards), paired with a pre-registered follow-on **`v8-mismatched`** permuted-profile negative control (`v8-matched > v7 > v8-mismatched`).
 
+**Try the interventions yourself.** [`pi-package/`](./pi-package/README.md) applies them to your
+own [Pi](https://www.npmjs.com/package/@earendil-works/pi-coding-agent) sessions:
+`pi install git:github.com/PathGuided/research-model-specific-agent-harness`. It includes a
+one-minute demo that needs no API key and a script that compares the three arms on your own tasks.
+
 ---
 
 ## What Is Open vs. What Stays Private (Anti-Contamination Policy)
@@ -35,6 +40,8 @@ To maximize scientific verifiability and practitioner reuse **without leaking be
 | **Harness Logic & Prompts** | Standalone `840684a80` `MODEL_PROFILES` registry (`harness/model-profiles.mjs`), Layer 4 read widener (`harness/read-widener.mjs`), verbatim `v7`/`v8`/Track D/Review prompts & retired shims (`harness/prompts.md`), unit tests | Full proprietary PathGuided software-factory orchestration |
 | **Configuration & Pricing** | Complete 3-arm run-conditions manifest (`config/run-conditions.json`) and unified fixed USD/MTok pricing catalog (`config/pricing-catalog.json`) | Private API credentials and internal host infrastructure |
 | **Benchmark Results & Traces** | Complete per-cell outcomes, timings, token/cache/cost & gate telemetry (`data/cells.jsonl`), **redacted structural event traces** (`data/traces.jsonl`: per-turn tool types, byte/line counts, tokens, cache hits, `v8_intervention` triggers — zero source/diffs), and **2–3 redacted paired case studies** (`data/case-studies/`) | Scored Spec Gym repository fixtures, hidden unit/integration/ExUnit/Cargo/Playwright graders, review oracle patterns, and unredacted raw transcripts |
+| **Intervention Catalog & Specimen** | Plain-language catalog of every `v7` and `v8` intervention with verbatim texts (`docs/interventions-catalog.md`); one complete Build step contract as received by the builder, with three identifiers renamed (`specimens/sandbox-worker-protocol-hardening/`) | Starting source, reference solution, and hidden tests for the specimen task |
+| **Try the Interventions** | Standalone Pi package that applies the universal guards and the exact per-model profiles in your own Pi sessions, with a no-key demo and a three-arm comparison runner for your own tasks (`pi-package/`) | — (interventions that need the PathGuided step workflow are described in the catalog but not packaged; `pi-package/README.md` lists them) |
 | **Statistics** | Zero-dependency 3-arm + negative-control statistical analysis & table generator (`analysis/stats.mjs`, `analysis/analyze.mjs`) | — |
 
 **Peer-Reviewer Access:** Qualified peer reviewers and academic researchers may request audited read-only inspection of the private Spec Gym scenarios, hidden graders, and unredacted transcripts under a non-redistribution / no-training agreement by contacting `rmahoney@pathguided.com`.
@@ -46,6 +53,12 @@ To maximize scientific verifiability and practitioner reuse **without leaking be
 ```text
 .
 ├── PREREGISTRATION.md        # Protocol Amendment v0.2 (840684a80) + preserved v0.1 record
+├── docs/
+│   └── interventions-catalog.md  # What each v7/v8 intervention is, why, how it is applied, verbatim text
+├── specimens/
+│   └── sandbox-worker-protocol-hardening/  # Annotated Rust Build step contract (dev split)
+├── pi-package/               # Pi package: apply the interventions in your own sessions, demo, A/B runner
+├── package.json              # Lets `pi install git:github.com/PathGuided/research-model-specific-agent-harness` find pi-package/
 ├── harness/                  # Standalone 840684a80 reference implementation + verbatim prompts + tests
 │   ├── model-profiles.mjs    # Exact (provider, model) registry, v7 base gates, v8 Build/Review & run-or-retract
 │   ├── read-widener.mjs      # Layer 4 workspace-confined small-file read widener
@@ -96,7 +109,7 @@ python3 analysis/verify_independent.py --data-dir data --public-only --scan-dir 
 ## Licensing
 
 - **Code & Scripts** (`harness/*.mjs`, `analysis/*.mjs`): **MIT License**.
-- **Documentation, Prompts, Schemas, & Released Datasets** (`*.md`, `config/*.json`, `data/**`): **CC-BY-4.0**.
+- **Documentation, Prompts, Schemas, Specimens, & Released Datasets** (`*.md`, `config/*.json`, `data/**`, `specimens/**`): **CC-BY-4.0**.
 
 See [LICENSE](./LICENSE) for full terms.
 
