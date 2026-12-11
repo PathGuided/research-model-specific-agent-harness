@@ -915,7 +915,7 @@ export function renderTurnsAndWallTime(viz) {
         title: 'Median wall time per task',
         axisLabel: 'Seconds (lower is faster)',
         fmt: v => `${fmtNum(v, 0)} s`,
-        domain: vals => paddedDomain([0, ...vals], { step: 100 }),
+        domain: vals => paddedDomain([0, ...vals], { step: 200 }),
       },
       {
         key: 'mean_model_calls',
