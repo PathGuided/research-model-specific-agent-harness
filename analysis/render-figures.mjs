@@ -210,7 +210,7 @@ function solveScatterLabels(items, bounds, obstacles = [], segments = []) {
         if (segIntersectsBox(leaderSeg, p.box, 4)) penalty += 4000;
         if (p.leaderSeg && segmentsCross(leaderSeg, p.leaderSeg)) penalty += 1500;
       }
-      for (const seg of segments) if (segmentsCross(leaderSeg, seg)) penalty += 400;
+      for (const seg of segments) if (segmentsCross(leaderSeg, seg)) penalty += seg.weight || 400;
       for (const obs of obstacles) {
         if (Math.hypot(obs.x - item.ax, obs.y - item.ay) < 2) continue;
         if (segHitsCircle(leaderSeg, obs, 4)) penalty += 5000;
@@ -521,7 +521,7 @@ export function renderCostQuality(viz) {
   const plot = { x: 78, y: 44, w: 616, h: 440 };
   const costs = models.flatMap(m => SHOWN.map(a => m.by_arm[a].cost_per_accepted_build_usd));
   const scores = models.flatMap(m => SHOWN.map(a => m.by_arm[a].workhorse_pct));
-  const lx = [Math.log10(Math.min(...costs) * 0.85), Math.log10(Math.max(...costs) * 1.18)];
+  const lx = [Math.log10(Math.min(...costs) * 0.85), Math.log10(Math.max(...costs) * 1.45)];
   const sx = v => plot.x + ((Math.log10(v) - lx[0]) / (lx[1] - lx[0])) * plot.w;
   const yd = paddedDomain(scores, { step: 10, max: 100 });
   const sy = linScale(yd, [plot.y + plot.h, plot.y]);
@@ -593,7 +593,9 @@ export function renderCostQuality(viz) {
       dotR: 5.2,
     });
   }
-  for (const p of solveScatterLabels(items, plot, obstacles, segments)) {
+  // Labels may run into the right margin, where a label beside a right-hand point has room.
+  const labelBounds = { ...plot, w: W - plot.x - 4 };
+  for (const p of solveScatterLabels(items, labelBounds, obstacles, segments)) {
     if (p.leaderSeg) {
       const l = p.leaderSeg;
       body += `<line x1="${f1(l.x1)}" y1="${f1(l.y1)}" x2="${f1(l.x2)}" y2="${f1(l.y2)}" stroke="${C.muted}" stroke-width="1"/>`;
