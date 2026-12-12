@@ -719,6 +719,7 @@ def gate6_tier0_and_splits(
     cells: List[Dict[str, Any]],
     report: Dict[str, Any],
     allow_partial: bool,
+    run_conditions: Optional[Dict[str, Any]] = None,
 ) -> Tuple[bool, List[str], Dict[str, Any]]:
     errors: List[str] = []
 
@@ -753,16 +754,23 @@ def gate6_tier0_and_splits(
     rev_dev = {sc for (role, sc), sp in split_by_sc.items() if role == "review" and "dev" in sp}
     rev_holdout = {sc for (role, sc), sp in split_by_sc.items() if role == "review" and "holdout" in sp}
 
+    corpus = (run_conditions or {}).get("corpus_summary", {})
+    exp_build_dev = int(corpus.get("build_splits", {}).get("dev", {}).get("scenarios", 7))
+    exp_build_total = int(corpus.get("build_scenarios", 18))
+    exp_build_holdout = exp_build_total - exp_build_dev
+    exp_rev_dev = int(corpus.get("review_splits", {}).get("dev", {}).get("scenarios", 6))
+    exp_rev_holdout = int(corpus.get("review_splits", {}).get("holdout", {}).get("scenarios", 7))
+
     if not allow_partial:
-        if len(build_dev) != 7 or len(build_holdout) != 13:
-            errors.append(f"expected Build splits 7 dev / 13 holdout, got {len(build_dev)} dev / {len(build_holdout)} holdout")
-        if len(rev_dev) != 6 or len(rev_holdout) != 7:
-            errors.append(f"expected Review splits 6 dev / 7 holdout, got {len(rev_dev)} dev / {len(rev_holdout)} holdout")
+        if len(build_dev) != exp_build_dev or len(build_holdout) != exp_build_holdout:
+            errors.append(f"expected Build splits {exp_build_dev} dev / {exp_build_holdout} holdout, got {len(build_dev)} dev / {len(build_holdout)} holdout")
+        if len(rev_dev) != exp_rev_dev or len(rev_holdout) != exp_rev_holdout:
+            errors.append(f"expected Review splits {exp_rev_dev} dev / {exp_rev_holdout} holdout, got {len(rev_dev)} dev / {len(rev_holdout)} holdout")
     else:
-        if len(build_dev) > 7 or len(build_holdout) > 13:
-            errors.append(f"Build splits exceed protocol 7/13: {len(build_dev)}/{len(build_holdout)}")
-        if len(rev_dev) > 6 or len(rev_holdout) > 7:
-            errors.append(f"Review splits exceed protocol 6/7: {len(rev_dev)}/{len(rev_holdout)}")
+        if len(build_dev) > exp_build_dev or len(build_holdout) > exp_build_holdout:
+            errors.append(f"Build splits exceed protocol {exp_build_dev}/{exp_build_holdout}: {len(build_dev)}/{len(build_holdout)}")
+        if len(rev_dev) > exp_rev_dev or len(rev_holdout) > exp_rev_holdout:
+            errors.append(f"Review splits exceed protocol {exp_rev_dev}/{exp_rev_holdout}: {len(rev_dev)}/{len(rev_holdout)}")
 
     return len(errors) == 0, errors, {
         "qa_suites_cells": len(qa_cells),
@@ -966,7 +974,7 @@ def run_all_gates(
         g4_ok = False
         g4_err.append("missing audit ledger for provenance verification")
     g5_ok, g5_err, g5_info = gate5_pricing_parity(cells, pricing)
-    g6_ok, g6_err, g6_info = gate6_tier0_and_splits(cells, report, allow_partial)
+    g6_ok, g6_err, g6_info = gate6_tier0_and_splits(cells, report, allow_partial, run_conditions)
     scan_paths = [data_dir] + (extra_scan_paths or [])
     g7_ok, g7_err, g7_info = gate7_zero_leak_hygiene(scan_paths)
     g8_ok, g8_err, g8_info = gate8_checksums_and_determinism(

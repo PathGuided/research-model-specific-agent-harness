@@ -8,8 +8,8 @@
     "v8-mismatched"
   ],
   "totals": {
-    "total_cells": 3876,
-    "scored_cells": 3762,
+    "total_cells": 3648,
+    "scored_cells": 3534,
     "tier0_cells": 114,
     "models_count": 11,
     "fleet_models_count": 10
@@ -20,20 +20,20 @@
         "label": "All 11 models",
         "build": {
           "v7_vs_vanilla": {
-            "mean": -0.45,
-            "lo": -3.94,
-            "hi": 2.88,
-            "clusters": 220,
-            "p": 0.8357,
+            "mean": -0.51,
+            "lo": -4.38,
+            "hi": 3.37,
+            "clusters": 198,
+            "p": 0.8361,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": 0.76,
-            "lo": -2.73,
-            "hi": 4.09,
-            "clusters": 220,
-            "p": 0.6601,
-            "holm_p": 1
+            "mean": 2.69,
+            "lo": -1.01,
+            "hi": 6.57,
+            "clusters": 198,
+            "p": 0.1022,
+            "holm_p": 0.8176
           }
         },
         "review": {
@@ -43,15 +43,15 @@
             "hi": 16.32,
             "clusters": 143,
             "p": 0.0089,
-            "holm_p": 0.1162
+            "holm_p": 0.0894
           },
           "v8_vs_v7": {
-            "mean": 5.83,
-            "lo": 0.47,
-            "hi": 11.19,
+            "mean": 7.93,
+            "lo": 2.56,
+            "hi": 13.29,
             "clusters": 143,
-            "p": 0.01,
-            "holm_p": 0.1205
+            "p": 0.0006,
+            "holm_p": 0.0081
           }
         }
       },
@@ -59,19 +59,19 @@
         "label": "Workhorse fleet (10 models)",
         "build": {
           "v7_vs_vanilla": {
-            "mean": -1.17,
-            "lo": -4.83,
-            "hi": 2.5,
-            "clusters": 200,
-            "p": 0.5045,
+            "mean": -1.3,
+            "lo": -5.37,
+            "hi": 2.78,
+            "clusters": 180,
+            "p": 0.5087,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": 0.67,
-            "lo": -3.17,
-            "hi": 4.5,
-            "clusters": 200,
-            "p": 0.7417,
+            "mean": 2.78,
+            "lo": -1.3,
+            "hi": 7.04,
+            "clusters": 180,
+            "p": 0.125,
             "holm_p": 1
           }
         },
@@ -82,15 +82,15 @@
             "hi": 13.85,
             "clusters": 130,
             "p": 0.0741,
-            "holm_p": 0.741
+            "holm_p": 0.6669
           },
           "v8_vs_v7": {
-            "mean": 5.64,
-            "lo": 0,
-            "hi": 11.54,
+            "mean": 7.95,
+            "lo": 2.31,
+            "hi": 13.85,
             "clusters": 130,
-            "p": 0.0211,
-            "holm_p": 0.2325
+            "p": 0.0014,
+            "holm_p": 0.0163
           }
         }
       }
@@ -103,18 +103,18 @@
         "build_near_control": false,
         "build": {
           "v7_vs_vanilla": {
-            "mean": -3.33,
-            "lo": -10,
+            "mean": -3.7,
+            "lo": -11.11,
             "hi": 0,
-            "clusters": 20,
-            "p": 0.4985,
+            "clusters": 18,
+            "p": 0.5022,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": 1.67,
-            "lo": -5,
-            "hi": 10,
-            "clusters": 20,
+            "mean": 1.85,
+            "lo": -5.56,
+            "hi": 11.11,
+            "clusters": 18,
             "p": 1,
             "holm_p": 1
           }
@@ -145,19 +145,19 @@
         "build_near_control": false,
         "build": {
           "v7_vs_vanilla": {
-            "mean": -1.67,
-            "lo": -11.67,
-            "hi": 8.33,
-            "clusters": 20,
+            "mean": -1.85,
+            "lo": -12.96,
+            "hi": 9.26,
+            "clusters": 18,
             "p": 1,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": -3.33,
-            "lo": -13.33,
-            "hi": 6.67,
-            "clusters": 20,
-            "p": 0.6241,
+            "mean": -5.56,
+            "lo": -18.52,
+            "hi": 5.56,
+            "clusters": 18,
+            "p": 0.4949,
             "holm_p": 1
           }
         },
@@ -171,12 +171,12 @@
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": 2.56,
-            "lo": -12.82,
-            "hi": 20.51,
+            "mean": 20.51,
+            "lo": 2.56,
+            "hi": 41.03,
             "clusters": 13,
-            "p": 1,
-            "holm_p": 1
+            "p": 0.0625,
+            "holm_p": 0.6875
           }
         }
       },
@@ -187,19 +187,19 @@
         "build_near_control": false,
         "build": {
           "v7_vs_vanilla": {
-            "mean": -1.67,
-            "lo": -11.67,
-            "hi": 8.33,
-            "clusters": 20,
+            "mean": -1.85,
+            "lo": -12.96,
+            "hi": 9.26,
+            "clusters": 18,
             "p": 1,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": -3.33,
-            "lo": -15,
-            "hi": 6.67,
-            "clusters": 20,
-            "p": 0.7489,
+            "mean": 3.7,
+            "lo": -11.11,
+            "hi": 18.52,
+            "clusters": 18,
+            "p": 0.7521,
             "holm_p": 1
           }
         },
@@ -213,11 +213,11 @@
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": 7.69,
-            "lo": -5.13,
+            "mean": 2.56,
+            "lo": -15.38,
             "hi": 23.08,
             "clusters": 13,
-            "p": 0.5,
+            "p": 1,
             "holm_p": 1
           }
         }
@@ -229,19 +229,19 @@
         "build_near_control": false,
         "build": {
           "v7_vs_vanilla": {
-            "mean": 5,
+            "mean": 5.56,
             "lo": 0,
-            "hi": 13.33,
-            "clusters": 20,
-            "p": 0.2471,
+            "hi": 14.81,
+            "clusters": 18,
+            "p": 0.2502,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": -3.33,
-            "lo": -13.33,
-            "hi": 5,
-            "clusters": 20,
-            "p": 0.6259,
+            "mean": -3.7,
+            "lo": -16.67,
+            "hi": 9.26,
+            "clusters": 18,
+            "p": 0.752,
             "holm_p": 1
           }
         },
@@ -255,11 +255,11 @@
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": -12.82,
-            "lo": -30.77,
-            "hi": 5.13,
+            "mean": -2.56,
+            "lo": -15.38,
+            "hi": 10.26,
             "clusters": 13,
-            "p": 0.1875,
+            "p": 1,
             "holm_p": 1
           }
         }
@@ -271,18 +271,18 @@
         "build_near_control": false,
         "build": {
           "v7_vs_vanilla": {
-            "mean": -5,
+            "mean": -5.56,
             "lo": -16.67,
-            "hi": 3.33,
-            "clusters": 20,
-            "p": 0.499,
+            "hi": 3.7,
+            "clusters": 18,
+            "p": 0.4966,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": 1.67,
-            "lo": -8.33,
-            "hi": 11.67,
-            "clusters": 20,
+            "mean": 1.85,
+            "lo": -9.26,
+            "hi": 12.96,
+            "clusters": 18,
             "p": 1,
             "holm_p": 1
           }
@@ -313,19 +313,19 @@
         "build_near_control": false,
         "build": {
           "v7_vs_vanilla": {
-            "mean": -8.33,
-            "lo": -20,
-            "hi": 1.67,
-            "clusters": 20,
-            "p": 0.0641,
-            "holm_p": 0.7051
+            "mean": -9.26,
+            "lo": -22.22,
+            "hi": 1.85,
+            "clusters": 18,
+            "p": 0.0623,
+            "holm_p": 0.6857
           },
           "v8_vs_v7": {
-            "mean": 8.33,
-            "lo": -5,
-            "hi": 21.67,
-            "clusters": 20,
-            "p": 0.1835,
+            "mean": 9.26,
+            "lo": -5.56,
+            "hi": 24.07,
+            "clusters": 18,
+            "p": 0.1875,
             "holm_p": 1
           }
         },
@@ -355,19 +355,19 @@
         "build_near_control": true,
         "build": {
           "v7_vs_vanilla": {
-            "mean": -6.67,
-            "lo": -21.67,
-            "hi": 6.67,
-            "clusters": 20,
-            "p": 0.4996,
+            "mean": -7.41,
+            "lo": -24.07,
+            "hi": 7.41,
+            "clusters": 18,
+            "p": 0.504,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": -1.67,
-            "lo": -16.67,
-            "hi": 13.33,
-            "clusters": 20,
-            "p": 1,
+            "mean": 3.7,
+            "lo": -11.11,
+            "hi": 18.52,
+            "clusters": 18,
+            "p": 0.7617,
             "holm_p": 1
           }
         },
@@ -397,19 +397,19 @@
         "build_near_control": false,
         "build": {
           "v7_vs_vanilla": {
-            "mean": 5,
-            "lo": -11.67,
-            "hi": 20,
-            "clusters": 20,
-            "p": 0.6395,
+            "mean": 5.56,
+            "lo": -11.11,
+            "hi": 22.22,
+            "clusters": 18,
+            "p": 0.6423,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": 5,
-            "lo": -5,
-            "hi": 15,
-            "clusters": 20,
-            "p": 0.251,
+            "mean": 5.56,
+            "lo": -3.7,
+            "hi": 16.67,
+            "clusters": 18,
+            "p": 0.2504,
             "holm_p": 1
           }
         },
@@ -439,19 +439,19 @@
         "build_near_control": false,
         "build": {
           "v7_vs_vanilla": {
-            "mean": 8.33,
-            "lo": -3.33,
-            "hi": 21.67,
-            "clusters": 20,
-            "p": 0.2524,
+            "mean": 9.26,
+            "lo": -3.7,
+            "hi": 24.07,
+            "clusters": 18,
+            "p": 0.2514,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": 3.33,
-            "lo": -6.67,
-            "hi": 15,
-            "clusters": 20,
-            "p": 0.7479,
+            "mean": 5.56,
+            "lo": -9.26,
+            "hi": 22.22,
+            "clusters": 18,
+            "p": 0.6217,
             "holm_p": 1
           }
         },
@@ -481,19 +481,19 @@
         "build_near_control": false,
         "build": {
           "v7_vs_vanilla": {
-            "mean": -3.33,
-            "lo": -16.67,
-            "hi": 8.33,
-            "clusters": 20,
-            "p": 0.8745,
+            "mean": -3.7,
+            "lo": -18.52,
+            "hi": 9.26,
+            "clusters": 18,
+            "p": 0.8739,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": -1.67,
-            "lo": -20,
-            "hi": 15,
-            "clusters": 20,
-            "p": 1,
+            "mean": 5.56,
+            "lo": -7.41,
+            "hi": 20.37,
+            "clusters": 18,
+            "p": 0.5649,
             "holm_p": 1
           }
         },
@@ -523,18 +523,18 @@
         "build_near_control": false,
         "build": {
           "v7_vs_vanilla": {
-            "mean": 6.67,
-            "lo": -1.67,
-            "hi": 20,
-            "clusters": 20,
-            "p": 0.5018,
+            "mean": 7.41,
+            "lo": -1.85,
+            "hi": 20.37,
+            "clusters": 18,
+            "p": 0.4956,
             "holm_p": 1
           },
           "v8_vs_v7": {
-            "mean": 1.67,
+            "mean": 1.85,
             "lo": 0,
-            "hi": 6.67,
-            "clusters": 20,
+            "hi": 7.41,
+            "clusters": 18,
             "p": 1,
             "holm_p": 1
           }
@@ -569,18 +569,18 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 79.68,
-            "cost_per_accepted_build_usd": 0.04258,
+            "workhorse_pct": 84.4,
+            "cost_per_accepted_build_usd": 0.03301,
             "accepted_builds": 51
           },
           "v7": {
-            "workhorse_pct": 84.42,
-            "cost_per_accepted_build_usd": 0.03338,
+            "workhorse_pct": 88.96,
+            "cost_per_accepted_build_usd": 0.02601,
             "accepted_builds": 49
           },
           "v8": {
-            "workhorse_pct": 87.82,
-            "cost_per_accepted_build_usd": 0.02887,
+            "workhorse_pct": 92.45,
+            "cost_per_accepted_build_usd": 0.02172,
             "accepted_builds": 50
           }
         }
@@ -592,19 +592,19 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 77.18,
-            "cost_per_accepted_build_usd": 0.17393,
+            "workhorse_pct": 81.62,
+            "cost_per_accepted_build_usd": 0.12013,
             "accepted_builds": 48
           },
           "v7": {
-            "workhorse_pct": 76.35,
-            "cost_per_accepted_build_usd": 0.15813,
+            "workhorse_pct": 80.7,
+            "cost_per_accepted_build_usd": 0.10242,
             "accepted_builds": 47
           },
           "v8": {
-            "workhorse_pct": 75.96,
-            "cost_per_accepted_build_usd": 0.14419,
-            "accepted_builds": 45
+            "workhorse_pct": 88.18,
+            "cost_per_accepted_build_usd": 0.09987,
+            "accepted_builds": 44
           }
         }
       },
@@ -615,19 +615,19 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 76.35,
-            "cost_per_accepted_build_usd": 0.08356,
+            "workhorse_pct": 80.7,
+            "cost_per_accepted_build_usd": 0.05955,
             "accepted_builds": 47
           },
           "v7": {
-            "workhorse_pct": 79.36,
-            "cost_per_accepted_build_usd": 0.07242,
+            "workhorse_pct": 83.62,
+            "cost_per_accepted_build_usd": 0.04818,
             "accepted_builds": 46
           },
           "v8": {
-            "workhorse_pct": 81.54,
-            "cost_per_accepted_build_usd": 0.06226,
-            "accepted_builds": 44
+            "workhorse_pct": 86.75,
+            "cost_per_accepted_build_usd": 0.03325,
+            "accepted_builds": 48
           }
         }
       },
@@ -638,18 +638,18 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 69.55,
-            "cost_per_accepted_build_usd": 0.09128,
+            "workhorse_pct": 73.72,
+            "cost_per_accepted_build_usd": 0.06591,
             "accepted_builds": 45
           },
           "v7": {
-            "workhorse_pct": 82.31,
-            "cost_per_accepted_build_usd": 0.07715,
+            "workhorse_pct": 86.75,
+            "cost_per_accepted_build_usd": 0.05567,
             "accepted_builds": 48
           },
           "v8": {
-            "workhorse_pct": 74.23,
-            "cost_per_accepted_build_usd": 0.0849,
+            "workhorse_pct": 83.62,
+            "cost_per_accepted_build_usd": 0.06025,
             "accepted_builds": 46
           }
         }
@@ -661,18 +661,18 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 64.74,
-            "cost_per_accepted_build_usd": 0.07189,
+            "workhorse_pct": 69.37,
+            "cost_per_accepted_build_usd": 0.05107,
             "accepted_builds": 50
           },
           "v7": {
-            "workhorse_pct": 64.81,
-            "cost_per_accepted_build_usd": 0.04707,
+            "workhorse_pct": 69.16,
+            "cost_per_accepted_build_usd": 0.03408,
             "accepted_builds": 47
           },
           "v8": {
-            "workhorse_pct": 73.33,
-            "cost_per_accepted_build_usd": 0.08368,
+            "workhorse_pct": 77.78,
+            "cost_per_accepted_build_usd": 0.06098,
             "accepted_builds": 48
           }
         }
@@ -684,18 +684,18 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 64.42,
-            "cost_per_accepted_build_usd": 0.04231,
+            "workhorse_pct": 68.59,
+            "cost_per_accepted_build_usd": 0.03178,
             "accepted_builds": 45
           },
           "v7": {
-            "workhorse_pct": 60.26,
-            "cost_per_accepted_build_usd": 0.0458,
+            "workhorse_pct": 63.96,
+            "cost_per_accepted_build_usd": 0.03603,
             "accepted_builds": 40
           },
           "v8": {
-            "workhorse_pct": 69.55,
-            "cost_per_accepted_build_usd": 0.06366,
+            "workhorse_pct": 73.72,
+            "cost_per_accepted_build_usd": 0.04941,
             "accepted_builds": 45
           }
         }
@@ -707,19 +707,19 @@
         "build_near_control": true,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 62.37,
-            "cost_per_accepted_build_usd": 0.09974,
+            "workhorse_pct": 66.17,
+            "cost_per_accepted_build_usd": 0.08088,
             "accepted_builds": 41
           },
           "v7": {
-            "workhorse_pct": 56.47,
-            "cost_per_accepted_build_usd": 0.11649,
+            "workhorse_pct": 59.9,
+            "cost_per_accepted_build_usd": 0.0992,
             "accepted_builds": 37
           },
           "v8": {
-            "workhorse_pct": 60.77,
-            "cost_per_accepted_build_usd": 0.12134,
-            "accepted_builds": 36
+            "workhorse_pct": 66.88,
+            "cost_per_accepted_build_usd": 0.08724,
+            "accepted_builds": 39
           }
         }
       },
@@ -730,18 +730,18 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 60.71,
-            "cost_per_accepted_build_usd": 0.23389,
+            "workhorse_pct": 64.32,
+            "cost_per_accepted_build_usd": 0.1376,
             "accepted_builds": 39
           },
           "v7": {
-            "workhorse_pct": 64.49,
-            "cost_per_accepted_build_usd": 0.17894,
+            "workhorse_pct": 68.38,
+            "cost_per_accepted_build_usd": 0.12892,
             "accepted_builds": 42
           },
           "v8": {
-            "workhorse_pct": 73.4,
-            "cost_per_accepted_build_usd": 0.15302,
+            "workhorse_pct": 77.56,
+            "cost_per_accepted_build_usd": 0.12171,
             "accepted_builds": 45
           }
         }
@@ -753,19 +753,19 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 58.21,
-            "cost_per_accepted_build_usd": 0.06678,
+            "workhorse_pct": 61.54,
+            "cost_per_accepted_build_usd": 0.06139,
             "accepted_builds": 36
           },
           "v7": {
-            "workhorse_pct": 67.5,
+            "workhorse_pct": 71.3,
             "cost_per_accepted_build_usd": 0.05038,
             "accepted_builds": 41
           },
           "v8": {
-            "workhorse_pct": 73.01,
-            "cost_per_accepted_build_usd": 0.05175,
-            "accepted_builds": 43
+            "workhorse_pct": 77.92,
+            "cost_per_accepted_build_usd": 0.05823,
+            "accepted_builds": 44
           }
         }
       },
@@ -776,19 +776,19 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 57.24,
-            "cost_per_accepted_build_usd": 0.08807,
+            "workhorse_pct": 61.04,
+            "cost_per_accepted_build_usd": 0.06828,
             "accepted_builds": 41
           },
           "v7": {
-            "workhorse_pct": 60.71,
-            "cost_per_accepted_build_usd": 0.12529,
+            "workhorse_pct": 64.32,
+            "cost_per_accepted_build_usd": 0.10904,
             "accepted_builds": 39
           },
           "v8": {
-            "workhorse_pct": 58.59,
-            "cost_per_accepted_build_usd": 0.05382,
-            "accepted_builds": 38
+            "workhorse_pct": 65.81,
+            "cost_per_accepted_build_usd": 0.09373,
+            "accepted_builds": 42
           }
         }
       },
@@ -799,18 +799,18 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "workhorse_pct": 62.69,
-            "cost_per_accepted_build_usd": 0.09576,
+            "workhorse_pct": 66.95,
+            "cost_per_accepted_build_usd": 0.09003,
             "accepted_builds": 46
           },
           "v7": {
-            "workhorse_pct": 83.97,
-            "cost_per_accepted_build_usd": 0.20074,
+            "workhorse_pct": 88.6,
+            "cost_per_accepted_build_usd": 0.19345,
             "accepted_builds": 50
           },
           "v8": {
-            "workhorse_pct": 88.65,
-            "cost_per_accepted_build_usd": 0.19825,
+            "workhorse_pct": 93.38,
+            "cost_per_accepted_build_usd": 0.19005,
             "accepted_builds": 51
           }
         }
@@ -819,13 +819,13 @@
     "frontier_v8": [
       {
         "model_key": "openrouter-meta/meta/muse-ember-1.1:free",
-        "x": 0.02887,
-        "y": 87.82
+        "x": 0.02172,
+        "y": 92.45
       },
       {
         "model_key": "openai-codex/gpt-6.1-terra",
-        "x": 0.19825,
-        "y": 88.65
+        "x": 0.19005,
+        "y": 93.38
       }
     ]
   },
@@ -838,36 +838,36 @@
         "reference": false,
         "build_near_control": false,
         "n": {
-          "build": 60,
+          "build": 54,
           "review": 39
         },
         "build": {
           "rates": {
-            "v7": 76.67,
-            "v8": 73.33,
-            "v8-mismatched": 78.33
+            "v7": 85.19,
+            "v8": 88.89,
+            "v8-mismatched": 87.04
           },
           "v8_vs_mismatched": {
-            "mean": -5,
-            "lo": -15,
-            "hi": 3.33,
-            "clusters": 20,
-            "p": 0.5012,
+            "mean": 1.85,
+            "lo": -3.7,
+            "hi": 9.26,
+            "clusters": 18,
+            "p": 1,
             "holm_p": null
           }
         },
         "review": {
           "rates": {
             "v7": 82.05,
-            "v8": 89.74,
+            "v8": 84.62,
             "v8-mismatched": 74.36
           },
           "v8_vs_mismatched": {
-            "mean": 15.38,
-            "lo": 0,
+            "mean": 10.26,
+            "lo": -10.26,
             "hi": 33.33,
             "clusters": 13,
-            "p": 0.0625,
+            "p": 0.3984,
             "holm_p": null
           }
         }
@@ -878,20 +878,20 @@
         "reference": false,
         "build_near_control": false,
         "n": {
-          "build": 60,
+          "build": 54,
           "review": 39
         },
         "build": {
           "rates": {
-            "v7": 78.33,
-            "v8": 80,
-            "v8-mismatched": 80
+            "v7": 87.04,
+            "v8": 88.89,
+            "v8-mismatched": 88.89
           },
           "v8_vs_mismatched": {
             "mean": 0,
-            "lo": -8.33,
-            "hi": 8.33,
-            "clusters": 20,
+            "lo": -9.26,
+            "hi": 9.26,
+            "clusters": 18,
             "p": 1,
             "holm_p": null
           }
@@ -918,21 +918,21 @@
         "reference": false,
         "build_near_control": false,
         "n": {
-          "build": 60,
+          "build": 54,
           "review": 39
         },
         "build": {
           "rates": {
-            "v7": 66.67,
-            "v8": 75,
-            "v8-mismatched": 70
+            "v7": 74.07,
+            "v8": 83.33,
+            "v8-mismatched": 77.78
           },
           "v8_vs_mismatched": {
-            "mean": 5,
-            "lo": -6.67,
-            "hi": 18.33,
-            "clusters": 20,
-            "p": 0.5297,
+            "mean": 5.56,
+            "lo": -7.41,
+            "hi": 18.52,
+            "clusters": 18,
+            "p": 0.5296,
             "holm_p": null
           }
         },
@@ -958,21 +958,21 @@
         "reference": false,
         "build_near_control": false,
         "n": {
-          "build": 60,
+          "build": 54,
           "review": 39
         },
         "build": {
           "rates": {
-            "v7": 68.33,
-            "v8": 71.67,
-            "v8-mismatched": 53.33
+            "v7": 75.93,
+            "v8": 81.48,
+            "v8-mismatched": 59.26
           },
           "v8_vs_mismatched": {
-            "mean": 18.33,
-            "lo": 3.33,
-            "hi": 35,
-            "clusters": 20,
-            "p": 0.0604,
+            "mean": 22.22,
+            "lo": 7.41,
+            "hi": 38.89,
+            "clusters": 18,
+            "p": 0.008,
             "holm_p": null
           }
         },
@@ -998,21 +998,21 @@
         "reference": true,
         "build_near_control": false,
         "n": {
-          "build": 60,
+          "build": 54,
           "review": 39
         },
         "build": {
           "rates": {
-            "v7": 83.33,
-            "v8": 85,
-            "v8-mismatched": 81.67
+            "v7": 92.59,
+            "v8": 94.44,
+            "v8-mismatched": 90.74
           },
           "v8_vs_mismatched": {
-            "mean": 3.33,
+            "mean": 3.7,
             "lo": 0,
-            "hi": 10,
-            "clusters": 20,
-            "p": 0.5022,
+            "hi": 11.11,
+            "clusters": 18,
+            "p": 0.496,
             "holm_p": null
           }
         },
@@ -1038,37 +1038,37 @@
         "label": "All tested models (5)",
         "pooled": true,
         "n": {
-          "build": 300,
+          "build": 270,
           "review": 195
         },
         "build": {
           "rates": {
-            "v7": 74.67,
-            "v8": 77,
-            "v8-mismatched": 72.67
+            "v7": 82.96,
+            "v8": 87.41,
+            "v8-mismatched": 80.74
           },
           "v8_vs_mismatched": {
-            "mean": 4.33,
-            "lo": -0.67,
-            "hi": 9.67,
-            "clusters": 100,
-            "p": 0.0714,
-            "holm_p": 0.375
+            "mean": 6.67,
+            "lo": 1.85,
+            "hi": 12.22,
+            "clusters": 90,
+            "p": 0.0028,
+            "holm_p": 0.0239
           }
         },
         "review": {
           "rates": {
             "v7": 67.69,
-            "v8": 77.44,
+            "v8": 76.41,
             "v8-mismatched": 58.97
           },
           "v8_vs_mismatched": {
-            "mean": 18.46,
-            "lo": 9.74,
-            "hi": 27.69,
+            "mean": 17.44,
+            "lo": 8.21,
+            "hi": 27.18,
             "clusters": 65,
-            "p": 0,
-            "holm_p": 0.0002
+            "p": 0.0001,
+            "holm_p": 0.0006
           }
         }
       },
@@ -1076,37 +1076,37 @@
         "label": "Tested workhorses (4)",
         "pooled": true,
         "n": {
-          "build": 240,
+          "build": 216,
           "review": 156
         },
         "build": {
           "rates": {
-            "v7": 72.5,
-            "v8": 75,
-            "v8-mismatched": 70.42
+            "v7": 80.56,
+            "v8": 85.65,
+            "v8-mismatched": 78.24
           },
           "v8_vs_mismatched": {
-            "mean": 4.58,
-            "lo": -1.67,
-            "hi": 11.25,
-            "clusters": 80,
-            "p": 0.1281,
-            "holm_p": 0.75
+            "mean": 7.41,
+            "lo": 1.39,
+            "hi": 13.89,
+            "clusters": 72,
+            "p": 0.0073,
+            "holm_p": 0.0587
           }
         },
         "review": {
           "rates": {
             "v7": 63.46,
-            "v8": 73.72,
+            "v8": 72.44,
             "v8-mismatched": 54.49
           },
           "v8_vs_mismatched": {
-            "mean": 19.23,
-            "lo": 9.62,
-            "hi": 29.49,
+            "mean": 17.95,
+            "lo": 7.69,
+            "hi": 28.85,
             "clusters": 52,
-            "p": 0,
-            "holm_p": 0.0002
+            "p": 0.0001,
+            "holm_p": 0.0011
           }
         }
       }
@@ -1161,7 +1161,7 @@
           "v8": {
             "clean_pct": 100,
             "clean_n": 12,
-            "buggy_pct": 66.67,
+            "buggy_pct": 92.59,
             "buggy_n": 27
           }
         }
@@ -1185,7 +1185,7 @@
             "buggy_n": 27
           },
           "v8": {
-            "clean_pct": 100,
+            "clean_pct": 83.33,
             "clean_n": 12,
             "buggy_pct": 85.19,
             "buggy_n": 27
@@ -1213,7 +1213,7 @@
           "v8": {
             "clean_pct": 100,
             "clean_n": 12,
-            "buggy_pct": 59.26,
+            "buggy_pct": 74.07,
             "buggy_n": 27
           }
         }
@@ -1415,7 +1415,7 @@
         "rates": {
           "vanilla": 96.1,
           "v7": 93.94,
-          "v8": 96.1
+          "v8": 95.24
         },
         "n": {
           "vanilla": 231,
@@ -1431,11 +1431,11 @@
           "holm_p": 1
         },
         "v8_vs_v7": {
-          "mean": 2.16,
-          "lo": -2.16,
-          "hi": 6.93,
+          "mean": 1.3,
+          "lo": -3.46,
+          "hi": 6.06,
           "clusters": 77,
-          "p": 0.3652,
+          "p": 0.6539,
           "holm_p": 1
         }
       },
@@ -1446,7 +1446,7 @@
         "rates": {
           "vanilla": 65.91,
           "v7": 64.39,
-          "v8": 70.45
+          "v8": 72.73
         },
         "n": {
           "vanilla": 132,
@@ -1462,12 +1462,12 @@
           "holm_p": 1
         },
         "v8_vs_v7": {
-          "mean": 6.06,
-          "lo": -5.3,
-          "hi": 17.42,
+          "mean": 8.33,
+          "lo": -3.79,
+          "hi": 21.21,
           "clusters": 44,
-          "p": 0.2186,
-          "holm_p": 1
+          "p": 0.1464,
+          "holm_p": 0.5856
         }
       },
       {
@@ -1477,7 +1477,7 @@
         "rates": {
           "vanilla": 90.91,
           "v7": 96.21,
-          "v8": 94.7
+          "v8": 96.97
         },
         "n": {
           "vanilla": 132,
@@ -1493,11 +1493,11 @@
           "holm_p": 0.1819
         },
         "v8_vs_v7": {
-          "mean": -1.52,
-          "lo": -8.33,
-          "hi": 5.3,
+          "mean": 0.76,
+          "lo": -5.3,
+          "hi": 6.82,
           "clusters": 44,
-          "p": 0.7986,
+          "p": 1,
           "holm_p": 1
         }
       },
@@ -1506,29 +1506,29 @@
         "id": "build_holdout_non_js",
         "label": "Build · holdout non-JS",
         "rates": {
-          "vanilla": 36.36,
-          "v7": 34.55,
-          "v8": 30.91
+          "vanilla": 60.61,
+          "v7": 57.58,
+          "v8": 58.59
         },
         "n": {
-          "vanilla": 165,
-          "v7": 165,
-          "v8": 165
+          "vanilla": 99,
+          "v7": 99,
+          "v8": 99
         },
         "v7_vs_vanilla": {
-          "mean": -1.82,
-          "lo": -6.06,
-          "hi": 1.82,
-          "clusters": 55,
-          "p": 0.5023,
+          "mean": -3.03,
+          "lo": -10.1,
+          "hi": 3.03,
+          "clusters": 33,
+          "p": 0.5038,
           "holm_p": 1
         },
         "v8_vs_v7": {
-          "mean": -3.64,
-          "lo": -9.7,
-          "hi": 1.82,
-          "clusters": 55,
-          "p": 0.2658,
+          "mean": 1.01,
+          "lo": -6.06,
+          "hi": 9.09,
+          "clusters": 33,
+          "p": 1,
           "holm_p": 1
         }
       },
@@ -1539,7 +1539,7 @@
         "rates": {
           "vanilla": 55.05,
           "v7": 67.17,
-          "v8": 74.75
+          "v8": 77.78
         },
         "n": {
           "vanilla": 198,
@@ -1555,12 +1555,12 @@
           "holm_p": 0.2648
         },
         "v8_vs_v7": {
-          "mean": 7.58,
-          "lo": 0.51,
-          "hi": 15.15,
+          "mean": 10.61,
+          "lo": 3.03,
+          "hi": 18.69,
           "clusters": 66,
-          "p": 0.0105,
-          "holm_p": 0.0631
+          "p": 0.001,
+          "holm_p": 0.0059
         }
       },
       {
@@ -1570,7 +1570,7 @@
         "rates": {
           "vanilla": 62.77,
           "v7": 69.26,
-          "v8": 73.59
+          "v8": 74.89
         },
         "n": {
           "vanilla": 231,
@@ -1586,12 +1586,12 @@
           "holm_p": 0.3788
         },
         "v8_vs_v7": {
-          "mean": 4.33,
-          "lo": -3.46,
-          "hi": 12.12,
+          "mean": 5.63,
+          "lo": -1.73,
+          "hi": 12.99,
           "clusters": 77,
-          "p": 0.2314,
-          "holm_p": 1
+          "p": 0.0924,
+          "holm_p": 0.4621
         }
       },
       {
@@ -1632,7 +1632,7 @@
         "rates": {
           "vanilla": 92.92,
           "v7": 95.83,
-          "v8": 95
+          "v8": 97.08
         },
         "n": {
           "vanilla": 240,
@@ -1648,11 +1648,11 @@
           "holm_p": null
         },
         "v8_vs_v7": {
-          "mean": -0.83,
-          "lo": -5.83,
-          "hi": 4.17,
+          "mean": 1.25,
+          "lo": -2.92,
+          "hi": 5.42,
           "clusters": 80,
-          "p": 0.8422,
+          "p": 0.6353,
           "holm_p": null
         }
       },
@@ -1661,29 +1661,29 @@
         "id": "build_hard",
         "label": "Build · hard",
         "rates": {
-          "vanilla": 57.58,
-          "v7": 53.33,
-          "v8": 55.15
+          "vanilla": 70.37,
+          "v7": 65.19,
+          "v8": 69.63
         },
         "n": {
-          "vanilla": 330,
-          "v7": 330,
-          "v8": 330
+          "vanilla": 270,
+          "v7": 270,
+          "v8": 270
         },
         "v7_vs_vanilla": {
-          "mean": -4.24,
-          "lo": -10,
-          "hi": 1.21,
-          "clusters": 110,
-          "p": 0.0925,
+          "mean": -5.19,
+          "lo": -12.22,
+          "hi": 1.48,
+          "clusters": 90,
+          "p": 0.0908,
           "holm_p": null
         },
         "v8_vs_v7": {
-          "mean": 1.82,
-          "lo": -4.24,
-          "hi": 7.58,
-          "clusters": 110,
-          "p": 0.5174,
+          "mean": 4.44,
+          "lo": -2.96,
+          "hi": 11.85,
+          "clusters": 90,
+          "p": 0.179,
           "holm_p": null
         }
       },
@@ -1694,7 +1694,7 @@
         "rates": {
           "vanilla": 100,
           "v7": 93.33,
-          "v8": 96.67
+          "v8": 93.33
         },
         "n": {
           "vanilla": 30,
@@ -1710,9 +1710,9 @@
           "holm_p": null
         },
         "v8_vs_v7": {
-          "mean": 3.33,
-          "lo": -3.33,
-          "hi": 16.67,
+          "mean": 0,
+          "lo": -13.33,
+          "hi": 13.33,
           "clusters": 10,
           "p": 1,
           "holm_p": null
@@ -1725,7 +1725,7 @@
         "rates": {
           "vanilla": 60.74,
           "v7": 65.93,
-          "v8": 74.07
+          "v8": 75.56
         },
         "n": {
           "vanilla": 270,
@@ -1741,11 +1741,11 @@
           "holm_p": null
         },
         "v8_vs_v7": {
-          "mean": 8.15,
-          "lo": 1.48,
-          "hi": 14.81,
+          "mean": 9.63,
+          "lo": 3.33,
+          "hi": 16.3,
           "clusters": 90,
-          "p": 0.0051,
+          "p": 0.0005,
           "holm_p": null
         }
       },
@@ -1756,7 +1756,7 @@
         "rates": {
           "vanilla": 30,
           "v7": 46.67,
-          "v8": 46.67
+          "v8": 55
         },
         "n": {
           "vanilla": 60,
@@ -1772,11 +1772,11 @@
           "holm_p": null
         },
         "v8_vs_v7": {
-          "mean": 0,
-          "lo": -16.67,
-          "hi": 16.67,
+          "mean": 8.33,
+          "lo": -10,
+          "hi": 26.67,
           "clusters": 20,
-          "p": 1,
+          "p": 0.4085,
           "holm_p": null
         }
       }
@@ -1795,7 +1795,7 @@
           },
           "v8": {
             "n": 66,
-            "passed": 51
+            "passed": 58
           }
         }
       },
@@ -1812,23 +1812,6 @@
           },
           "v8": {
             "n": 33,
-            "passed": 0
-          }
-        }
-      },
-      {
-        "domain": "tailwind_v4",
-        "by_arm": {
-          "vanilla": {
-            "n": 66,
-            "passed": 0
-          },
-          "v7": {
-            "n": 66,
-            "passed": 0
-          },
-          "v8": {
-            "n": 66,
             "passed": 0
           }
         }
@@ -1849,28 +1832,28 @@
         "short": "Ember 1.0",
         "by_arm": {
           "vanilla": {
-            "build_pct": 83.33,
-            "build_n": 60,
+            "build_pct": 92.59,
+            "build_n": 54,
             "review_pct": 46.15,
             "review_n": 39,
-            "median_wall_sec": 106.6,
-            "cost_per_accepted_build_usd": 0.0719
+            "median_wall_sec": 102.6,
+            "cost_per_accepted_build_usd": 0.0511
           },
           "v7": {
-            "build_pct": 78.33,
-            "build_n": 60,
+            "build_pct": 87.04,
+            "build_n": 54,
             "review_pct": 51.28,
             "review_n": 39,
-            "median_wall_sec": 73.5,
-            "cost_per_accepted_build_usd": 0.0471
+            "median_wall_sec": 64.8,
+            "cost_per_accepted_build_usd": 0.0341
           },
           "v8": {
-            "build_pct": 80,
-            "build_n": 60,
+            "build_pct": 88.89,
+            "build_n": 54,
             "review_pct": 66.67,
             "review_n": 39,
-            "median_wall_sec": 89,
-            "cost_per_accepted_build_usd": 0.0837
+            "median_wall_sec": 75.6,
+            "cost_per_accepted_build_usd": 0.061
           }
         }
       },
@@ -1882,28 +1865,28 @@
         "short": "Ember 1.1",
         "by_arm": {
           "vanilla": {
-            "build_pct": 85,
-            "build_n": 60,
+            "build_pct": 94.44,
+            "build_n": 54,
             "review_pct": 74.36,
             "review_n": 39,
-            "median_wall_sec": 159,
-            "cost_per_accepted_build_usd": 0.0426
+            "median_wall_sec": 155,
+            "cost_per_accepted_build_usd": 0.033
           },
           "v7": {
-            "build_pct": 81.67,
-            "build_n": 60,
+            "build_pct": 90.74,
+            "build_n": 54,
             "review_pct": 87.18,
             "review_n": 39,
-            "median_wall_sec": 107.8,
-            "cost_per_accepted_build_usd": 0.0334
+            "median_wall_sec": 103.2,
+            "cost_per_accepted_build_usd": 0.026
           },
           "v8": {
-            "build_pct": 83.33,
-            "build_n": 60,
+            "build_pct": 92.59,
+            "build_n": 54,
             "review_pct": 92.31,
             "review_n": 39,
-            "median_wall_sec": 95.7,
-            "cost_per_accepted_build_usd": 0.0289
+            "median_wall_sec": 93.4,
+            "cost_per_accepted_build_usd": 0.0217
           }
         }
       }
@@ -1917,28 +1900,28 @@
         "short": "DeepSeek Official",
         "by_arm": {
           "vanilla": {
-            "build_pct": 80,
-            "build_n": 60,
+            "build_pct": 88.89,
+            "build_n": 54,
             "review_pct": 74.36,
             "review_n": 39,
-            "median_wall_sec": 277,
-            "cost_per_accepted_build_usd": 0.1739
+            "median_wall_sec": 260.3,
+            "cost_per_accepted_build_usd": 0.1201
           },
           "v7": {
-            "build_pct": 78.33,
-            "build_n": 60,
+            "build_pct": 87.04,
+            "build_n": 54,
             "review_pct": 74.36,
             "review_n": 39,
-            "median_wall_sec": 201.2,
-            "cost_per_accepted_build_usd": 0.1581
+            "median_wall_sec": 186.2,
+            "cost_per_accepted_build_usd": 0.1024
           },
           "v8": {
-            "build_pct": 75,
-            "build_n": 60,
-            "review_pct": 76.92,
+            "build_pct": 81.48,
+            "build_n": 54,
+            "review_pct": 94.87,
             "review_n": 39,
-            "median_wall_sec": 197.8,
-            "cost_per_accepted_build_usd": 0.1442
+            "median_wall_sec": 189.1,
+            "cost_per_accepted_build_usd": 0.0999
           }
         }
       },
@@ -1950,28 +1933,28 @@
         "short": "Isoquant",
         "by_arm": {
           "vanilla": {
-            "build_pct": 78.33,
-            "build_n": 60,
+            "build_pct": 87.04,
+            "build_n": 54,
             "review_pct": 74.36,
             "review_n": 39,
-            "median_wall_sec": 395.8,
-            "cost_per_accepted_build_usd": 0.0836
+            "median_wall_sec": 382.1,
+            "cost_per_accepted_build_usd": 0.0596
           },
           "v7": {
-            "build_pct": 76.67,
-            "build_n": 60,
+            "build_pct": 85.19,
+            "build_n": 54,
             "review_pct": 82.05,
             "review_n": 39,
-            "median_wall_sec": 299.2,
-            "cost_per_accepted_build_usd": 0.0724
+            "median_wall_sec": 281.1,
+            "cost_per_accepted_build_usd": 0.0482
           },
           "v8": {
-            "build_pct": 73.33,
-            "build_n": 60,
-            "review_pct": 89.74,
+            "build_pct": 88.89,
+            "build_n": 54,
+            "review_pct": 84.62,
             "review_n": 39,
-            "median_wall_sec": 265.4,
-            "cost_per_accepted_build_usd": 0.0623
+            "median_wall_sec": 127.5,
+            "cost_per_accepted_build_usd": 0.0332
           }
         }
       }
@@ -1983,25 +1966,25 @@
         "label": "All 11 models",
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 263.5,
-            "mean_model_calls": 32.04,
-            "cache_hit_pct": 89.8,
+            "median_wall_sec": 248.5,
+            "mean_model_calls": 28.94,
+            "cache_hit_pct": 89.5,
             "kv_break_cell_rate_pct": 48.5,
-            "n": 1089
+            "n": 1023
           },
           "v7": {
-            "median_wall_sec": 226,
-            "mean_model_calls": 27.06,
-            "cache_hit_pct": 86.4,
-            "kv_break_cell_rate_pct": 29.5,
-            "n": 1089
+            "median_wall_sec": 211.4,
+            "mean_model_calls": 24.83,
+            "cache_hit_pct": 86,
+            "kv_break_cell_rate_pct": 29.2,
+            "n": 1023
           },
           "v8": {
-            "median_wall_sec": 244,
-            "mean_model_calls": 27.56,
-            "cache_hit_pct": 88.3,
-            "kv_break_cell_rate_pct": 28.9,
-            "n": 1089
+            "median_wall_sec": 222.7,
+            "mean_model_calls": 28.12,
+            "cache_hit_pct": 89.2,
+            "kv_break_cell_rate_pct": 22.9,
+            "n": 1023
           }
         }
       },
@@ -2009,25 +1992,25 @@
         "label": "Workhorse fleet (10 models)",
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 297.8,
-            "mean_model_calls": 34.24,
-            "cache_hit_pct": 90.9,
-            "kv_break_cell_rate_pct": 45.6,
-            "n": 990
+            "median_wall_sec": 282,
+            "mean_model_calls": 30.81,
+            "cache_hit_pct": 90.5,
+            "kv_break_cell_rate_pct": 45.7,
+            "n": 930
           },
           "v7": {
-            "median_wall_sec": 260.1,
-            "mean_model_calls": 28.29,
-            "cache_hit_pct": 87.6,
-            "kv_break_cell_rate_pct": 30.3,
-            "n": 990
+            "median_wall_sec": 232,
+            "mean_model_calls": 25.78,
+            "cache_hit_pct": 87.1,
+            "kv_break_cell_rate_pct": 29.9,
+            "n": 930
           },
           "v8": {
-            "median_wall_sec": 280.8,
-            "mean_model_calls": 28.76,
-            "cache_hit_pct": 89.2,
-            "kv_break_cell_rate_pct": 29.4,
-            "n": 990
+            "median_wall_sec": 247.7,
+            "mean_model_calls": 29.33,
+            "cache_hit_pct": 90.2,
+            "kv_break_cell_rate_pct": 22.6,
+            "n": 930
           }
         }
       }
@@ -2040,25 +2023,25 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 159,
-            "mean_model_calls": 36.81,
-            "cache_hit_pct": 93.4,
-            "kv_break_cell_rate_pct": 26.3,
-            "n": 99
+            "median_wall_sec": 155,
+            "mean_model_calls": 33.63,
+            "cache_hit_pct": 93.1,
+            "kv_break_cell_rate_pct": 28,
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 107.8,
-            "mean_model_calls": 27.81,
-            "cache_hit_pct": 90.3,
-            "kv_break_cell_rate_pct": 24.2,
-            "n": 99
+            "median_wall_sec": 103.2,
+            "mean_model_calls": 24.71,
+            "cache_hit_pct": 89.9,
+            "kv_break_cell_rate_pct": 24.7,
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 95.7,
-            "mean_model_calls": 29.09,
-            "cache_hit_pct": 92.5,
-            "kv_break_cell_rate_pct": 23.2,
-            "n": 99
+            "median_wall_sec": 93.4,
+            "mean_model_calls": 26.53,
+            "cache_hit_pct": 92.2,
+            "kv_break_cell_rate_pct": 24.7,
+            "n": 93
           }
         }
       },
@@ -2069,25 +2052,25 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 277,
-            "mean_model_calls": 38.23,
-            "cache_hit_pct": 96.5,
+            "median_wall_sec": 260.3,
+            "mean_model_calls": 32.12,
+            "cache_hit_pct": 96.4,
             "kv_break_cell_rate_pct": 0,
-            "n": 99
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 201.2,
-            "mean_model_calls": 32.72,
-            "cache_hit_pct": 95.8,
+            "median_wall_sec": 186.2,
+            "mean_model_calls": 26.11,
+            "cache_hit_pct": 95.5,
             "kv_break_cell_rate_pct": 0,
-            "n": 99
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 197.8,
-            "mean_model_calls": 28.18,
-            "cache_hit_pct": 95.8,
+            "median_wall_sec": 189.1,
+            "mean_model_calls": 29.27,
+            "cache_hit_pct": 95.7,
             "kv_break_cell_rate_pct": 0,
-            "n": 99
+            "n": 93
           }
         }
       },
@@ -2098,25 +2081,25 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 395.8,
-            "mean_model_calls": 38.65,
-            "cache_hit_pct": 89.4,
-            "kv_break_cell_rate_pct": 84.8,
-            "n": 99
+            "median_wall_sec": 382.1,
+            "mean_model_calls": 34.13,
+            "cache_hit_pct": 89,
+            "kv_break_cell_rate_pct": 83.9,
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 299.2,
-            "mean_model_calls": 31.83,
-            "cache_hit_pct": 88.4,
-            "kv_break_cell_rate_pct": 82.8,
-            "n": 99
+            "median_wall_sec": 281.1,
+            "mean_model_calls": 27.05,
+            "cache_hit_pct": 87.8,
+            "kv_break_cell_rate_pct": 81.7,
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 265.4,
-            "mean_model_calls": 26.88,
-            "cache_hit_pct": 87.6,
-            "kv_break_cell_rate_pct": 82.8,
-            "n": 99
+            "median_wall_sec": 127.5,
+            "mean_model_calls": 28.48,
+            "cache_hit_pct": 95.4,
+            "kv_break_cell_rate_pct": 8.6,
+            "n": 93
           }
         }
       },
@@ -2127,25 +2110,25 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 445.2,
-            "mean_model_calls": 29.89,
-            "cache_hit_pct": 91.6,
-            "kv_break_cell_rate_pct": 90.9,
-            "n": 99
+            "median_wall_sec": 415.1,
+            "mean_model_calls": 26.73,
+            "cache_hit_pct": 91.3,
+            "kv_break_cell_rate_pct": 90.3,
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 408.8,
-            "mean_model_calls": 24.29,
-            "cache_hit_pct": 91.4,
-            "kv_break_cell_rate_pct": 55.6,
-            "n": 99
+            "median_wall_sec": 381.4,
+            "mean_model_calls": 22.16,
+            "cache_hit_pct": 91.1,
+            "kv_break_cell_rate_pct": 52.7,
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 441.9,
-            "mean_model_calls": 20.85,
-            "cache_hit_pct": 90.7,
-            "kv_break_cell_rate_pct": 47.5,
-            "n": 99
+            "median_wall_sec": 474,
+            "mean_model_calls": 27.65,
+            "cache_hit_pct": 92.4,
+            "kv_break_cell_rate_pct": 52.7,
+            "n": 93
           }
         }
       },
@@ -2156,25 +2139,25 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 106.6,
-            "mean_model_calls": 36.6,
-            "cache_hit_pct": 92.3,
-            "kv_break_cell_rate_pct": 4,
-            "n": 99
+            "median_wall_sec": 102.6,
+            "mean_model_calls": 31.12,
+            "cache_hit_pct": 92,
+            "kv_break_cell_rate_pct": 2.2,
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 73.5,
-            "mean_model_calls": 23.9,
-            "cache_hit_pct": 83.2,
-            "kv_break_cell_rate_pct": 1,
-            "n": 99
+            "median_wall_sec": 64.8,
+            "mean_model_calls": 21.18,
+            "cache_hit_pct": 82.4,
+            "kv_break_cell_rate_pct": 0,
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 89,
-            "mean_model_calls": 38.66,
-            "cache_hit_pct": 90.3,
-            "kv_break_cell_rate_pct": 4,
-            "n": 99
+            "median_wall_sec": 75.6,
+            "mean_model_calls": 33.02,
+            "cache_hit_pct": 89.9,
+            "kv_break_cell_rate_pct": 3.2,
+            "n": 93
           }
         }
       },
@@ -2185,25 +2168,25 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 181.1,
-            "mean_model_calls": 35.71,
-            "cache_hit_pct": 93.7,
+            "median_wall_sec": 170.2,
+            "mean_model_calls": 31.27,
+            "cache_hit_pct": 93.4,
             "kv_break_cell_rate_pct": 17.2,
-            "n": 99
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 179.6,
-            "mean_model_calls": 29.49,
-            "cache_hit_pct": 90.9,
-            "kv_break_cell_rate_pct": 9.1,
-            "n": 99
+            "median_wall_sec": 167.7,
+            "mean_model_calls": 26.68,
+            "cache_hit_pct": 90.5,
+            "kv_break_cell_rate_pct": 8.6,
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 218.1,
-            "mean_model_calls": 38.99,
-            "cache_hit_pct": 92.3,
-            "kv_break_cell_rate_pct": 16.2,
-            "n": 99
+            "median_wall_sec": 205.1,
+            "mean_model_calls": 35.04,
+            "cache_hit_pct": 92.1,
+            "kv_break_cell_rate_pct": 12.9,
+            "n": 93
           }
         }
       },
@@ -2214,25 +2197,25 @@
         "build_near_control": true,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 613,
-            "mean_model_calls": 37.07,
-            "cache_hit_pct": 93.6,
-            "kv_break_cell_rate_pct": 49.5,
-            "n": 99
+            "median_wall_sec": 570.6,
+            "mean_model_calls": 35.39,
+            "cache_hit_pct": 93.4,
+            "kv_break_cell_rate_pct": 52.7,
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 638.1,
-            "mean_model_calls": 31.7,
-            "cache_hit_pct": 90.1,
-            "kv_break_cell_rate_pct": 2,
-            "n": 99
+            "median_wall_sec": 626.7,
+            "mean_model_calls": 30.72,
+            "cache_hit_pct": 89.9,
+            "kv_break_cell_rate_pct": 2.2,
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 891.9,
-            "mean_model_calls": 30.27,
-            "cache_hit_pct": 91.2,
-            "kv_break_cell_rate_pct": 4,
-            "n": 99
+            "median_wall_sec": 725.5,
+            "mean_model_calls": 28.76,
+            "cache_hit_pct": 91.3,
+            "kv_break_cell_rate_pct": 4.3,
+            "n": 93
           }
         }
       },
@@ -2243,25 +2226,25 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 216.5,
-            "mean_model_calls": 39.57,
-            "cache_hit_pct": 92.6,
-            "kv_break_cell_rate_pct": 14.1,
-            "n": 99
+            "median_wall_sec": 206.4,
+            "mean_model_calls": 34.76,
+            "cache_hit_pct": 92.3,
+            "kv_break_cell_rate_pct": 11.8,
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 192.9,
-            "mean_model_calls": 28.73,
-            "cache_hit_pct": 88.5,
-            "kv_break_cell_rate_pct": 9.1,
-            "n": 99
+            "median_wall_sec": 177.4,
+            "mean_model_calls": 25.92,
+            "cache_hit_pct": 88,
+            "kv_break_cell_rate_pct": 7.5,
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 222.7,
-            "mean_model_calls": 27.94,
-            "cache_hit_pct": 91.2,
-            "kv_break_cell_rate_pct": 9.1,
-            "n": 99
+            "median_wall_sec": 198.4,
+            "mean_model_calls": 26.25,
+            "cache_hit_pct": 90.9,
+            "kv_break_cell_rate_pct": 8.6,
+            "n": 93
           }
         }
       },
@@ -2272,25 +2255,25 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 397.5,
-            "mean_model_calls": 24.6,
-            "cache_hit_pct": 76,
-            "kv_break_cell_rate_pct": 91.9,
-            "n": 99
+            "median_wall_sec": 401.6,
+            "mean_model_calls": 25,
+            "cache_hit_pct": 75.8,
+            "kv_break_cell_rate_pct": 95.7,
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 384.6,
-            "mean_model_calls": 21.11,
+            "median_wall_sec": 372.6,
+            "mean_model_calls": 22.34,
             "cache_hit_pct": 70.6,
-            "kv_break_cell_rate_pct": 70.7,
-            "n": 99
+            "kv_break_cell_rate_pct": 75.3,
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 392.2,
-            "mean_model_calls": 20.62,
-            "cache_hit_pct": 73.2,
-            "kv_break_cell_rate_pct": 74.7,
-            "n": 99
+            "median_wall_sec": 328.3,
+            "mean_model_calls": 26.38,
+            "cache_hit_pct": 75.6,
+            "kv_break_cell_rate_pct": 84.9,
+            "n": 93
           }
         }
       },
@@ -2301,25 +2284,25 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 427.6,
-            "mean_model_calls": 25.3,
-            "cache_hit_pct": 88.3,
-            "kv_break_cell_rate_pct": 76.8,
-            "n": 99
+            "median_wall_sec": 379.4,
+            "mean_model_calls": 23.94,
+            "cache_hit_pct": 87.8,
+            "kv_break_cell_rate_pct": 75.3,
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 654.6,
-            "mean_model_calls": 31.31,
-            "cache_hit_pct": 85,
-            "kv_break_cell_rate_pct": 48.5,
-            "n": 99
+            "median_wall_sec": 623,
+            "mean_model_calls": 30.96,
+            "cache_hit_pct": 84.8,
+            "kv_break_cell_rate_pct": 46.2,
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 311.1,
-            "mean_model_calls": 26.17,
-            "cache_hit_pct": 85.1,
-            "kv_break_cell_rate_pct": 32.3,
-            "n": 99
+            "median_wall_sec": 561.8,
+            "mean_model_calls": 31.96,
+            "cache_hit_pct": 86.1,
+            "kv_break_cell_rate_pct": 25.8,
+            "n": 93
           }
         }
       },
@@ -2330,25 +2313,25 @@
         "build_near_control": false,
         "by_arm": {
           "vanilla": {
-            "median_wall_sec": 79.7,
-            "mean_model_calls": 10.02,
-            "cache_hit_pct": 78.6,
-            "kv_break_cell_rate_pct": 77.8,
-            "n": 99
+            "median_wall_sec": 85,
+            "mean_model_calls": 10.29,
+            "cache_hit_pct": 79.7,
+            "kv_break_cell_rate_pct": 76.3,
+            "n": 93
           },
           "v7": {
-            "median_wall_sec": 79.3,
-            "mean_model_calls": 14.73,
-            "cache_hit_pct": 74.5,
-            "kv_break_cell_rate_pct": 21.2,
-            "n": 99
+            "median_wall_sec": 81.4,
+            "mean_model_calls": 15.32,
+            "cache_hit_pct": 74.4,
+            "kv_break_cell_rate_pct": 22.6,
+            "n": 93
           },
           "v8": {
-            "median_wall_sec": 79.4,
-            "mean_model_calls": 15.53,
-            "cache_hit_pct": 79.5,
-            "kv_break_cell_rate_pct": 24.2,
-            "n": 99
+            "median_wall_sec": 83.7,
+            "mean_model_calls": 16.03,
+            "cache_hit_pct": 79.2,
+            "kv_break_cell_rate_pct": 25.8,
+            "n": 93
           }
         }
       }

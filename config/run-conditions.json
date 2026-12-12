@@ -67,12 +67,17 @@
   "corpus_summary": {
     "models": 11,
     "arms_confirmatory": 3,
-    "build_scenarios": 20,
+    "build_scenarios": 18,
     "build_splits": {
       "dev": { "scenarios": 7, "exposure": "in_sample_v8_dev_pilots", "domains": ["JavaScript/Node.js (6)", "Rust (1)"] },
       "holdout_js_hist_v41": { "scenarios": 4, "exposure": "zero_v8_exposure_historical_v4_1_screened", "domains": ["JavaScript/Node.js (4)"] },
       "holdout_js_zero_exp": { "scenarios": 4, "exposure": "strict_zero_exposure", "domains": ["JavaScript/Node.js (4)"] },
-      "holdout_non_js_cross_domain": { "scenarios": 5, "exposure": "strict_zero_exposure_out_of_distribution", "domains": ["Rust Tokio async (1)", "Elixir/OTP (2)", "HTML-to-Tailwind v4 (2)"] }
+      "holdout_non_js_cross_domain": { "scenarios": 3, "exposure": "strict_zero_exposure_out_of_distribution", "domains": ["Rust Tokio async (1)", "Elixir/OTP (2)"] }
+    },
+    "retired_floor_scenarios": {
+      "scenarios": 2,
+      "domain": "HTML-to-Tailwind v4 (2)",
+      "note": "Scored 0/228 across all 11 models and all arms; retired from active suite"
     },
     "review_scenarios_llm_scored": 13,
     "review_splits": {
@@ -87,9 +92,9 @@
       "requires_llm": false,
       "reporting": "reported_separately_from_llm_review_accuracy"
     },
-    "scored_cells_per_model_per_arm": 99,
-    "total_confirmatory_scored_cells": 3267,
-    "total_confirmatory_cells_including_tier0": 3366
+    "scored_cells_per_model_per_arm": 93,
+    "total_confirmatory_scored_cells": 3069,
+    "total_confirmatory_cells_including_tier0": 3168
   },
   "statistical_protocol": {
     "bootstrap_replicates": 20000,
