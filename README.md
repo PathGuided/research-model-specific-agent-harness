@@ -2,11 +2,13 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24994648.svg)](https://doi.org/10.5281/zenodo.24994648)
 
+> **Status — Archived (Study 1 / Spec Gym v1, Superseded):** This repository preserves the archived pre-registration (`v0.1-preregistration`, `v0.2-preregistration`) and companion `pi-workhorse-v0.1.0` release linked to Zenodo ([Concept DOI `10.5281/zenodo.24994647`](https://doi.org/10.5281/zenodo.24994647)). During validation, grading and difficulty-calibration flaws were identified in the v1 benchmark, triggering a complete benchmark rebuild (**Spec Gym v2**) and harness refactor. The v1 confirmatory dataset was therefore withdrawn rather than published here, and ongoing research has moved to the rebuilt v2 study. The historical pre-registration tags remain intact for provenance.
+
 **Companion Artifact Repository — PathGuided Research**  
 **Author:** Ryan Mahoney (`rmahoney@pathguided.com`)  
 **Repository:** `https://github.com/PathGuided/research-model-specific-agent-harness`  
-**Original Pre-Registration Archive (`v0.1-preregistration`):** `https://doi.org/10.5281/zenodo.24994648`  
-**Status:** `v0.2-preregistration` Locked (Commit `840684a80` — 3-Arm Confirmatory Ladder `Vanilla Pi → PathGuided v7 → PathGuided v8`, `3,267` scored cells pending completion — see [PREREGISTRATION.md](./PREREGISTRATION.md))
+**Archived Zenodo Releases (Study 1 / v1):** `v0.1-preregistration` ([`10.5281/zenodo.24994648`](https://doi.org/10.5281/zenodo.24994648)) · `v0.2-preregistration` ([`10.5281/zenodo.25079003`](https://doi.org/10.5281/zenodo.25079003)) · `pi-workhorse-v0.1.0` ([`10.5281/zenodo.25097042`](https://doi.org/10.5281/zenodo.25097042))  
+**Status:** Archived / Superseded by Spec Gym v2 (original `v0.2-preregistration` locked at commit `840684a80` — see [PREREGISTRATION.md](./PREREGISTRATION.md))
 
 ---
 
